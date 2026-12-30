@@ -1,0 +1,153 @@
+orden: 6
+titulo:
+  es: Tienda de computadores
+  en: Computer Shop
+anio:
+  es: 2022, rediseñada en 2026
+  en: 2022, redesigned in 2026
+bajada:
+  es: Catálogo, comparador y carrito
+  en: Catalogue, comparison and cart
+resumen:
+  es: Una tienda de computadores armados que dibuja cada equipo con las piezas que trae.
+  en: A shop for assembled computers that draws each one from the parts inside it.
+queResuelve:
+  es: Comparar computadores por una lista de piezas es difícil si no sabes para qué sirve cada una. La tienda explica cada pieza, la señala en el dibujo del equipo y permite comparar hasta tres lado a lado.
+  en: Comparing computers by a parts list is hard if you do not know what each part does. The shop explains every part, points it out in the drawing and lets you compare up to three side by side.
+herramientas:
+- nombre:
+    es: TypeScript
+    en: TypeScript
+  para:
+    es: Todo el código, con tipos en cada dato.
+    en: All the code, with types for every piece of data.
+- nombre:
+    es: Angular 14
+    en: Angular 14
+  para:
+    es: Organiza las páginas y los formularios con validación. Cada página se descarga solo cuando se abre.
+    en: Organises the pages and the validated forms. Each page is downloaded only when opened.
+- nombre:
+    es: Ionic 6
+    en: Ionic 6
+  para:
+    es: La navegación, los avisos y los diálogos, pensados para el teléfono. También el control de presupuesto.
+    en: Navigation, toasts and dialogs, designed for phones. The budget slider too.
+- nombre:
+    es: RxJS
+    en: RxJS
+  para:
+    es: Mantiene al día el carrito, el comparador y el resumen en todas las páginas a la vez.
+    en: Keeps the cart, the comparison and the summary up to date on every page at once.
+- nombre:
+    es: SVG
+    en: SVG
+  para:
+    es: 'Dibuja cada computador según sus datos: cuántas memorias, qué tamaño de gráfica y qué fuente.'
+    en: 'Draws every computer from its data: how many memory sticks, what size of graphics card and which power supply.'
+- nombre:
+    es: Interceptor HTTP
+    en: HTTP interceptor
+  para:
+    es: Responde las peticiones dentro del navegador para que la demostración funcione sin servidor. Con un ajuste, las mismas peticiones van a json-server.
+    en: Answers requests inside the browser so the demo works without a server. With one setting, the same requests go to json-server.
+flujo:
+- nombre:
+    es: Páginas
+    en: Pages
+  detalle:
+    es: Ionic y Angular
+    en: Ionic and Angular
+- nombre:
+    es: Servicios
+    en: Services
+  detalle:
+    es: Productos, carrito y pedidos
+    en: Products, cart and orders
+- nombre:
+    es: Interceptor
+    en: Interceptor
+  detalle:
+    es: Elige dónde responder
+    en: Chooses where to answer
+- nombre:
+    es: Datos
+    en: Data
+  detalle:
+    es: Navegador o json-server
+    en: Browser or json-server
+recorrido:
+  es:
+  - Filtra por uso, presupuesto y memoria, o busca por pieza.
+  - Abre un equipo y pasa por cada pieza para verla en el dibujo y leer qué hace.
+  - Compara hasta tres. Lo mejor de cada fila queda marcado.
+  - Confirma un pedido de prueba. Baja el stock y aparece en la administración, donde también se agregan y editan equipos.
+  en:
+  - Filter by use, budget and memory, or search by part.
+  - Open a computer and move over each part to see it in the drawing and read what it does.
+  - Compare up to three. The best value in each row is marked.
+  - Place a test order. Stock goes down and the order shows up in the admin area, where computers are also added and edited.
+queIncluye:
+  es:
+  - Catálogo con filtros, búsqueda y orden.
+  - Ficha que explica para qué sirve cada pieza.
+  - Carrito con cantidades, IVA, despacho y control de stock.
+  - Administración de equipos, stock y pedidos, con el dibujo al lado del formulario.
+  en:
+  - A catalogue with filters, search and sorting.
+  - A product page that explains what each part is for.
+  - A cart with quantities, tax, shipping and stock control.
+  - Management of computers, stock and orders, with the drawing next to the form.
+decisiones:
+  es:
+  - El dibujo sale de los datos del producto. Un equipo nuevo tiene imagen sin subir una foto.
+  - Antes de confirmar se vuelve a leer cada producto, por si el precio o el stock cambiaron mientras estaba en el carrito.
+  - La demostración no pide contraseñas. Una tienda real tiene que comprobar la sesión y los permisos en el servidor.
+  en:
+  - The drawing comes from the product data. A new computer has an image without uploading a photo.
+  - Before confirming, every product is read again, in case the price or stock changed while it was in the cart.
+  - The demo asks for no passwords. A real shop has to check the session and permissions on the server.
+estado:
+  es: La primera versión es de 2022, de la carrera, y es la que está en GitHub. El diseño, el comparador y los pedidos son de 2026.
+  en: The first version is from 2022, during my degree, and is the one on GitHub. The design, the comparison and the orders are from 2026.
+usoDeInteligenciaArtificial:
+  es: La versión de 2022 es mía. La de 2026 la rehíce con Claude, que escribió gran parte del código y del diseño.
+  en: The 2022 version is mine. I rebuilt it in 2026 with Claude, which wrote much of the code and design.
+nota:
+  es: La marca, los precios y el stock son inventados.
+  en: The brand, prices and stock are made up.
+tecnologias:
+- TypeScript
+- Angular
+- Ionic
+- RxJS
+- SVG
+lenguajes:
+- TypeScript
+fondo: '#ff7a1a'
+tinta: '#20242b'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/tienda/catalogo.webp
+  descripcion:
+    es: Catálogo con filtros por uso, presupuesto y memoria
+    en: Catalogue with filters by use, budget and memory
+- archivo: ../../imagenes/tienda/producto.webp
+  descripcion:
+    es: Cada pieza se señala en el dibujo del equipo
+    en: Each part is pointed out in the drawing
+- archivo: ../../imagenes/tienda/comparar.webp
+  descripcion:
+    es: Comparación de tres equipos
+    en: Comparing three computers
+- archivo: ../../imagenes/tienda/editar.webp
+  descripcion:
+    es: El dibujo cambia mientras se edita el equipo
+    en: The drawing changes while the computer is edited
+- archivo: ../../imagenes/tienda/administrar.webp
+  descripcion:
+    es: Administración de equipos, stock y pedidos
+    en: Managing computers, stock and orders
+enlaces:
+  demo: demos/tienda-de-computadores/
+  codigo: https://github.com/alexsam86/DesafioUniversitario

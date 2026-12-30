@@ -1,0 +1,36 @@
+---
+import type { Proyecto } from '../datos/proyectos';
+import { rutaDeProyecto, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import DetalleProyecto from './DetalleProyecto.astro';
+
+interface Propiedades { proyecto: Proyecto; idioma: Idioma }
+const { proyecto, idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const identificadorDelTitulo = `titulo-${proyecto.id}`;
+---
+<dialog data-modal={proyecto.id} data-direccion={rutaDeProyecto(idioma, proyecto.id)} data-titulo={`${proyecto.data.titulo[idioma]} | Sammy Alayoubi`} aria-labelledby={identificadorDelTitulo}>
+  <div class="barra">
+    <button type="button" data-copiar-direccion data-texto-copiado={textos.enlaceCopiado}>{textos.copiarEnlace}</button>
+    <button type="button" class="cerrar" data-cerrar>{textos.cerrar}</button>
+  </div>
+  <div class="interior">
+    <DetalleProyecto proyecto={proyecto} idioma={idioma} identificadorDelTitulo={identificadorDelTitulo} nivelDelTitulo={2} />
+  </div>
+</dialog>
+
+<style>
+  dialog { width: min(74rem, 100vw - 2rem); max-width: none; height: calc(100dvh - 3rem); max-height: none; margin: auto; padding: 0; color: var(--tinta); background: var(--papel); border: 0; border-radius: 16px; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(9 26 34 / 0.72); }
+  dialog[open] { animation: abrir 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+  @keyframes abrir { from { opacity: 0; transform: translateY(1.5rem); } }
+  .barra { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.6rem clamp(0.75rem, 2vw, 1.5rem); background: var(--papel); }
+  .barra button { min-height: 2.75rem; padding: 0 1.1rem; font-weight: 640; background: none; border: 0; border-radius: var(--radio); }
+  .barra button:hover { background: var(--panel); }
+  .barra .cerrar { color: #fff; background: var(--tinta); }
+  .barra .cerrar:hover { background: #28475a; }
+  .interior { padding: 0 clamp(0.75rem, 2vw, 1.5rem) clamp(2rem, 5vw, 4rem); }
+  @media (max-width: 40rem) {
+    dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+  }
+</style>

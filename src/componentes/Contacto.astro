@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import faro from '../imagenes/iced-island/faro.webp';
+import { contacto } from '../datos/perfil';
+import { rutaInterna, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const { idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+---
+<section class="contacto" id="contacto" aria-labelledby="titulo-contacto">
+  <div class="texto">
+    <h2 id="titulo-contacto">{textos.hablemos}</h2>
+    <p class="bajada">{textos.hablemosDetalle}</p>
+    <p class="correo"><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></p>
+    <p class="acciones">
+      <button type="button" class="boton boton-claro" hidden data-copiar={contacto.correo} data-texto-copiado={textos.correoCopiado}>{textos.copiarCorreo}</button>
+      <a class="boton boton-claro" href={rutaInterna(contacto.curriculum[idioma])}>{textos.descargarCurriculum}</a>
+    </p>
+    <ul>
+      <li><a href={`tel:${contacto.telefonoParaMarcar}`} aria-label={`${textos.telefono}: ${contacto.telefono}`}>{contacto.telefono}</a></li>
+      <li><a href={contacto.linkedin}>LinkedIn</a></li>
+      <li><a href={contacto.github}>GitHub</a></li>
+    </ul>
+  </div>
+  <Image class="faro" src={faro} alt={textos.faroDescripcion} widths={[640, 1280]} sizes="(max-width: 60rem) 100vw, 50vw" />
+</section>
+
+<footer class="contenedor">
+  <p>{contacto.nombreCompleto}, {contacto.ciudad[idioma]}</p>
+  <p>{textos.pie}</p>
+</footer>
+
+<script>
+  import '../guiones/copiar';
+</script>
+
+<style>
+  .contacto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-inline: var(--margen); overflow: hidden; color: #fff; background: #0a4458; border-radius: 14px; }
+  .texto { display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding: clamp(2.25rem, 5.5vw, 5.5rem) clamp(1.25rem, 4vw, 4rem); }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); }
+  .bajada { max-width: 30rem; font-size: var(--letra-grande); line-height: 1.45; }
+  .correo { font-size: clamp(1.15rem, 2.1vw, 1.75rem); font-weight: 680; overflow-wrap: anywhere; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  [hidden] { display: none; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+  li a { display: inline-block; padding-block: 0.35rem; }
+  .faro { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: 50% 0; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.75rem; font-size: 0.9375rem; color: var(--tinta-suave); }
+  @media (max-width: 60rem) {
+    .contacto { grid-template-columns: 1fr; }
+    .faro { max-height: 26rem; }
+  }
+</style>

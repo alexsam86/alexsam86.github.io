@@ -1,0 +1,86 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  --papel: #ffffff;
+  --panel: #eef2f4;
+  --tinta: #0e2530;
+  --tinta-suave: #4d616b;
+  --linea: #d5dde1;
+  --lampara: #ffc845;
+
+  --margen: max(clamp(1rem, 2.4vw, 2.5rem), calc((100vw - 100rem) / 2));
+  --separacion-de-seccion: clamp(4rem, 8vw, 7.5rem);
+  --radio: 8px;
+  --suavidad: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  --letra-portada: clamp(2.1rem, 3.5vw, 3.4rem);
+  --letra-titulo: clamp(1.9rem, 3.4vw, 3rem);
+  --letra-subtitulo: clamp(1.35rem, 2vw, 1.7rem);
+  --letra-grande: clamp(1.15rem, 1.5vw, 1.35rem);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  font: 400 1.0625rem/1.6 'Archivo Variable', system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+h1, h2, h3 { font-stretch: 116%; font-weight: 780; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: var(--letra-titulo); }
+p { text-wrap: pretty; }
+
+:focus-visible { outline: 3px solid var(--lampara); outline-offset: 3px; border-radius: 2px; box-shadow: 0 0 0 3px var(--tinta); }
+
+.contenedor { padding-inline: var(--margen); }
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  font-weight: 640;
+  line-height: 1.2;
+  text-decoration: none;
+  color: #fff;
+  background: var(--tinta);
+  border: 0;
+  border-radius: var(--radio);
+}
+.boton:hover { background: #28475a; }
+.boton-claro { color: var(--tinta); background: #fff; }
+.boton-claro:hover { background: var(--panel); }
+.boton-de-linea { color: inherit; background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+.boton-de-linea:hover { color: inherit; background: rgb(14 37 48 / 0.08); }
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.saltar { position: absolute; left: 1rem; top: -5rem; z-index: 10; }
+.saltar:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

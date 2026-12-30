@@ -1,0 +1,47 @@
+---
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const { idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+
+const anchoDeCaja = 236;
+const altoDeCaja = 84;
+const centro = { horizontal: 480, vertical: 270 };
+const posiciones = [
+  { horizontal: 150, vertical: 90 },
+  { horizontal: 480, vertical: 60 },
+  { horizontal: 810, vertical: 90 },
+  { horizontal: 230, vertical: 460 },
+  { horizontal: 730, vertical: 460 },
+];
+---
+<svg class="estrella" viewBox="0 0 960 540" role="img" aria-label={textos.diagramaEstrella}>
+  {posiciones.map((posicion) => (
+    <line x1={centro.horizontal} y1={centro.vertical} x2={posicion.horizontal} y2={posicion.vertical} />
+  ))}
+  {posiciones.map((posicion, indice) => (
+    <g transform={`translate(${posicion.horizontal - anchoDeCaja / 2} ${posicion.vertical - altoDeCaja / 2})`}>
+      <rect class="dimension" width={anchoDeCaja} height={altoDeCaja} rx="4" />
+      <text class="nombre" x={anchoDeCaja / 2} y="37">{textos.dimensiones[indice]}</text>
+      <text class="detalle" x={anchoDeCaja / 2} y="62">{textos.detalleDeDimensiones[indice]}</text>
+    </g>
+  ))}
+  <g transform={`translate(${centro.horizontal - 170} ${centro.vertical - 56})`}>
+    <rect class="hechos" width="340" height="112" rx="4" />
+    <text class="nombre claro" x="170" y="52">{textos.tablaDeOrdenes}</text>
+    <text class="detalle claro" x="170" y="80">{textos.medidas}</text>
+  </g>
+</svg>
+
+<style>
+  .estrella { display: block; width: 100%; max-width: 52rem; height: auto; margin-bottom: 1.75rem; background: #f7e3ab; border-radius: var(--radio); }
+  line { stroke: #12382a; stroke-width: 3; }
+  .dimension { fill: #fff; }
+  .hechos { fill: #12382a; }
+  text { text-anchor: middle; font-family: 'Archivo Variable', sans-serif; fill: #12382a; }
+  .nombre { font-size: 25px; font-weight: 720; }
+  .detalle { font-size: 17px; }
+  .claro { fill: #fff; }
+</style>

@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import barco from '../imagenes/iced-island/barco.webp';
+import type { Proyecto } from '../datos/proyectos';
+import { rutaDeProyecto, rutaInterna, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { proyecto: Proyecto; idioma: Idioma; esLaPrimeraFila?: boolean }
+const { proyecto, idioma, esLaPrimeraFila = false } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const { titulo, bajada, resumen, herramientas, lenguajes, capturas, disposicion, fondo, tinta, enlaces } = proyecto.data;
+const direccion = rutaDeProyecto(idioma, proyecto.id);
+const nombre = titulo[idioma];
+const carga = esLaPrimeraFila ? 'eager' : 'lazy';
+const pantalla = capturas.find((captura) => !captura.vertical);
+const telefonos = capturas.filter((captura) => captura.vertical);
+const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
+---
+<article class:list={['ficha', disposicion, { oscura: tinta === '#ffffff' }]} style={`--fondo:${fondo};--tinta-propia:${tinta}`} data-ficha={proyecto.id} data-lenguajes={lenguajes.join('|')}>
+  <div class="marco">
+    <div class="capturas" aria-hidden="true" data-escena-hielo={disposicion === 'escena' ? '' : undefined}>
+      {disposicion === 'escena' && (
+        <Fragment>
+          <Image src={barco} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 62rem) 92vw, 60vw" loading="eager" />
+          <canvas width="960" height="540"></canvas>
+        </Fragment>
+      )}
+      {disposicion === 'pantalla' && pantalla && <Image class="pantalla" src={pantalla.archivo} alt="" widths={[480, 800, 1200]} sizes="(max-width: 62rem) 60vw, 40vw" loading={carga} />}
+      {disposicion === 'pantalla' && telefonos[0] && <Image class="telefono" src={telefonos[0].archivo} alt="" widths={[200, 400]} sizes="160px" loading={carga} />}
+      {disposicion === 'celulares' && telefonos.slice(0, 3).map((telefono) => <Image src={telefono.archivo} alt="" widths={[240, 480]} sizes="220px" loading={carga} />)}
+    </div>
+    <div class="texto">
+      <h3><a href={direccion} data-abrir-proyecto={proyecto.id}>{nombre}</a></h3>
+      <p class="bajada">{bajada[idioma]}</p>
+      <div class="mas" id={`mas-${proyecto.id}`}>
+        <div>
+          <p class="resumen">{resumen[idioma]}</p>
+          <dl aria-label={textos.queUsa}>
+            {herramientas.slice(0, 4).map((herramienta) => <div><dt>{herramienta.nombre[idioma]}</dt><dd>{primeraFrase(herramienta.para[idioma])}</dd></div>)}
+          </dl>
+          {disposicion === 'escena' && <p class="medidor" hidden data-medidor>{textos.hieloPie} <strong data-porcentaje>0 %</strong></p>}
+          <p class="acciones">
+            <a class="boton" href={direccion} data-abrir-proyecto={proyecto.id} aria-label={`${textos.verProyecto}: ${nombre}`}>{textos.verProyecto}</a>
+            {enlaces.demo && <a class="boton boton-de-linea" href={rutaInterna(enlaces.demo)} aria-label={`${textos.probarDemo}: ${nombre}`}>{textos.probarDemo}</a>}
+          </p>
+        </div>
+      </div>
+    </div>
+    <button class="ampliar" type="button" aria-expanded="false" aria-controls={`mas-${proyecto.id}`} aria-label={`${textos.verMas} ${nombre}`} data-ampliar></button>
+  </div>
+</article>
+
+<style>
+  .ficha { container-type: size; min-width: 0; min-height: 0; padding: var(--separacion); transition: opacity 200ms; }
+  .ficha[data-fuera] { opacity: 0.22; }
+  .marco { position: relative; isolation: isolate; height: 100%; overflow: hidden; color: var(--tinta-propia); background: var(--fondo); border-radius: 14px; }
+  h3 { font-size: 1.4rem; font-stretch: 112%; line-height: 1.08; transition: font-size 420ms var(--suavidad); }
+  h3 a { text-decoration: none; outline-offset: 5px; }
+  .bajada { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.35; }
+  .resumen { font-size: 1.0625rem; line-height: 1.4; }
+  dl { display: grid; gap: 0.55rem; margin-top: 0.85rem; font-size: 0.9375rem; line-height: 1.38; }
+  dt { font-weight: 720; }
+  dd { margin: 0; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .acciones .boton { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.9688rem; color: var(--fondo); background: var(--tinta-propia); }
+  .acciones .boton:hover { opacity: 0.86; }
+  .acciones .boton-de-linea { color: var(--tinta-propia); background: none; }
+  .medidor { font-size: 0.9375rem; line-height: 1.35; }
+  .medidor strong { display: inline-block; min-width: 3em; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none; }
+  .capturas :global(img) { display: block; max-width: none; }
+
+  @media (min-width: 62.01rem) {
+    .ampliar { display: none; }
+    /* Todo el cuadro es el enlace; los botones quedan por encima. */
+    h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+    h3 a:focus-visible { outline: none; box-shadow: none; }
+    h3 a:focus-visible::after { box-shadow: inset 0 0 0 3px var(--tinta), inset 0 0 0 6px var(--lampara); }
+    .acciones { position: relative; z-index: 1; }
+
+    /* Sin position: el enlace del título se estira hasta cubrir todo el marco, no solo el texto. */
+    .texto { height: 100%; display: flex; flex-direction: column; width: max(47cqw, 12.1rem); padding: 1.15rem 0 1.15rem 1.25rem; }
+    .mas { flex: 1; min-height: 0; margin-top: 0; opacity: 0; visibility: hidden; }
+    .mas > div { height: 100%; display: flex; flex-direction: column; }
+    .resumen { margin-top: 0.6rem; }
+    dl { flex: 0 1 auto; overflow: hidden; }
+    dl > div:nth-child(n + 3) { display: none; }
+    .medidor, .acciones { margin-top: auto; }
+    .medidor, .acciones { padding-top: 0.8rem; }
+    .medidor + .acciones { margin-top: 0; padding-top: 0.6rem; }
+
+    .capturas { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: width 420ms var(--suavidad), top 420ms var(--suavidad); }
+    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 200ms, transform 420ms var(--suavidad); }
+    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; }
+    .celulares .capturas :global(img) { flex: none; width: max(31.3%, 30cqh); height: auto; border-radius: clamp(0.4rem, 1.6cqw, 0.9rem); }
+    .celulares .capturas :global(img:nth-child(2)) { margin-top: 1.6rem; }
+    .celulares .capturas :global(img:nth-child(3)) { margin-top: 0.6rem; }
+
+    .ficha[data-activa] h3 { font-size: 1.85rem; }
+    .ficha[data-activa] .bajada { display: none; }
+    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 220ms 140ms; }
+    .ficha[data-activa] :global(.pantalla) { width: 66cqw; top: 2.6rem; }
+    .celulares[data-activa] .capturas :global(img) { width: 31.3%; }
+    .ficha[data-activa] :global(.telefono) { opacity: 1; transform: none; }
+    @container (max-width: 42rem) and (max-height: 25.59rem) { .escena dl > div:nth-child(2) { display: none; } }
+    @container (min-height: 25.6rem) { dl > div:nth-child(3) { display: block; } }
+    @container (min-height: 31rem) { dl > div:nth-child(4) { display: block; } }
+    /* Cuando otra ficha crece, esta queda con el nombre y un trozo de la captura. */
+    @container (max-height: 9.5rem) { .bajada { display: none; } }
+    @container (max-width: 18rem) { h3 { font-size: 1.2rem; } }
+  }
+
+  .escena .capturas { position: absolute; inset: 0; }
+  .escena .capturas :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+  canvas { filter: drop-shadow(0 1px 1px rgb(11 49 64 / 0.4)); }
+  @media (min-width: 62.01rem) {
+    .escena .texto { transition: background-color 200ms; }
+    .escena[data-activa] .texto { background: rgb(243 248 250 / 0.94); padding-right: 1.25rem; }
+  }
+
+  @media (max-width: 62rem) {
+    .ficha { container-type: inline-size; padding: 0; }
+    .marco { height: auto; min-height: 7.6rem; border-radius: 12px; }
+    .texto { position: relative; padding: 1.1rem 1.1rem 1.1rem 1.15rem; }
+    h3 { font-size: 1.35rem; }
+    h3, .bajada { max-width: 57%; }
+    .capturas { position: absolute; z-index: -1; inset: 0; }
+    .capturas :global(.pantalla) { position: absolute; left: 62%; top: 1.1rem; width: 78%; height: auto; border-radius: 6px; }
+    .capturas :global(.telefono) { display: none; }
+    .celulares .capturas { left: 62%; right: 0.9rem; top: 1rem; display: flex; gap: 0.4rem; }
+    .celulares .capturas :global(img) { width: 47%; height: auto; border-radius: 0.55rem; }
+    .celulares .capturas :global(img:nth-child(3)) { display: none; }
+    .escena .capturas { height: 7.6rem; }
+    .escena .marco { background: #e6eff4; }
+
+    .mas { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 320ms var(--suavidad), visibility 0s 320ms; }
+    .mas > div { min-height: 0; overflow: hidden; }
+    .resumen { padding-top: 3.1rem; }
+    .acciones, .medidor { margin-top: 1.1rem; }
+    .ficha[data-activa] .mas { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms var(--suavidad); }
+    /* La captura se retira para dejar leer: queda solo junto al título. */
+    .ficha:not(.escena) .capturas { height: 7.6rem; overflow: hidden; }
+    .ampliar { position: absolute; inset: 0 0 auto; height: 7.6rem; padding: 0; background: none; border: 0; border-radius: 12px; }
+    .ampliar:focus-visible { outline-offset: -4px; }
+    .acciones { position: relative; z-index: 1; }
+  }
+
+  /* Sin cursor no hay con qué derretir. */
+  @media (hover: none) { .medidor { display: none; } }
+
+  /* Sin JavaScript también crece, con las reglas del propio navegador. */
+  @media (scripting: none) and (max-width: 62rem) { .mas { grid-template-rows: 1fr; visibility: visible; } .ampliar { display: none; } }
+</style>

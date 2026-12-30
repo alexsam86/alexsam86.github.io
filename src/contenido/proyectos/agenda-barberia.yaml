@@ -1,0 +1,167 @@
+orden: 1
+titulo:
+  es: Agenda Barbería
+  en: Barbershop Scheduler
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Agenda y cajas para una barbería
+  en: Bookings and tills for a barbershop
+resumen:
+  es: Agenda, cajas y comisiones para una barbería con varios barberos.
+  en: Bookings, tills and commissions for a barbershop with several barbers.
+queResuelve:
+  es: En una barbería donde los barberos se turnan, cuesta saber quién atiende, cuánto entró a cada caja y cuánta comisión le toca a cada uno. Este sistema junta todo eso y sirve igual desde el computador del local que desde el teléfono.
+  en: When barbers take turns, it is hard to tell who is working, how much went into each till and what commission each one is owed. This system keeps all of it together and works from the shop's computer or from a phone.
+herramientas:
+- nombre:
+    es: JavaScript
+    en: JavaScript
+  para:
+    es: Todo el sistema está escrito en JavaScript, tanto el servidor como las pantallas.
+    en: The whole system is written in JavaScript, both the server and the screens.
+- nombre:
+    es: Node.js
+    en: Node.js
+  para:
+    es: Atiende cada pedido, revisa los permisos y entrega la aplicación. No usa Express ni otras librerías.
+    en: Handles every request, checks permissions and serves the app. It uses no Express or other libraries.
+- nombre:
+    es: SQLite
+    en: SQLite
+  para:
+    es: Guarda citas, ventas y clientes en un solo archivo. Hace una copia por día y conserva las últimas 30.
+    en: Stores bookings, sales and clients in a single file. It makes one copy per day and keeps the last 30.
+- nombre:
+    es: Server-Sent Events
+    en: Server-Sent Events
+  para:
+    es: Avisa cada cambio a las demás pantallas. Si un barbero agenda, el resto lo ve sin recargar.
+    en: Pushes every change to the other screens. When one barber books, the rest see it without reloading.
+- nombre:
+    es: Scrypt y Ed25519
+    en: Scrypt and Ed25519
+  para:
+    es: Scrypt protege las contraseñas. Ed25519 firma los pedidos del programa que crea administradores.
+    en: Scrypt protects passwords. Ed25519 signs the requests of the program that creates administrators.
+- nombre:
+    es: Electron
+    en: Electron
+  para:
+    es: Convierte la aplicación en un programa de Windows que se abre con doble clic.
+    en: Turns the app into a Windows program that opens with a double click.
+- nombre:
+    es: Docker
+    en: Docker
+  para:
+    es: Deja el mismo código listo para un servidor, sin instalar nada más.
+    en: Gets the same code ready for a server, with nothing else to install.
+- nombre:
+    es: node:test
+    en: node:test
+  para:
+    es: Corre 59 pruebas de reglas, permisos y seguridad antes de cada versión.
+    en: Runs 59 tests of rules, permissions and security before each version.
+flujo:
+- nombre:
+    es: Teléfono o computador
+    en: Phone or computer
+  detalle:
+    es: Pantallas en JavaScript
+    en: Screens in JavaScript
+- nombre:
+    es: Servidor
+    en: Server
+  detalle:
+    es: Node, sesiones y permisos
+    en: Node, sessions and permissions
+- nombre:
+    es: Datos
+    en: Data
+  detalle:
+    es: SQLite con respaldos
+    en: SQLite with backups
+recorrido:
+  es:
+  - El barbero abre su caja al llegar y ve su agenda del día.
+  - Agenda un corte. La cita aparece al momento en el computador del local y en los teléfonos.
+  - Al terminar cobra, elige el medio de pago y agrega la propina. La comisión se calcula sola.
+  - Al cerrar cuenta el efectivo, y el sistema muestra cuánto debería haber y cuánto falta o sobra.
+  en:
+  - The barber opens their till on arrival and sees the day’s bookings.
+  - They book a haircut. It shows up at once on the shop’s computer and on the phones.
+  - When it is done they charge, choose the payment method and add the tip. The commission is worked out automatically.
+  - At closing they count the cash, and the system shows how much there should be and the difference.
+queIncluye:
+  es:
+  - Agenda por día y por semana, con la ficha de corte de cada cliente y recordatorios por WhatsApp.
+  - Apertura y cierre de caja por barbero, con la diferencia entre lo esperado y lo contado.
+  - Turnos, comisiones, propinas y pagos, con un resumen de ventas por fecha.
+  - Un mapa del local que muestra quién usa cada puesto a cada hora.
+  en:
+  - Daily and weekly bookings, with a haircut record for each client and WhatsApp reminders.
+  - Opening and closing a till per barber, showing the gap between expected and counted cash.
+  - Shifts, commissions, tips and payments, with a sales summary by date.
+  - A floor map that shows who is using each chair at any hour.
+decisiones:
+  es:
+  - El servidor usa Node y SQLite, sin otras dependencias. Se instala como un programa de Windows y el mismo código corre en un servidor.
+  - Los administradores se crean desde un programa aparte que firma cada pedido con una llave privada. El servidor solo guarda la pública, así que copiar la base de datos no permite hacerse pasar por él.
+  - 59 pruebas automáticas cubren las reglas, los permisos y la seguridad.
+  en:
+  - The server runs on Node and SQLite with no other dependencies. It installs as a Windows program, and the same code runs on a server.
+  - Administrators are created from a separate program that signs every request with a private key. The server only stores the public key, so copying the database is not enough to impersonate it.
+  - 59 automated tests cover business rules, permissions and security.
+estado:
+  es: Versión 2.1. Corre en un computador con Windows y está preparada para pasar a un servidor con Docker.
+  en: Version 2.1. It runs on a Windows computer and is ready to move to a server with Docker.
+usoDeInteligenciaArtificial:
+  es: Definí las reglas del negocio, los permisos y las pantallas, y probé cada versión. Usé Claude como apoyo para escribir el código.
+  en: I defined the business rules, permissions and screens, and tested every version. I used Claude to help write the code.
+nota:
+  es: La barbería y los clientes de las capturas son inventados.
+  en: The barbershop and clients in the screenshots are made up.
+tecnologias:
+- JavaScript
+- Node.js
+- SQLite
+- Electron
+- Docker
+- HTML y CSS
+lenguajes:
+- JavaScript
+- SQL
+fondo: '#0a4458'
+tinta: '#ffffff'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/agenda-barberia/agenda.webp
+  descripcion:
+    es: Agenda del día, con el próximo cliente y su ficha de corte
+    en: The day's bookings, with the next client and their haircut record
+- archivo: ../../imagenes/agenda-barberia/celular.webp
+  vertical: true
+  descripcion:
+    es: La misma agenda en el teléfono
+    en: The same bookings on a phone
+- archivo: ../../imagenes/agenda-barberia/mapa.webp
+  descripcion:
+    es: Mapa del local con los puestos ocupados y libres
+    en: Floor map with busy and free chairs
+- archivo: ../../imagenes/agenda-barberia/cajas.webp
+  descripcion:
+    es: Cajas abiertas y diferencias al cerrar
+    en: Open tills and differences at closing
+- archivo: ../../imagenes/agenda-barberia/resumen.webp
+  descripcion:
+    es: 'Resumen del mes: ventas, gastos y comisiones'
+    en: 'Monthly summary: sales, expenses and commissions'
+- archivo: ../../imagenes/agenda-barberia/ficha-cliente.webp
+  descripcion:
+    es: Historial y corte habitual de un cliente
+    en: A client's history and usual haircut
+- archivo: ../../imagenes/agenda-barberia/horarios.webp
+  descripcion:
+    es: Turnos de la semana por barbero
+    en: Weekly shifts by barber

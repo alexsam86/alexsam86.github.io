@@ -1,0 +1,64 @@
+---
+import { gruposDeHabilidades, experiencia } from '../datos/perfil';
+import type { Proyecto } from '../datos/proyectos';
+import { rutaDeProyecto, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma; proyectos: Proyecto[] }
+const { idioma, proyectos } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const tituloDe = (identificador: string): string => {
+  const proyecto = proyectos.find((candidato) => candidato.id === identificador);
+  if (!proyecto) throw new Error(`La habilidad apunta a un proyecto que no existe: ${identificador}`);
+  return proyecto.data.titulo[idioma];
+};
+---
+<section class="habilidades contenedor" id="habilidades" aria-labelledby="titulo-habilidades">
+  <h2 id="titulo-habilidades">{textos.habilidades}</h2>
+  <div class="grupos">
+    {gruposDeHabilidades.map((grupo) => (
+      <table>
+        <caption>{grupo.nombre[idioma]}</caption>
+        <thead class="solo-lectores">
+          <tr><th scope="col">{textos.habilidad}</th><th scope="col">{textos.nivel}</th><th scope="col">{textos.dondeLoUse}</th></tr>
+        </thead>
+        <tbody>
+          {grupo.habilidades.map((habilidad) => {
+            const lugares = [
+              ...(habilidad.enNetcore ? [{ nombre: experiencia.empresa, direccion: '#experiencia', identificador: undefined }] : []),
+              ...(habilidad.proyectos ?? []).map((identificador) => ({ nombre: tituloDe(identificador), direccion: rutaDeProyecto(idioma, identificador), identificador })),
+            ];
+            return (
+              <tr>
+                <th scope="row">{habilidad.nombre[idioma]}</th>
+                <td class="nivel">{habilidad.nivel && textos.niveles[habilidad.nivel]}</td>
+                <td class="lugares">
+                  {lugares.map((lugar, indice) => (
+                    <Fragment>{indice > 0 && ', '}<a href={lugar.direccion} data-abrir-proyecto={lugar.identificador}>{lugar.nombre}</a></Fragment>
+                  ))}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    ))}
+  </div>
+</section>
+
+<style>
+  .habilidades { padding-block: var(--separacion-de-seccion); }
+  .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr)); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+  table { width: 100%; border-collapse: collapse; align-self: start; }
+  caption { padding-bottom: 0.75rem; font-size: var(--letra-subtitulo); font-weight: 760; font-stretch: 112%; text-align: left; }
+  tbody th, td { padding: 0.75rem 1rem 0.75rem 0; vertical-align: top; text-align: left; line-height: 1.4; border-top: 1px solid var(--linea); }
+  tbody th { width: 30%; font-weight: 640; }
+  .nivel { width: 25%; font-size: 0.9375rem; color: var(--tinta-suave); }
+  .lugares { padding-right: 0; font-size: 0.9375rem; }
+  @media (max-width: 34rem) {
+    tbody tr { display: grid; grid-template-columns: 1fr auto; padding-block: 0.7rem; border-top: 1px solid var(--linea); }
+    tbody th, td { width: auto; padding: 0; border: 0; }
+    .nivel { white-space: nowrap; }
+    .lugares { grid-column: 1 / -1; }
+  }
+</style>

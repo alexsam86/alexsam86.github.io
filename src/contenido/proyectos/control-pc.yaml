@@ -1,0 +1,147 @@
+orden: 7
+titulo:
+  es: Control PC
+  en: Control PC
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Un celular viejo como panel del PC
+  en: An old phone as a PC panel
+resumen:
+  es: Un celular viejo convertido en panel de control y monitor de mi computador.
+  en: An old phone turned into a control panel and monitor for my computer.
+queResuelve:
+  es: Un ZTE con Android 9 quedó fijo junto al escritorio. Muestra el estado del computador en tiempo real y lo controla con un toque, todo por wifi y sin cables.
+  en: A ZTE phone running Android 9 sat permanently next to my desk. It showed the state of the computer in real time and controlled it with one tap, all over wifi and without cables.
+herramientas:
+- nombre:
+    es: Java y Android SDK
+    en: Java and Android SDK
+  para:
+    es: 'La aplicación del celular: monitor, botones, mouse táctil y teclado.'
+    en: 'The phone app: monitor, buttons, touch mouse and keyboard.'
+- nombre:
+    es: Python
+    en: Python
+  para:
+    es: El servidor del computador. Recibe las órdenes por wifi, con una clave en cada pedido, y arranca con Windows.
+    en: The server on the computer. It receives commands over wifi, with a token on every request, and starts with Windows.
+- nombre:
+    es: API de Windows
+    en: Windows API
+  para:
+    es: Mueve el mouse, escribe, controla la música y cambia de ventana, desde Python con ctypes.
+    en: Moves the mouse, types, controls music and switches windows, from Python with ctypes.
+- nombre:
+    es: MSI Afterburner
+    en: MSI Afterburner
+  para:
+    es: Entrega por memoria compartida los cuadros por segundo y las temperaturas, que Windows no muestra.
+    en: Provides frame rate and temperatures through shared memory, which Windows does not expose.
+- nombre:
+    es: ADB por wifi
+    en: ADB over wifi
+  para:
+    es: Instala y actualiza la aplicación sin cable, y activa el modo kiosco.
+    en: Installs and updates the app without a cable, and turns on kiosk mode.
+- nombre:
+    es: aapt2, d8 y apksigner
+    en: aapt2, d8 and apksigner
+  para:
+    es: Compilan y firman la aplicación desde un script de Python, sin Android Studio ni Gradle.
+    en: Build and sign the app from a Python script, without Android Studio or Gradle.
+flujo:
+- nombre:
+    es: Celular
+    en: Phone
+  detalle:
+    es: App Android en Java
+    en: Android app in Java
+- nombre:
+    es: Servidor en el PC
+    en: Server on the PC
+  detalle:
+    es: Python, con una clave en cada pedido
+    en: Python, with a token on every request
+- nombre:
+    es: Windows
+    en: Windows
+  detalle:
+    es: Teclado, ventanas y sensores
+    en: Keyboard, windows and sensors
+recorrido:
+  es:
+  - El celular pide cada 2 segundos el estado del computador y lo muestra.
+  - Un toque envía una orden, por ejemplo pausar la música o abrir un programa.
+  - El servidor revisa la clave y la ejecuta en Windows.
+  - Si el celular deja de responder por 30 segundos, Windows avisa.
+  en:
+  - The phone asks for the computer’s state every 2 seconds and shows it.
+  - A tap sends a command, such as pausing the music or opening a program.
+  - The server checks the token and runs it on Windows.
+  - If the phone stops responding for 30 seconds, Windows shows a notice.
+queIncluye:
+  es:
+  - Uso y temperatura de procesador y tarjeta de video, memoria, disco, red y cuadros por segundo, actualizados cada 2 segundos.
+  - Más de 40 acciones, entre música, ventanas, programas y apagado.
+  - El celular como mouse táctil y como teclado.
+  - Un aviso en Windows si el celular se desconecta o le queda poca batería.
+  en:
+  - Processor and graphics card load and temperature, memory, disk, network and frame rate, refreshed every 2 seconds.
+  - More than 40 actions, including music, windows, programs and shutdown.
+  - The phone as a touch mouse and as a keyboard.
+  - A Windows notification if the phone disconnects or runs low on battery.
+decisiones:
+  es:
+  - Android solo bloquea por completo una app si es dueña del dispositivo. La activé así por ADB para lograr un modo kiosco real, con salida por PIN.
+  - Windows no entrega cuadros por segundo ni temperaturas. Los leo desde la memoria compartida de MSI Afterburner.
+  - La app se compila sin Android Studio, con las herramientas del SDK y un script de Python.
+  en:
+  - Android only locks an app completely if it owns the device. I set it up that way through ADB to get a real kiosk mode, with a PIN to exit.
+  - Windows does not expose frame rate or temperatures. I read them from the shared memory of MSI Afterburner.
+  - The app is built without Android Studio, using the SDK tools and a Python script.
+estado:
+  es: Terminado y ya desinstalado. No conservé el código, así que aquí quedan las capturas y cómo funcionaba.
+  en: Finished and since uninstalled. I did not keep the code, so what remains is the screenshots and how it worked.
+usoDeInteligenciaArtificial:
+  es: La idea, las funciones y las pruebas en el celular son mías. Usé Claude como apoyo para escribir el código.
+  en: The idea, the features and the testing on the phone are mine. I used Claude to help write the code.
+tecnologias:
+- Java
+- Android SDK
+- Python
+- ADB
+- API de Windows
+lenguajes:
+- Java
+- Python
+fondo: '#12372c'
+tinta: '#ffffff'
+disposicion: celulares
+capturas:
+- archivo: ../../imagenes/control-pc/monitor.webp
+  vertical: true
+  descripcion:
+    es: Estado del computador en tiempo real
+    en: The computer's state in real time
+- archivo: ../../imagenes/control-pc/control-directo.webp
+  vertical: true
+  descripcion:
+    es: Mouse, texto y música
+    en: Mouse, text and music
+- archivo: ../../imagenes/control-pc/programas.webp
+  vertical: true
+  descripcion:
+    es: Programas y apagado
+    en: Programs and shutdown
+- archivo: ../../imagenes/control-pc/mouse.webp
+  vertical: true
+  descripcion:
+    es: El celular como mouse táctil
+    en: The phone as a touch mouse
+- archivo: ../../imagenes/control-pc/kiosco.webp
+  vertical: true
+  descripcion:
+    es: Salida del modo kiosco con PIN
+    en: Leaving kiosk mode with a PIN

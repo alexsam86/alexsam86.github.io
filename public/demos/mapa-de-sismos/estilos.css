@@ -1,0 +1,75 @@
+:root {
+  --mar: #cfe0e6;
+  --tierra: #f1f5f6;
+  --chile: #ffffff;
+  --tinta: #0b3140;
+  --suave: #4d6975;
+  --linea: #c3d3da;
+  --rojo: #b8281c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  color: var(--tinta);
+  background: var(--mar);
+}
+
+.panel { overflow-y: auto; padding: 24px; background: #fff; }
+.volver { color: var(--suave); font-size: 14px; }
+h1 { margin: 16px 0 4px; font-size: 28px; line-height: 1.15; }
+.bajada { margin: 0 0 20px; color: var(--suave); }
+
+form { display: grid; gap: 12px; }
+.fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { font-size: 14px; font-weight: 600; }
+input[type="date"] {
+  width: 100%; margin-top: 4px; padding: 8px; font: inherit; font-weight: 400;
+  color: inherit; border: 1px solid var(--linea); border-radius: 6px; background: #fff;
+}
+input[type="range"] { width: 100%; accent-color: var(--rojo); }
+button[type="submit"] {
+  padding: 12px; font: inherit; font-weight: 600; color: #fff; background: var(--tinta);
+  border: 0; border-radius: 6px; cursor: pointer;
+}
+button[type="submit"]:hover { background: #164a5e; }
+button[type="submit"][aria-busy="true"] { opacity: .7; cursor: progress; }
+:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+
+.error { margin: 0; color: var(--rojo); font-size: 14px; }
+.error:empty { display: none; }
+.resumen { margin: 20px 0 8px; font-weight: 600; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista button {
+  display: grid; grid-template-columns: 48px 1fr; gap: 12px; width: 100%; padding: 10px 0; text-align: left;
+  font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--linea); cursor: pointer;
+}
+.lista button:hover strong { text-decoration: underline; }
+.lista .magnitud { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lista small { display: block; color: var(--suave); }
+
+#mapa { height: 100%; background: var(--mar); }
+.leaflet-container { font: inherit; }
+.leaflet-container .leaflet-control-attribution { font-size: 11px; }
+.ciudad { background: none; border: 0; box-shadow: none; padding: 0; color: #35535f; font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ciudad::before { display: none; }
+
+.leyenda {
+  position: fixed; right: 16px; bottom: 32px; z-index: 500; display: grid; gap: 4px; padding: 12px 14px;
+  font-size: 13px; background: #fff; border-radius: 6px;
+}
+.leyenda span { display: flex; align-items: center; gap: 8px; }
+.leyenda i { width: 12px; height: 12px; border-radius: 50%; }
+
+@media (max-width: 800px) {
+  body { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; }
+  #mapa { order: -1; height: 58dvh; }
+  .panel { overflow: visible; }
+  .leyenda { position: absolute; bottom: auto; top: calc(58dvh - 136px); right: 10px; padding: 8px 10px; font-size: 12px; }
+}

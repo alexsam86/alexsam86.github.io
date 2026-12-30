@@ -1,0 +1,140 @@
+orden: 4
+titulo:
+  es: KentFoods
+  en: KentFoods
+anio:
+  es: 2023, con explorador de 2026
+  en: 2023, with an explorer from 2026
+bajada:
+  es: De ventas sueltas a un modelo de datos
+  en: From raw sales to a data model
+resumen:
+  es: Datos de ventas llevados a un modelo estrella, con un explorador para hacerles preguntas.
+  en: Sales data turned into a star schema, with an explorer to ask it questions.
+queResuelve:
+  es: Una base de datos de ventas está pensada para registrar pedidos, no para responder preguntas. Este proyecto la transforma en un modelo donde se puede comparar ventas por cliente, producto, empleado, territorio y fecha.
+  en: A sales database is built to record orders, not to answer questions. This project turns it into a model where sales can be compared by customer, product, employee, territory and date.
+herramientas:
+- nombre:
+    es: SQL Server
+    en: SQL Server
+  para:
+    es: Guarda la base de ventas original y la base de análisis, separadas.
+    en: Holds the original sales database and the analysis database, kept apart.
+- nombre:
+    es: SSIS
+    en: SSIS
+  para:
+    es: 'El paquete que limpia, crea y carga las tablas. Va en orden: primero las cinco dimensiones y después las órdenes.'
+    en: 'The package that clears, creates and loads the tables. It goes in order: the five dimensions first, then the orders.'
+- nombre:
+    es: Modelo estrella
+    en: Star schema
+  para:
+    es: Una tabla de órdenes unida a cliente, producto, empleado, territorio y tiempo.
+    en: An orders table joined to customer, product, employee, territory and time.
+- nombre:
+    es: SSAS
+    en: SSAS
+  para:
+    es: El cubo OLAP que suma cantidad, precio y descuento por cualquier combinación.
+    en: The OLAP cube that adds up quantity, price and discount for any combination.
+- nombre:
+    es: JavaScript
+    en: JavaScript
+  para:
+    es: El explorador que se puede usar aquí. Filtra, cruza y dibuja los datos en el navegador, sin librerías.
+    en: The explorer you can use here. It filters, crosses and draws the data in the browser, with no libraries.
+- nombre:
+    es: T-SQL
+    en: T-SQL
+  para:
+    es: Cada tabla del explorador muestra la consulta que daría el mismo resultado en SQL Server.
+    en: Every table in the explorer shows the query that would give the same result in SQL Server.
+flujo:
+- nombre:
+    es: Base de ventas
+    en: Sales database
+  detalle:
+    es: SQL Server
+    en: SQL Server
+- nombre:
+    es: Carga
+    en: Loading
+  detalle:
+    es: Paquete de SSIS
+    en: SSIS package
+- nombre:
+    es: Modelo estrella
+    en: Star schema
+  detalle:
+    es: Órdenes y cinco dimensiones
+    en: Orders and five dimensions
+- nombre:
+    es: Análisis
+    en: Analysis
+  detalle:
+    es: Cubo en SSAS y explorador web
+    en: SSAS cube and web explorer
+recorrido:
+  es:
+  - Elige un año, una región o una categoría. Todo el tablero se ajusta a ese filtro.
+  - Toca una barra para quedarte con un cliente, un producto o un vendedor.
+  - Cruza dos dimensiones en la tabla, por ejemplo categoría por región.
+  - Copia la consulta SQL que responde lo mismo sobre el modelo.
+  en:
+  - Choose a year, a region or a category. The whole board adjusts to that filter.
+  - Click a bar to focus on one customer, product or salesperson.
+  - Cross two dimensions in the table, such as category by region.
+  - Copy the SQL query that answers the same question on the model.
+queIncluye:
+  es:
+  - Paquete de SSIS que limpia, crea y carga las tablas del modelo.
+  - Cubo OLAP con cantidad, precio unitario y descuento.
+  - Explorador web con ventas por mes, rankings y cruce de dos dimensiones.
+  - La consulta SQL detrás de cada tabla, lista para copiar.
+  en:
+  - An SSIS package that cleans, creates and loads the model’s tables.
+  - An OLAP cube with quantity, unit price and discount.
+  - A web explorer with sales by month, rankings and a two-way cross table.
+  - The SQL query behind every table, ready to copy.
+decisiones:
+  es:
+  - Las dimensiones se cargan antes que la tabla de órdenes, para que cada venta encuentre sus datos.
+  - El tiempo es una dimensión propia, con día, mes y año, y así se agrupa sin calcular fechas en cada consulta.
+  en:
+  - Dimensions load before the orders table, so every sale finds its data.
+  - Time is its own dimension, with day, month and year, so grouping needs no date maths in each query.
+estado:
+  es: La carga y el cubo son de 2023, de la carrera. El explorador lo agregué en 2026.
+  en: The loading package and the cube are from 2023, during my degree. I added the explorer in 2026.
+usoDeInteligenciaArtificial:
+  es: El modelo, la carga y el cubo son míos. El explorador lo hice con Claude, que escribió gran parte de su código.
+  en: The model, the loading and the cube are mine. I made the explorer with Claude, which wrote much of its code.
+nota:
+  es: El explorador usa los nombres de tablas y columnas del modelo real, con datos inventados.
+  en: The explorer uses the table and column names of the real model, with made-up data.
+tecnologias:
+- SQL Server
+- SSIS
+- SSAS
+- T-SQL
+- JavaScript
+lenguajes:
+- SQL
+- JavaScript
+fondo: '#f7e3ab'
+tinta: '#12382a'
+disposicion: pantalla
+diagrama: estrella
+capturas:
+- archivo: ../../imagenes/kentfoods/explorador.webp
+  descripcion:
+    es: Ventas por mes, por cliente y por región
+    en: Sales by month, by customer and by region
+- archivo: ../../imagenes/kentfoods/tabla.webp
+  descripcion:
+    es: Cruce de categoría por región, con su consulta SQL
+    en: Category by region, with its SQL query
+enlaces:
+  demo: demos/kentfoods/

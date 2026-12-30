@@ -1,0 +1,60 @@
+---
+import '../estilos/global.css';
+import { contacto, presentacion } from '../datos/perfil';
+import { otroIdioma, rutaInterna, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades {
+  idioma: Idioma;
+  titulo: string;
+  descripcion: string;
+  /** La misma página en el otro idioma. */
+  rutaAlterna: string;
+  imagenParaCompartir?: string;
+  ocultarDeBuscadores?: boolean;
+}
+
+const { idioma, titulo, descripcion, rutaAlterna, imagenParaCompartir, ocultarDeBuscadores } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const direccionCompleta = (ruta: string) => new URL(ruta, Astro.site).href;
+const imagen = direccionCompleta(imagenParaCompartir ?? rutaInterna('compartir.jpg'));
+
+const datosEstructurados = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: contacto.nombreCompleto,
+  jobTitle: presentacion.cargo[idioma],
+  url: direccionCompleta(rutaInterna('')),
+  email: `mailto:${contacto.correo}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Santiago', addressCountry: 'CL' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Duoc UC' },
+  sameAs: [contacto.github, contacto.linkedin],
+};
+---
+<!doctype html>
+<html lang={idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#ffffff" />
+    {ocultarDeBuscadores && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={rutaInterna('icono.svg')} type="image/svg+xml" />
+    <link rel="canonical" href={direccionCompleta(Astro.url.pathname)} />
+    <link rel="alternate" hreflang={idioma} href={direccionCompleta(Astro.url.pathname)} />
+    <link rel="alternate" hreflang={otroIdioma(idioma)} href={direccionCompleta(rutaAlterna)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={direccionCompleta(Astro.url.pathname)} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:locale" content={idioma === 'es' ? 'es_CL' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(datosEstructurados)} />
+  </head>
+  <body>
+    <a class="saltar boton" href="#contenido">{textos.saltarAlContenido}</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de sismos | Sammy Alayoubi</title>
+  <meta name="description" content="Sismos recientes en Chile sobre un mapa, con datos del USGS.">
+  <link rel="stylesheet" href="leaflet/leaflet.css">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <aside class="panel">
+    <a class="volver" href="../../proyectos/mapa-de-sismos/">Volver al portafolio</a>
+    <h1>Mapa de sismos</h1>
+    <p class="bajada">Chile y zonas vecinas, con datos del Servicio Geológico de Estados Unidos.</p>
+
+    <form id="filtros" novalidate>
+      <div class="fechas">
+        <label>Desde <input type="date" id="fechaInicio" required></label>
+        <label>Hasta <input type="date" id="fechaFin" required></label>
+      </div>
+      <label for="magnitudMinima">Magnitud mínima: <output id="magnitudElegida" for="magnitudMinima">4,3</output></label>
+      <input type="range" id="magnitudMinima" min="2.5" max="7" step="0.1" value="4.3">
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit" id="botonBuscar">Buscar sismos</button>
+    </form>
+
+    <p id="resumen" class="resumen" aria-live="polite"></p>
+    <ol id="lista" class="lista"></ol>
+  </aside>
+
+  <main id="mapa" aria-label="Mapa de sismos"></main>
+
+  <div class="leyenda" role="region" aria-label="Profundidad del sismo">
+    <strong>Profundidad</strong>
+    <span><i style="background:#e0912f"></i>Menos de 70 km</span>
+    <span><i style="background:#c2412d"></i>70 a 150 km</span>
+    <span><i style="background:#5a2358"></i>Más de 150 km</span>
+  </div>
+
+  <script src="leaflet/leaflet.js"></script>
+  <script src="mapa.js"></script>
+</body>
+</html>

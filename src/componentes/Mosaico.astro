@@ -1,0 +1,61 @@
+---
+import FichaProyecto from './FichaProyecto.astro';
+import type { Proyecto } from '../datos/proyectos';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma; proyectos: Proyecto[] }
+const { idioma, proyectos } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const lenguajes = ['C#', 'Python', 'SQL', 'JavaScript', 'TypeScript', 'Java'];
+---
+<div class="filtro" role="group" aria-label={textos.filtrarPorLenguaje} data-filtro hidden>
+  <span aria-hidden="true">{textos.filtrarPorLenguaje}</span>
+  <button type="button" aria-pressed="true" data-lenguaje="">{textos.todos}</button>
+  {lenguajes.map((lenguaje) => <button type="button" aria-pressed="false" data-lenguaje={lenguaje}>{lenguaje}</button>)}
+  <span class="solo-lectores" aria-live="polite" data-resultado data-uno={textos.unProyectoCon} data-varios={textos.proyectosCon}></span>
+</div>
+<div class="mosaico" data-mosaico>
+  {proyectos.map((proyecto, posicion) => <FichaProyecto proyecto={proyecto} idioma={idioma} esLaPrimeraFila={posicion < 3} />)}
+</div>
+
+<script>
+  import { prepararMosaico } from '../guiones/mosaico';
+  document.querySelectorAll<HTMLElement>('[data-mosaico]').forEach(prepararMosaico);
+</script>
+
+<style>
+  .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-bottom: 0.9rem; font-size: 0.9375rem; }
+  .filtro[hidden] { display: none; }
+  .filtro > span:first-child { margin-right: 0.5rem; color: var(--tinta-suave); }
+  .filtro button { min-height: 2.25rem; padding: 0 0.85rem; font-weight: 600; background: var(--panel); border: 0; border-radius: 6px; }
+  .filtro button:hover { background: var(--linea); }
+  .filtro button[aria-pressed='true'] { color: #fff; background: var(--tinta); }
+
+  /*
+   * Nueve fichas del mismo tamaño. Al pasar por una, su columna y su fila se ensanchan y las demás ceden espacio:
+   * el mosaico completo no cambia de tamaño, así que nada salta en la página.
+   * Las fichas van pegadas y el espacio entre ellas es interior, para que el cursor nunca quede en tierra de nadie.
+   */
+  .mosaico {
+    --separacion: 5px;
+    display: grid;
+    grid-template-columns: var(--columna-1, 1fr) var(--columna-2, 1fr) var(--columna-3, 1fr);
+    grid-template-rows: var(--fila-1, 1fr) var(--fila-2, 1fr) var(--fila-3, 1fr);
+    height: clamp(38rem, calc(100svh - 14.5rem), 58rem);
+    margin: calc(var(--separacion) * -1);
+    transition: grid-template-columns 420ms var(--suavidad), grid-template-rows 420ms var(--suavidad);
+  }
+  .mosaico[data-columna] { --columna-1: 0.74fr; --columna-2: 0.74fr; --columna-3: 0.74fr; }
+  .mosaico[data-fila] { --fila-1: 0.62fr; --fila-2: 0.62fr; --fila-3: 0.62fr; }
+  .mosaico[data-columna='1'] { --columna-1: 2.1fr; }
+  .mosaico[data-columna='2'] { --columna-2: 2.1fr; }
+  .mosaico[data-columna='3'] { --columna-3: 2.1fr; }
+  .mosaico[data-fila='1'] { --fila-1: 2.25fr; }
+  .mosaico[data-fila='2'] { --fila-2: 2.25fr; }
+  .mosaico[data-fila='3'] { --fila-3: 2.25fr; }
+
+  @media (max-width: 62rem) {
+    .mosaico { height: auto; margin: 0; grid-template: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.6rem; align-items: start; transition: none; }
+  }
+</style>

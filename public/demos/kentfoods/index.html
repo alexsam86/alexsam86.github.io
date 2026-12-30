@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KentFoods, explorador de ventas | Sammy Alayoubi</title>
+  <meta name="description" content="Explorador de ventas sobre un modelo estrella, con datos inventados.">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="volver" href="../../proyectos/kentfoods/">Volver al portafolio</a>
+    <h1>KentFoods</h1>
+    <p>Explorador de ventas. Los datos son inventados y el modelo es el del proyecto original.</p>
+  </header>
+
+  <form class="filtros" id="filtros" aria-label="Filtros">
+    <label>Año <select id="filtroAnio"></select></label>
+    <label>Región <select id="filtroRegion"></select></label>
+    <label>Categoría <select id="filtroCategoria"></select></label>
+    <div class="activos" id="filtrosActivos" aria-live="polite"></div>
+    <button type="reset" id="botonLimpiar">Quitar filtros</button>
+  </form>
+
+  <main>
+    <section class="cifras" id="cifras" aria-label="Cifras principales"></section>
+
+    <section class="tarjeta ancho">
+      <header><h2 id="tituloMeses">Ventas por mes</h2></header>
+      <div class="grafico" id="graficoMeses"></div>
+    </section>
+
+    <section class="tarjeta">
+      <header>
+        <h2>Quién y qué vende más</h2>
+        <div class="pestanas" id="dimensiones" role="group" aria-label="Agrupar por"></div>
+      </header>
+      <p class="ayuda">Elige una barra para filtrar todo por ella.</p>
+      <ul class="barras" id="barras"></ul>
+    </section>
+
+    <section class="tarjeta">
+      <header>
+        <h2>Cruce de datos</h2>
+        <div class="cruce">
+          <label>Filas <select id="ejeFilas"></select></label>
+          <label>Columnas <select id="ejeColumnas"></select></label>
+          <label>Medida <select id="medida"></select></label>
+        </div>
+      </header>
+      <div class="tabla" id="tablaCruzada" tabindex="0" role="region" aria-label="Tabla cruzada"></div>
+    </section>
+
+    <section class="tarjeta ancho consulta">
+      <header>
+        <h2>La consulta detrás de la tabla</h2>
+        <button type="button" id="copiarConsulta">Copiar</button>
+      </header>
+      <p class="ayuda">Es el SQL que responde lo mismo sobre el modelo estrella: una tabla de órdenes unida a sus dimensiones.</p>
+      <pre id="consulta" tabindex="0"></pre>
+    </section>
+  </main>
+
+  <div class="globo" id="globo" role="status" hidden></div>
+  <script src="datos.js"></script>
+  <script src="explorador.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+orden: 5
+titulo:
+  es: AutoBuscador de empleos
+  en: Job Search Assistant
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Ofertas de empleo ordenadas para mí
+  en: Job ads ranked for my profile
+resumen:
+  es: Aplicación de escritorio que reúne ofertas de varios portales y las ordena según mi perfil.
+  en: Desktop app that gathers job ads from several sites and ranks them against my profile.
+queResuelve:
+  es: Buscar trabajo es repetir los mismos filtros en muchos sitios. Esta aplicación junta las ofertas, les pone un puntaje según lo que sé hacer y me ayuda a preparar cada postulación.
+  en: Job hunting means repeating the same filters on many sites. This app gathers the ads, scores them by what I can actually do and helps me prepare each application.
+herramientas:
+- nombre:
+    es: Python
+    en: Python
+  para:
+    es: La aplicación completa, solo con lo que trae Python. No hay que instalar librerías.
+    en: The whole app, using only what Python includes. There are no libraries to install.
+- nombre:
+    es: Tkinter
+    en: Tkinter
+  para:
+    es: Las ventanas de escritorio, con un tema propio de colores, botones y tablas.
+    en: The desktop windows, with a custom theme for colours, buttons and tables.
+- nombre:
+    es: APIs y HTML de los portales
+    en: Job site APIs and HTML
+  para:
+    es: Lee GetOnBoard, Jooble y otros por su API, y Computrabajo o Chiletrabajos desde sus páginas.
+    en: Reads GetOnBoard, Jooble and others through their API, and Computrabajo or Chiletrabajos from their pages.
+- nombre:
+    es: Hilos
+    en: Threads
+  para:
+    es: Consulta los portales sin congelar la ventana, y permite detener la búsqueda.
+    en: Queries the sites without freezing the window, and lets you stop the search.
+- nombre:
+    es: Expresiones regulares
+    en: Regular expressions
+  para:
+    es: Sacan del texto los años pedidos, el correo, el idioma y la modalidad.
+    en: Pull the years required, email, language and work mode out of the text.
+- nombre:
+    es: SQLite
+    en: SQLite
+  para:
+    es: Recuerda qué ofertas ya vi, cuáles me gustaron, a cuáles postulé y mis notas.
+    en: Remembers which ads I have seen, liked and applied to, plus my notes.
+- nombre:
+    es: Word y SMTP
+    en: Word and SMTP
+  para:
+    es: Arma el CV en Word para cada oferta y envía el correo solo cuando lo confirmo.
+    en: Builds a Word CV for each ad and sends the email only when I confirm it.
+flujo:
+- nombre:
+    es: Portales
+    en: Job sites
+  detalle:
+    es: Ofertas en distintos formatos
+    en: Ads in different formats
+- nombre:
+    es: Análisis
+    en: Analysis
+  detalle:
+    es: Filtros y puntaje en Python
+    en: Filters and scoring in Python
+- nombre:
+    es: Historial
+    en: History
+  detalle:
+    es: SQLite
+    en: SQLite
+- nombre:
+    es: Postulación
+    en: Application
+  detalle:
+    es: CV y correo
+    en: CV and email
+recorrido:
+  es:
+  - Elijo cargos, lugar, modalidad y años de experiencia.
+  - La aplicación revisa los portales, descarta lo que no sirve y anota por qué.
+  - Cada oferta recibe un puntaje de 0 a 100 y muestra qué habilidades mías pide.
+  - Prepara un CV ordenado para esa oferta y un correo que reviso antes de enviar.
+  en:
+  - I choose roles, place, work mode and years of experience.
+  - The app goes through the sites, drops what does not fit and records why.
+  - Each ad gets a score from 0 to 100 and shows which of my skills it asks for.
+  - It prepares a CV ordered for that ad and an email that I review before sending.
+queIncluye:
+  es:
+  - Vistas rápidas de ofertas nuevas, con correo, favoritas y postuladas.
+  - Detalle con el puntaje, las condiciones y las coincidencias marcadas en el texto.
+  - Un CV adaptado que nunca agrega algo que no sé.
+  - Notas por oferta y exportación a CSV para abrir en Excel.
+  en:
+  - Quick views of new ads, ads with an email, favourites and applications sent.
+  - Details with the score, the conditions and the matches highlighted in the text.
+  - A tailored CV that never adds something I do not know.
+  - Notes on each ad and a CSV export that opens in Excel.
+decisiones:
+  es:
+  - Cada portal es una fuente independiente. Si uno cambia su página, los demás siguen funcionando.
+  - Nada se envía solo. El correo muestra qué se adaptó y avisa si algo no está en mi CV.
+  - El aspecto está en un solo archivo, separado de la lógica. Así lo rediseñé en 2026 sin tocar la búsqueda.
+  en:
+  - Each site is an independent source. If one changes its page, the others keep working.
+  - Nothing is sent by itself. The email shows what was adapted and warns if something is not in my CV.
+  - The look lives in a single file, apart from the logic. That is how I redesigned it without touching the search.
+estado:
+  es: Terminado, para uso personal.
+  en: Finished, for personal use.
+usoDeInteligenciaArtificial:
+  es: Definí los filtros, el puntaje y los límites de lo que puede hacer por su cuenta. Usé Claude como apoyo para escribir el código.
+  en: I defined the filters, the scoring and the limits on what it may do by itself. I used Claude to help write the code.
+nota:
+  es: Las empresas y ofertas de las capturas son inventadas.
+  en: The companies and ads in the screenshots are made up.
+tecnologias:
+- Python
+- Tkinter
+- SQLite
+lenguajes:
+- Python
+- SQL
+fondo: '#c5e2d9'
+tinta: '#0a3a35'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/autobuscador/busqueda.webp
+  descripcion:
+    es: Ofertas ordenadas por puntaje, con las coincidencias marcadas
+    en: Ads ranked by score, with matches highlighted
+- archivo: ../../imagenes/autobuscador/correo.webp
+  descripcion:
+    es: Correo de postulación con la revisión de lo que se adaptó
+    en: Application email with a review of what was adapted

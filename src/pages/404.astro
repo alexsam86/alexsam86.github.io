@@ -1,0 +1,20 @@
+---
+import Base from '../plantillas/Base.astro';
+import Cabecera from '../componentes/Cabecera.astro';
+import { rutaDeInicio } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+const textos = obtenerTextos('es');
+---
+<Base idioma="es" titulo={textos.noEncontrada} descripcion={textos.noEncontradaDetalle} rutaAlterna={rutaDeInicio('en')} ocultarDeBuscadores>
+  <Cabecera idioma="es" rutaAlterna={rutaDeInicio('en')} />
+  <main id="contenido" class="contenedor">
+    <h1>{textos.noEncontrada}</h1>
+    <p>{textos.noEncontradaDetalle}</p>
+    <a class="boton" href={rutaDeInicio('es')}>{textos.irAlInicio}</a>
+  </main>
+</Base>
+<style>
+  main { display: grid; justify-items: start; gap: 1.5rem; padding-block: 12vh 20vh; }
+  h1 { font-size: clamp(2.6rem, 8vw, 6.5rem); }
+  p { max-width: 34rem; font-size: var(--letra-grande); }
+</style>

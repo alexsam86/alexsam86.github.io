@@ -1,0 +1,166 @@
+orden: 2
+titulo:
+  es: Iced Island
+  en: Iced Island
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Un juego donde derrites una isla
+  en: A game where you melt an island
+resumen:
+  es: Un juego en primera persona donde derrites una isla congelada hasta devolverle la vida.
+  en: A first-person game where you melt a frozen island back to life.
+queResuelve:
+  es: Llegas en barco a una isla enterrada bajo el hielo, con solo un encendedor. Cada metro que derrites paga, y con ese dinero compras herramientas, enciendes el faro y despiertas el castillo, la casa y el garaje. Se puede jugar solo o entre amigos.
+  en: You arrive by ship at an island buried in ice, carrying only a lighter. Every metre you melt earns money, which buys tools, lights the lighthouse and wakes up the castle, the house and the garage. You can play alone or with friends.
+herramientas:
+- nombre:
+    es: Unity 6
+    en: Unity 6
+  para:
+    es: 'Motor de la versión original. Usa URP para la luz y la nieve, y dos terrenos: la isla y el hielo que la cubre.'
+    en: 'Engine of the original version. It uses URP for light and snow, and two terrains: the island and the ice on top.'
+- nombre:
+    es: C#
+    en: C#
+  para:
+    es: 'Todo el juego: deshielo, economía, misiones, vehículos, guardado y multijugador.'
+    en: 'The whole game: melting, economy, missions, vehicles, saves and multiplayer.'
+- nombre:
+    es: TCP
+    en: TCP
+  para:
+    es: Conecta a los amigos en la misma red. Está separado de las reglas para poder cambiarlo por Steam.
+    en: Connects friends on the same network. It is separate from the rules so it can be swapped for Steam.
+- nombre:
+    es: Excel
+    en: Excel
+  para:
+    es: Precios, niveles y textos viven en una planilla. Se ajusta el juego sin tocar el código.
+    en: Prices, levels and texts live in a spreadsheet. The game is tuned without touching code.
+- nombre:
+    es: Roblox Studio y Luau
+    en: Roblox Studio and Luau
+  para:
+    es: La segunda versión, rehecha desde cero para que corra bien también en el celular.
+    en: The second version, rebuilt from scratch so it also runs well on phones.
+- nombre:
+    es: DataStore
+    en: DataStore
+  para:
+    es: 'Guarda en Roblox la partida del anfitrión: dinero, nivel y compras.'
+    en: 'Saves the host’s game on Roblox: money, level and purchases.'
+- nombre:
+    es: Python
+    en: Python
+  para:
+    es: Convierte los modelos y datos de Unity al formato de Roblox y revisa el código Luau.
+    en: Converts models and data from Unity to the Roblox format and checks the Luau code.
+flujo:
+- nombre:
+    es: Excel
+    en: Excel
+  detalle:
+    es: Precios, niveles y textos
+    en: Prices, levels and texts
+- nombre:
+    es: Unity
+    en: Unity
+  detalle:
+    es: Juego en C#
+    en: Game in C#
+- nombre:
+    es: Python
+    en: Python
+  detalle:
+    es: Convierte modelos y datos
+    en: Converts models and data
+- nombre:
+    es: Roblox
+    en: Roblox
+  detalle:
+    es: Juego en Luau
+    en: Game in Luau
+recorrido:
+  es:
+  - Llegas en barco con un encendedor. Cada metro cuadrado de hielo que derrites paga un dólar.
+  - El Capitán te vende mejores herramientas, como sopletes, drones y ayudantes.
+  - Enciendes el faro y despiertas el castillo, la casa y el garaje.
+  - Hasta cuatro jugadores comparten la misma isla y el mismo dinero.
+  en:
+  - You arrive by ship with a lighter. Every square metre of ice you melt pays one dollar.
+  - The Captain sells you better tools, such as blowtorches, drones and helpers.
+  - You light the lighthouse and wake up the castle, the house and the garage.
+  - Up to four players share the same island and the same money.
+queIncluye:
+  es:
+  - La versión original en Unity, llamada Fable, con hielo que se derrite por zonas, economía, misiones, vehículos, partidas guardadas y cooperativo en red local.
+  - La versión para Roblox, rehecha desde cero y adaptada también al celular.
+  - Precios, niveles y textos en un Excel que el juego importa solo.
+  - Documento de diseño, hoja de ruta y un registro de cambios versión a versión.
+  en:
+  - The original Unity version, called Fable, with ice that melts by area, an economy, missions, vehicles, saved games and local network co-op.
+  - The Roblox version, rebuilt from scratch and adapted to phones too.
+  - Prices, levels and texts in an Excel file that the game imports by itself.
+  - A design document, a roadmap and a changelog for every version.
+decisiones:
+  es:
+  - 'El multijugador separa las reglas del transporte: hoy usa TCP en red local y puede pasar a Steam sin tocar el resto.'
+  - En Roblox la isla es siempre la misma, no generada al azar. Así evité los errores que ya había tenido en Unity.
+  - Un script de Python convierte los modelos y los datos de Unity al formato de Roblox.
+  en:
+  - 'Multiplayer keeps the rules apart from the transport: it uses TCP on a local network today and can move to Steam without touching the rest.'
+  - On Roblox the island is always the same instead of randomly generated, which avoids bugs I had already hit in Unity.
+  - A Python script converts models and data from Unity to the Roblox format.
+estado:
+  es: En desarrollo. Va en la versión 0.49 en Unity y en la 0.7 en Roblox.
+  en: In development. Currently at version 0.49 on Unity and 0.7 on Roblox.
+usoDeInteligenciaArtificial:
+  es: La idea, las mecánicas, la economía y las prioridades son mías, y probé cada versión. Usé Claude como apoyo para escribir gran parte del código.
+  en: The idea, mechanics, economy and priorities are mine, and I tested every version. I used Claude to help write much of the code.
+nota:
+  es: Las capturas son de la versión de Unity.
+  en: The screenshots are from the Unity version.
+tecnologias:
+- C#
+- Unity 6
+- Luau
+- Roblox Studio
+- Python
+lenguajes:
+- C#
+- Luau
+- Python
+fondo: '#b9d7e8'
+tinta: '#0b3140'
+disposicion: escena
+capturas:
+- archivo: ../../imagenes/iced-island/castillo.webp
+  descripcion:
+    es: El castillo, ya sin hielo a su alrededor
+    en: The castle, with the ice around it already melted
+- archivo: ../../imagenes/iced-island/faro.webp
+  descripcion:
+    es: El faro, primer objetivo del juego
+    en: The lighthouse, the first goal of the game
+- archivo: ../../imagenes/iced-island/casa-interior.webp
+  descripcion:
+    es: La casa del jugador por dentro
+    en: Inside the player's house
+- archivo: ../../imagenes/iced-island/barco.webp
+  descripcion:
+    es: El puerto y el barco de llegada entre el hielo roto
+    en: The harbour and the arrival ship among broken ice
+- archivo: ../../imagenes/iced-island/garaje.webp
+  descripcion:
+    es: El garaje, con la máquina quitanieves
+    en: The garage, with the snowplough
+- archivo: ../../imagenes/iced-island/patio.webp
+  descripcion:
+    es: Patio del castillo con los ayudantes
+    en: Castle courtyard with the helpers
+- archivo: ../../imagenes/iced-island/casa.webp
+  descripcion:
+    es: La casa y, detrás, la muralla del castillo
+    en: The house, with the castle wall behind it

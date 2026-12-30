@@ -1,0 +1,56 @@
+---
+import Base from '../plantillas/Base.astro';
+import Cabecera from './Cabecera.astro';
+import Mosaico from './Mosaico.astro';
+import ModalProyecto from './ModalProyecto.astro';
+import Experiencia from './Experiencia.astro';
+import Habilidades from './Habilidades.astro';
+import Contacto from './Contacto.astro';
+import { contacto, presentacion } from '../datos/perfil';
+import { obtenerProyectos } from '../datos/proyectos';
+import { otroIdioma, rutaDeInicio, rutaInterna, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const { idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const proyectos = await obtenerProyectos();
+const rutaAlterna = rutaDeInicio(otroIdioma(idioma));
+---
+<Base idioma={idioma} titulo={textos.tituloDelSitio} descripcion={textos.descripcionDelSitio} rutaAlterna={rutaAlterna}>
+  <Cabecera idioma={idioma} rutaAlterna={rutaAlterna} mostrarNombre={false} />
+  <main id="contenido">
+    <section class="portada contenedor">
+      <h1>{contacto.nombre}</h1>
+      <p>{presentacion.portada[idioma]}</p>
+      <div class="acciones">
+        <a class="boton" href={`mailto:${contacto.correo}`}>{textos.escribeme}</a>
+        <a class="boton boton-de-linea" href={rutaInterna(contacto.curriculum[idioma])}>{textos.descargarCurriculum}</a>
+      </div>
+    </section>
+
+    <section id="proyectos" class="contenedor" aria-labelledby="titulo-proyectos">
+      <h2 id="titulo-proyectos" class="solo-lectores">{textos.proyectos}</h2>
+      <Mosaico idioma={idioma} proyectos={proyectos} />
+    </section>
+
+    <Experiencia idioma={idioma} />
+    <Habilidades idioma={idioma} proyectos={proyectos} />
+  </main>
+  <Contacto idioma={idioma} />
+  {proyectos.map((proyecto) => <ModalProyecto proyecto={proyecto} idioma={idioma} />)}
+</Base>
+
+<script>
+  import '../guiones/modales';
+  import '../guiones/galeria';
+</script>
+
+<style>
+  .portada { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem clamp(1.5rem, 3vw, 3rem); align-items: center; padding-block: 0.4rem 1.4rem; }
+  h1 { font-size: var(--letra-portada); font-weight: 820; letter-spacing: -0.03em; white-space: nowrap; }
+  .portada p { max-width: 36rem; line-height: 1.45; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  @media (max-width: 74rem) { .portada { grid-template-columns: 1fr auto; } .portada p { grid-row: 2; grid-column: 1 / -1; } }
+  @media (max-width: 40rem) { .portada { grid-template-columns: 1fr; } .portada p { grid-row: auto; } h1 { white-space: normal; } }
+</style>

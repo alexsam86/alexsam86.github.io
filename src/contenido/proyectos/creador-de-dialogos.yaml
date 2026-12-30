@@ -1,0 +1,140 @@
+orden: 8
+titulo:
+  es: Creador de diálogos
+  en: Dialogue Editor
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Conversaciones de juegos en un mapa
+  en: Game conversations on a map
+resumen:
+  es: Editor visual para escribir conversaciones de videojuegos y exportarlas a Ink o Yarn Spinner.
+  en: A visual editor to write video game conversations and export them to Ink or Yarn Spinner.
+queResuelve:
+  es: Escribir diálogos con decisiones directamente en código es lento y fácil de romper. Aquí cada escena es una tarjeta en un mapa, y se ve de un vistazo a dónde lleva cada respuesta. El editor deja probar la conversación y genera el archivo que usa el juego.
+  en: Writing branching dialogue directly in code is slow and easy to break. Here every scene is a card on a map, so you see at a glance where each reply leads. The editor lets you try the conversation and generates the file the game uses.
+herramientas:
+- nombre:
+    es: JavaScript
+    en: JavaScript
+  para:
+    es: El editor completo en un solo archivo, sin librerías.
+    en: The whole editor in a single file, with no libraries.
+- nombre:
+    es: SVG
+    en: SVG
+  para:
+    es: Las líneas que unen cada respuesta con la escena a la que lleva.
+    en: The lines that join each reply to the scene it leads to.
+- nombre:
+    es: Pointer Events
+    en: Pointer Events
+  para:
+    es: Arrastrar tarjetas, unir escenas y mover el mapa, igual con mouse, lápiz o dedo.
+    en: Dragging cards, joining scenes and moving the map, the same with a mouse, a pen or a finger.
+- nombre:
+    es: Ink y Yarn Spinner
+    en: Ink and Yarn Spinner
+  para:
+    es: Los dos formatos de salida. Son lenguajes de diálogo que se usan en Unity.
+    en: The two output formats. They are dialogue languages used in Unity.
+- nombre:
+    es: localStorage
+    en: localStorage
+  para:
+    es: Guarda el avance en el navegador con cada cambio.
+    en: Saves progress in the browser with every change.
+- nombre:
+    es: JSON
+    en: JSON
+  para:
+    es: El proyecto se descarga y se vuelve a abrir, también los hechos con la primera versión.
+    en: Projects can be downloaded and opened again, including those made with the first version.
+flujo:
+- nombre:
+    es: Mapa
+    en: Map
+  detalle:
+    es: Escenas unidas por respuestas
+    en: Scenes joined by replies
+- nombre:
+    es: Prueba
+    en: Preview
+  detalle:
+    es: Recorre la conversación
+    en: Walks through the conversation
+- nombre:
+    es: Avisos
+    en: Warnings
+  detalle:
+    es: Busca escenas sueltas o vacías
+    en: Finds loose or empty scenes
+- nombre:
+    es: Archivo
+    en: File
+  detalle:
+    es: Ink o Yarn Spinner
+    en: Ink or Yarn Spinner
+recorrido:
+  es:
+  - Crea los personajes y escribe la primera escena.
+  - Agrega respuestas y arrastra desde cada una hasta la escena que sigue. Si sueltas en el vacío, crea una nueva.
+  - Prueba la conversación como la vería el jugador.
+  - Revisa los avisos y descarga el archivo para el juego.
+  en:
+  - Create the characters and write the first scene.
+  - Add replies and drag from each one to the next scene. Drop it on empty space to create a new one.
+  - Try the conversation as the player would see it.
+  - Check the warnings and download the file for the game.
+queIncluye:
+  es:
+  - Mapa que se mueve y se acerca, con orden automático.
+  - Personajes con color y emociones que se exportan como etiquetas.
+  - Deshacer y rehacer, hasta cien pasos.
+  - Avisos que llevan a la escena con el problema.
+  en:
+  - A map you can move and zoom, with automatic layout.
+  - Characters with colours, and emotions exported as tags.
+  - Undo and redo, up to a hundred steps.
+  - Warnings that take you to the scene with the problem.
+decisiones:
+  es:
+  - Es un solo archivo HTML. Se abre sin instalar nada y funciona sin internet.
+  - El orden automático pone cada escena después de todas las que llevan a ella, y no se pierde si la conversación vuelve atrás.
+  - El rediseño mantiene el formato de los archivos antiguos.
+  en:
+  - It is a single HTML file. It opens without installing anything and works offline.
+  - Automatic layout places each scene after all the ones that lead to it, and copes with conversations that loop back.
+  - The redesign keeps the format of older files.
+estado:
+  es: Terminado. Se puede usar aquí mismo.
+  en: Finished. You can use it right here (interface in Spanish).
+usoDeInteligenciaArtificial:
+  es: Definí qué debía resolver y lo probé. Claude escribió gran parte del código, también el del rediseño con mapa.
+  en: I defined what it had to solve and tested it. Claude wrote much of the code, including the redesign with the map.
+tecnologias:
+- JavaScript
+- SVG
+- HTML
+- CSS
+lenguajes:
+- JavaScript
+fondo: '#ccd4fa'
+tinta: '#1a2250'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/creador-dialogos/mapa.webp
+  descripcion:
+    es: Mapa de escenas con el editor al lado
+    en: Scene map with the editor next to it
+- archivo: ../../imagenes/creador-dialogos/codigo.webp
+  descripcion:
+    es: Código listo para Ink, con la revisión del proyecto
+    en: Code ready for Ink, with the project check
+- archivo: ../../imagenes/creador-dialogos/prueba.webp
+  descripcion:
+    es: Prueba de la conversación
+    en: Trying out the conversation
+enlaces:
+  demo: demos/creador-de-dialogos/

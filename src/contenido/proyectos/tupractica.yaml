@@ -1,0 +1,164 @@
+orden: 3
+titulo:
+  es: TuPráctica
+  en: TuPráctica
+anio:
+  es: 2024, rehecho en 2026
+  en: 2024, rebuilt in 2026
+bajada:
+  es: Prácticas según lo que ya sabes
+  en: Internships that fit your skills
+resumen:
+  es: Un portal de prácticas donde cada anuncio te muestra qué habilidades tienes y cuáles te faltan.
+  en: An internship portal where every ad shows which skills you have and which you are missing.
+queResuelve:
+  es: Encontrar práctica suele depender de contactos y correos sueltos. Aquí la empresa publica un anuncio con las habilidades que pide, y cada estudiante ve qué tan bien calza antes de postular. La empresa recibe a los postulantes ya ordenados por calce.
+  en: Finding an internship often depends on contacts and scattered emails. Here a company posts an ad with the skills it needs, and each student sees how well they fit before applying. The company gets its applicants already sorted by fit.
+herramientas:
+- nombre:
+    es: Python
+    en: Python
+  para:
+    es: El cálculo del calce y todas las reglas de postulación.
+    en: The match calculation and all the application rules.
+- nombre:
+    es: Django 5.2
+    en: Django 5.2
+  para:
+    es: Cuentas, formularios, permisos y páginas. Cada tipo de cuenta tiene sus propias pantallas.
+    en: Accounts, forms, permissions and pages. Each type of account has its own screens.
+- nombre:
+    es: ORM y SQLite
+    en: ORM and SQLite
+  para:
+    es: Modela empresas, estudiantes, habilidades, anuncios y postulaciones. Una restricción impide postular dos veces.
+    en: Models companies, students, skills, ads and applications. A constraint prevents applying twice.
+- nombre:
+    es: Correo de Django
+    en: Django email
+  para:
+    es: Avisa a la empresa cuando alguien postula y al estudiante cuando le responden.
+    en: Tells the company when someone applies and the student when they get an answer.
+- nombre:
+    es: HTML y CSS propio
+    en: HTML and custom CSS
+  para:
+    es: El diseño completo, sin Bootstrap. Funciona sin JavaScript y se adapta al teléfono.
+    en: The whole design, without Bootstrap. It works without JavaScript and adapts to phones.
+- nombre:
+    es: Docker y Gunicorn
+    en: Docker and Gunicorn
+  para:
+    es: Dejan el sitio listo para Railway o un servidor propio.
+    en: Get the site ready for Railway or a private server.
+- nombre:
+    es: Pruebas de Django
+    en: Django tests
+  para:
+    es: '17 pruebas: calce, permisos, vacantes, correos y archivos.'
+    en: '17 tests: matching, permissions, vacancies, emails and files.'
+flujo:
+- nombre:
+    es: Estudiante o empresa
+    en: Student or company
+  detalle:
+    es: Páginas en HTML y CSS
+    en: Pages in HTML and CSS
+- nombre:
+    es: Django
+    en: Django
+  detalle:
+    es: Permisos, calce y postulaciones
+    en: Permissions, matching and applications
+- nombre:
+    es: Base de datos
+    en: Database
+  detalle:
+    es: SQLite
+    en: SQLite
+- nombre:
+    es: Correo
+    en: Email
+  detalle:
+    es: Avisos a cada parte
+    en: Notices to each side
+recorrido:
+  es:
+  - El estudiante marca una vez las habilidades que tiene y sube su currículum en PDF.
+  - La lista de prácticas se ordena por calce. Cada una muestra una casilla llena por habilidad que tiene y una vacía por la que falta.
+  - Al postular se guarda el porcentaje de ese momento y la empresa recibe un correo.
+  - La empresa ve a los postulantes ordenados, descarga el currículum y aprueba o rechaza. El estudiante recibe la respuesta por correo.
+  en:
+  - The student ticks the skills they have once and uploads their CV as a PDF.
+  - The list is sorted by match. Each ad shows a filled box for every skill they have and an empty one for every skill missing.
+  - On applying, the percentage at that moment is saved and the company gets an email.
+  - The company sees applicants in order, downloads the CV and approves or rejects. The student gets the answer by email.
+queIncluye:
+  es:
+  - Registro y perfil distintos para empresas y estudiantes.
+  - Búsqueda por texto, región, modalidad y pago. Las prácticas remotas aparecen en todas las regiones.
+  - 'Detalle del calce: qué habilidades tienes y cuáles te faltan.'
+  - Panel de la empresa con postulantes por revisar y vacantes ocupadas.
+  - Correos automáticos al postular y al responder.
+  en:
+  - Separate sign-up and profiles for companies and students.
+  - Search by text, region, on-site or remote work and pay. Remote internships show up in every region.
+  - 'Match details: which skills you have and which you are missing.'
+  - A company panel with applicants to review and vacancies filled.
+  - Automatic emails on applying and on answering.
+decisiones:
+  es:
+  - Las habilidades son etiquetas compartidas por anuncios y perfiles, y no texto libre. Eso permite compararlas.
+  - El currículum no tiene una dirección pública. Lo entrega una página que revisa si quien lo pide es su dueño o una empresa a la que postuló.
+  - Las aprobaciones se procesan de a una en la base de datos. Así dos respuestas a la vez no pasan el número de vacantes.
+  - 'El archivo se acepta por su contenido y no por su nombre: uno que no sea PDF se rechaza aunque termine en .pdf.'
+  en:
+  - Skills are tags shared by ads and profiles, not free text. That is what makes them comparable.
+  - The CV has no public address. A page delivers it only to its owner or to a company they applied to.
+  - Approvals go through the database one at a time, so two answers at once cannot exceed the number of vacancies.
+  - 'Files are accepted by content, not by name: anything that is not a PDF is rejected even if it ends in .pdf.'
+estado:
+  es: La primera versión es de 2024, de la carrera. Esta es una versión nueva, rehecha en 2026.
+  en: The first version is from 2024, during my degree. This is a new version, rebuilt in 2026.
+usoDeInteligenciaArtificial:
+  es: La idea y las funciones vienen de mi versión de 2024. La de 2026 la rehíce con Claude, que escribió gran parte del código y del diseño.
+  en: The idea and features come from my 2024 version. I rebuilt it in 2026 with Claude, which wrote much of the code and design.
+nota:
+  es: Las empresas y personas de las capturas son inventadas.
+  en: The companies and people in the screenshots are made up.
+tecnologias:
+- Python
+- Django
+- SQLite
+- HTML y CSS
+- Docker
+lenguajes:
+- Python
+fondo: '#2a0f66'
+tinta: '#ffffff'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/tupractica/anuncios.webp
+  descripcion:
+    es: Prácticas ordenadas según el calce del estudiante
+    en: Internships sorted by how well they fit the student
+- archivo: ../../imagenes/tupractica/detalle.webp
+  descripcion:
+    es: Lo que tienes y lo que te falta, junto al formulario para postular
+    en: What you have and what you are missing, next to the application form
+- archivo: ../../imagenes/tupractica/postulantes.webp
+  descripcion:
+    es: La empresa revisa postulantes ordenados por calce
+    en: The company reviews applicants sorted by fit
+- archivo: ../../imagenes/tupractica/perfil.webp
+  descripcion:
+    es: El estudiante marca lo que sabe hacer
+    en: The student ticks what they know
+- archivo: ../../imagenes/tupractica/inicio.webp
+  descripcion:
+    es: Página de inicio
+    en: Home page
+- archivo: ../../imagenes/tupractica/correo.webp
+  descripcion:
+    es: Correo que recibe el estudiante aprobado
+    en: The email an approved student receives

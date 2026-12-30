@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+
+# Código de las versiones nuevas de otros proyectos. Quita esta línea si quieres publicarlo aquí.
+proyectos-mejorados/
+_version-anterior/

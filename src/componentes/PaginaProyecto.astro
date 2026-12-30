@@ -1,0 +1,41 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../plantillas/Base.astro';
+import Cabecera from './Cabecera.astro';
+import DetalleProyecto from './DetalleProyecto.astro';
+import Contacto from './Contacto.astro';
+import { obtenerProyectos, type Proyecto } from '../datos/proyectos';
+import { otroIdioma, rutaDeInicio, rutaDeProyecto, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma; proyecto: Proyecto }
+const { idioma, proyecto } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const proyectos = await obtenerProyectos();
+const posicion = proyectos.findIndex((candidato) => candidato.id === proyecto.id);
+const siguiente = proyectos[(posicion + 1) % proyectos.length];
+const rutaAlterna = rutaDeProyecto(otroIdioma(idioma), proyecto.id);
+const capturaHorizontal = proyecto.data.capturas.find((captura) => !captura.vertical);
+const imagen = capturaHorizontal && (await getImage({ src: capturaHorizontal.archivo, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' }));
+---
+<Base idioma={idioma} titulo={`${proyecto.data.titulo[idioma]} | Sammy Alayoubi`} descripcion={proyecto.data.resumen[idioma]} rutaAlterna={rutaAlterna} imagenParaCompartir={imagen?.src}>
+  <Cabecera idioma={idioma} rutaAlterna={rutaAlterna} />
+  <main id="contenido" class="contenedor">
+    <DetalleProyecto proyecto={proyecto} idioma={idioma} identificadorDelTitulo="titulo-del-proyecto" />
+    <nav aria-label={textos.proyectos}>
+      <a href={`${rutaDeInicio(idioma)}#proyectos`}>{textos.todosLosProyectos}</a>
+      <a href={rutaDeProyecto(idioma, siguiente.id)}>{textos.siguienteProyecto}: {siguiente.data.titulo[idioma]}</a>
+    </nav>
+  </main>
+  <Contacto idioma={idioma} />
+</Base>
+
+<script>
+  import '../guiones/galeria';
+</script>
+
+<style>
+  main { padding-block: clamp(1.5rem, 4vw, 3.5rem) var(--separacion-de-seccion); }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: 1.5rem; font-weight: 640; border-top: 1px solid var(--linea); }
+  nav a { padding-block: 0.35rem; }
+</style>

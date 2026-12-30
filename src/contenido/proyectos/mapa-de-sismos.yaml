@@ -1,0 +1,107 @@
+orden: 9
+titulo:
+  es: Mapa de sismos
+  en: Earthquake Map
+anio:
+  es: '2026'
+  en: '2026'
+bajada:
+  es: Los temblores de Chile en un mapa
+  en: Chile’s earthquakes on a map
+resumen:
+  es: Sismos recientes en Chile sobre un mapa, con datos del Servicio Geológico de Estados Unidos.
+  en: Recent earthquakes in Chile on a map, with data from the United States Geological Survey.
+queResuelve:
+  es: Permite ver dónde y con qué fuerza ha temblado entre dos fechas, sin leer una tabla fila por fila.
+  en: It shows where and how strongly the ground has shaken between two dates, without reading a table row by row.
+herramientas:
+- nombre:
+    es: JavaScript
+    en: JavaScript
+  para:
+    es: Pide los datos, los ordena y mantiene unidos el mapa, la lista y los filtros.
+    en: Requests the data, sorts it and keeps the map, the list and the filters in step.
+- nombre:
+    es: Leaflet
+    en: Leaflet
+  para:
+    es: 'El mapa interactivo: moverlo, acercarlo y dibujar los círculos.'
+    en: 'The interactive map: moving, zooming and drawing the circles.'
+- nombre:
+    es: API del USGS
+    en: USGS API
+  para:
+    es: Los sismos en tiempo real, del Servicio Geológico de Estados Unidos. Es pública y no pide clave.
+    en: Real-time earthquakes from the United States Geological Survey. It is public and needs no key.
+- nombre:
+    es: GeoJSON
+    en: GeoJSON
+  para:
+    es: El formato de los sismos y del contorno de los países que se dibuja de fondo.
+    en: The format of the earthquakes and of the country outlines drawn behind them.
+flujo:
+- nombre:
+    es: Filtros
+    en: Filters
+  detalle:
+    es: Fechas y magnitud
+    en: Dates and magnitude
+- nombre:
+    es: API del USGS
+    en: USGS API
+  detalle:
+    es: Datos en GeoJSON
+    en: Data in GeoJSON
+- nombre:
+    es: Mapa
+    en: Map
+  detalle:
+    es: Círculos en Leaflet
+    en: Circles in Leaflet
+recorrido:
+  es:
+  - Elige las fechas y la magnitud mínima.
+  - 'La página consulta la API y dibuja un círculo por sismo: más grande si fue más fuerte, y de otro color según la profundidad.'
+  - Toca uno en la lista y el mapa se mueve hasta él.
+  en:
+  - Choose the dates and the minimum magnitude.
+  - 'The page queries the API and draws one circle per earthquake: bigger if it was stronger, with a colour for its depth.'
+  - Pick one from the list and the map moves to it.
+queIncluye:
+  es:
+  - Filtro por fechas y magnitud mínima.
+  - Círculos según la magnitud y colores según la profundidad.
+  - Lista de los sismos más fuertes. Al elegir uno, el mapa va hasta él.
+  en:
+  - Filter by dates and minimum magnitude.
+  - Circles sized by magnitude and coloured by depth.
+  - A list of the strongest earthquakes. Choosing one moves the map to it.
+decisiones:
+  es:
+  - Consulta la API pública directamente desde el navegador, así que no necesita servidor.
+  - Si la consulta falla o no hay resultados, la página dice qué pasó y qué se puede cambiar.
+  en:
+  - It queries the public API straight from the browser, so it needs no server.
+  - If the request fails or finds nothing, the page says what happened and what can be changed.
+estado:
+  es: Terminado. Se puede usar aquí mismo.
+  en: Finished. You can use it right here (interface in Spanish).
+usoDeInteligenciaArtificial:
+  es: La primera versión fue una práctica mía. La pulí con apoyo de Claude para publicarla aquí.
+  en: The first version was my own practice project. I polished it with help from Claude to publish it here.
+tecnologias:
+- JavaScript
+- Leaflet
+- API REST
+lenguajes:
+- JavaScript
+fondo: '#f3c9bd'
+tinta: '#3d150b'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/mapa-de-sismos/mapa.webp
+  descripcion:
+    es: Sismos en Chile según magnitud y profundidad
+    en: Earthquakes in Chile by magnitude and depth
+enlaces:
+  demo: demos/mapa-de-sismos/

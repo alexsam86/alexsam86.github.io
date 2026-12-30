@@ -1,0 +1,49 @@
+---
+import { experiencia, estudios, lenguas } from '../datos/perfil';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const { idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+---
+<section class="experiencia contenedor" id="experiencia" aria-labelledby="titulo-experiencia">
+  <h2 id="titulo-experiencia">{textos.experiencia}</h2>
+  <div class="contenido">
+    <article class="trabajo">
+      <h3>{experiencia.cargo[idioma]}</h3>
+      <p class="lugar">{experiencia.empresa}. {experiencia.periodo[idioma]}.</p>
+      <ul>{experiencia.tareas[idioma].map((tarea) => <li>{tarea}</li>)}</ul>
+      <p class="lugar">{experiencia.tecnologias.join(', ')}</p>
+    </article>
+    <div class="lateral">
+      <section>
+        <h3>{textos.estudios}</h3>
+        {estudios.map((estudio) => (
+          <p><strong>{estudio.titulo[idioma]}</strong><br />{estudio.lugar}<br /><span class="lugar">{estudio.periodo[idioma]}</span></p>
+        ))}
+      </section>
+      <section>
+        <h3>{textos.lenguas}</h3>
+        {lenguas.map((lengua) => <p><strong>{lengua.nombre[idioma]}</strong>, {lengua.nivel[idioma]}</p>)}
+      </section>
+    </div>
+  </div>
+</section>
+
+<style>
+  .experiencia { padding-top: var(--separacion-de-seccion); }
+  .contenido { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
+  .trabajo, .lateral section { border-radius: 14px; }
+  .trabajo { display: grid; align-content: start; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.5rem); color: #fff; background: var(--tinta); }
+  .trabajo h3 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.12; font-stretch: 112%; }
+  .lugar { color: var(--tinta-suave); }
+  .trabajo .lugar { color: #b9cad3; }
+  ul { display: grid; gap: 0.7rem; padding-left: 1.15rem; list-style: disc; }
+  li { max-width: 44rem; padding-left: 0.2rem; }
+  li::marker { color: var(--lampara); }
+  .lateral { display: grid; grid-template-rows: 1fr auto; gap: 10px; }
+  .lateral section { display: grid; align-content: start; gap: 0.9rem; padding: clamp(1.25rem, 2.2vw, 1.9rem); background: var(--panel); }
+  .lateral h3 { font-size: 1.35rem; font-stretch: 112%; }
+  @media (max-width: 56rem) { .contenido { grid-template-columns: 1fr; } }
+</style>

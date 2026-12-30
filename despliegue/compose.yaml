@@ -1,0 +1,18 @@
+# Para un VPS con Docker. Crea despliegue/.env con DOMINIO=midominio.cl y ejecuta, desde despliegue/:
+#   docker compose up -d --build
+services:
+  portafolio:
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile
+      args:
+        SITIO_URL: https://${DOMINIO}
+    restart: unless-stopped
+    environment:
+      DIRECCION: ${DOMINIO}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certificados:/data
+
+volumes:
+  certificados:

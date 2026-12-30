@@ -1,0 +1,29 @@
+{
+  "name": "portafolio-sammy-alayoubi",
+  "version": "1.0.0",
+  "description": "Portafolio de Sammy Alayoubi",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "desarrollo": "astro dev",
+    "dev": "astro dev",
+    "revisar": "astro check",
+    "build": "astro build",
+    "ver": "astro preview",
+    "cv": "node herramientas/generar-cv.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^6.0.2",
+    "astro": "^7.5.5",
+    "leaflet": "^1.9.4",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

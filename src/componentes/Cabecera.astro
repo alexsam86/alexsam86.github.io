@@ -1,0 +1,42 @@
+---
+import { contacto } from '../datos/perfil';
+import { rutaDeInicio, otroIdioma, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades {
+  idioma: Idioma;
+  rutaAlterna: string;
+  /** En la portada el nombre ya está en grande, así que aquí no se repite. */
+  mostrarNombre?: boolean;
+}
+const { idioma, rutaAlterna, mostrarNombre = true } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const inicio = rutaDeInicio(idioma);
+---
+<header class="cabecera contenedor">
+  {mostrarNombre && <a class="nombre" href={inicio}>{contacto.nombre}</a>}
+  <nav aria-label={textos.navegacion}>
+    <a href={`${inicio}#proyectos`}>{textos.proyectos}</a>
+    <a href={`${inicio}#experiencia`}>{textos.experiencia}</a>
+    <a href={`${inicio}#habilidades`}>{textos.habilidades}</a>
+    <a href={`${inicio}#contacto`}>{textos.contacto}</a>
+  </nav>
+  <a class="idioma" href={rutaAlterna} hreflang={otroIdioma(idioma)} lang={otroIdioma(idioma)} aria-label={`${otroIdioma(idioma).toUpperCase()}, ${textos.cambiarIdioma}`}><span class="completo">{textos.cambiarIdioma}</span><span class="corto">{otroIdioma(idioma).toUpperCase()}</span></a>
+</header>
+
+<style>
+  .cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding-block: 1.25rem; }
+  .cabecera a { padding-block: 0.35rem; text-decoration: none; }
+  .cabecera a:hover { text-decoration: underline; }
+  .nombre { font-weight: 760; font-stretch: 115%; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .idioma { margin-left: auto; font-weight: 640; }
+  .corto { display: none; }
+  @media (max-width: 40rem) {
+    .cabecera { gap: 0.25rem 0.75rem; font-size: 0.875rem; padding-block: 0.75rem; }
+    nav { gap: 0 0.8rem; }
+    .nombre { width: 100%; }
+    .completo { display: none; }
+    .corto { display: inline; }
+  }
+</style>
