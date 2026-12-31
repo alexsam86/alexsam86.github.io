@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a4458">
+  <title>Agenda Barbería, versión de prueba | Sammy Alayoubi</title>
+  <meta name="description" content="Agenda, cajas y equipo de una barbería inventada. Funciona completa en el navegador.">
+  <link rel="icon" href="icono.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra-de-prueba">
+    <a href="../../proyectos/agenda-barberia/">Volver al portafolio</a>
+    <p>Versión de prueba con datos inventados. Los cambios se borran al recargar.</p>
+    <div role="group" aria-label="Entrar como">
+      <button type="button" data-cuenta="administrador" aria-pressed="true" disabled>Administrador</button>
+      <button type="button" data-cuenta="barbero" aria-pressed="false" disabled>Barbero</button>
+    </div>
+  </header>
+  <div id="aplicacion"><p id="espera" role="status">Preparando la barbería de prueba…</p></div>
+  <div id="avisos" role="status" aria-live="polite"></div>
+  <script type="module" src="agenda.js"></script>
+</body>
+</html>

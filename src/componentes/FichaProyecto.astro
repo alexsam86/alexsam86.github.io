@@ -51,10 +51,17 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
 </article>
 
 <style>
-  .ficha { container-type: size; min-width: 0; min-height: 0; padding: var(--separacion); transition: opacity 200ms; }
+  .ficha { position: relative; min-width: 0; min-height: 0; transition: opacity 200ms; }
   .ficha[data-fuera] { opacity: 0.22; }
-  .marco { position: relative; isolation: isolate; height: 100%; overflow: hidden; color: var(--tinta-propia); background: var(--fondo); border-radius: 14px; }
-  h3 { font-size: 1.4rem; font-stretch: 112%; line-height: 1.08; transition: font-size 420ms var(--suavidad); }
+  .marco {
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--tinta-propia);
+    background: var(--fondo);
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px rgb(14 37 48 / 0.16), 0 1px 2px rgb(14 37 48 / 0.1), 0 10px 22px -12px rgb(14 37 48 / 0.34);
+  }
+  h3 { font-size: 1.4rem; font-stretch: 112%; line-height: 1.08; }
   h3 a { text-decoration: none; outline-offset: 5px; }
   .bajada { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.35; }
   .resumen { font-size: 1.0625rem; line-height: 1.4; }
@@ -69,8 +76,19 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
   .medidor strong { display: inline-block; min-width: 3em; font-variant-numeric: tabular-nums; }
   [hidden] { display: none; }
   .capturas :global(img) { display: block; max-width: none; }
+  .capturas :global(.pantalla), .capturas :global(.telefono), .celulares .capturas :global(img) { box-shadow: 0 0 0 1px rgb(14 37 48 / 0.16), 0 6px 18px -8px rgb(14 37 48 / 0.4); }
 
-  @media (min-width: 62.01rem) {
+  @media (min-width: 40.01rem) {
+    /*
+     * La ficha guarda el lugar en la grilla y el marco crece fuera de ella. Las medidas cqw y cqh son siempre
+     * las de la ficha en reposo; las de la ficha abierta (--ancho-abierta y las demás) las pone mosaico.ts.
+     */
+    .ficha { --crecer: 300ms; container-type: size; z-index: 0; transition: opacity 200ms, z-index var(--crecer) linear; }
+    .ficha[data-activa] { z-index: 10; opacity: 1; transition: opacity 200ms, z-index 0s; }
+    .marco { position: absolute; inset: 0; transition: inset var(--crecer) var(--suavidad), box-shadow var(--crecer); }
+    .ficha:hover .marco { box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 2px 4px rgb(14 37 48 / 0.12), 0 14px 28px -12px rgb(14 37 48 / 0.45); }
+    .ficha[data-activa] .marco { inset: var(--arriba) var(--derecha) var(--abajo) var(--izquierda); box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 4px 10px rgb(14 37 48 / 0.14), 0 30px 60px -18px rgb(14 37 48 / 0.6); }
+
     .ampliar { display: none; }
     /* Todo el cuadro es el enlace; los botones quedan por encima. */
     h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
@@ -79,7 +97,7 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
     .acciones { position: relative; z-index: 1; }
 
     /* Sin position: el enlace del título se estira hasta cubrir todo el marco, no solo el texto. */
-    .texto { height: 100%; display: flex; flex-direction: column; width: max(47cqw, 12.1rem); padding: 1.15rem 0 1.15rem 1.25rem; }
+    .texto { height: 100cqh; display: flex; flex-direction: column; width: max(47cqw, 12.1rem); padding: 1.15rem 0 1.15rem 1.25rem; }
     .mas { flex: 1; min-height: 0; margin-top: 0; opacity: 0; visibility: hidden; }
     .mas > div { height: 100%; display: flex; flex-direction: column; }
     .resumen { margin-top: 0.6rem; }
@@ -90,38 +108,35 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
     .medidor + .acciones { margin-top: 0; padding-top: 0.6rem; }
 
     .capturas { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: width 420ms var(--suavidad), top 420ms var(--suavidad); }
-    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 200ms, transform 420ms var(--suavidad); }
-    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; }
-    .celulares .capturas :global(img) { flex: none; width: max(31.3%, 30cqh); height: auto; border-radius: clamp(0.4rem, 1.6cqw, 0.9rem); }
+    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: left var(--crecer) var(--suavidad), top var(--crecer) var(--suavidad), width var(--crecer) var(--suavidad); }
+    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 200ms, transform var(--crecer) var(--suavidad); }
+    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; transition: left var(--crecer) var(--suavidad); }
+    .celulares .capturas :global(img) { flex: none; width: max(31.3%, 30cqh); height: auto; border-radius: 0.7rem; }
     .celulares .capturas :global(img:nth-child(2)) { margin-top: 1.6rem; }
     .celulares .capturas :global(img:nth-child(3)) { margin-top: 0.6rem; }
+    @container (max-width: 20rem) { h3 { font-size: 1.25rem; } }
 
-    .ficha[data-activa] h3 { font-size: 1.85rem; }
+    /* El texto toma de una vez el ancho y el alto finales, para que no se reacomode mientras la ficha crece. */
+    .ficha[data-activa] .texto { width: calc(var(--ancho-abierta) * 0.47); height: var(--alto-abierta); }
+    .ficha[data-activa] h3 { font-size: 1.7rem; }
     .ficha[data-activa] .bajada { display: none; }
-    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 220ms 140ms; }
-    .ficha[data-activa] :global(.pantalla) { width: 66cqw; top: 2.6rem; }
-    .celulares[data-activa] .capturas :global(img) { width: 31.3%; }
+    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 220ms 100ms; }
+    .ficha[data-activa] :global(.pantalla) { left: calc(var(--ancho-abierta) * 0.51); top: 2.6rem; width: calc(var(--ancho-abierta) * 0.66); }
+    .celulares[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.51); }
     .ficha[data-activa] :global(.telefono) { opacity: 1; transform: none; }
-    @container (max-width: 42rem) and (max-height: 25.59rem) { .escena dl > div:nth-child(2) { display: none; } }
-    @container (min-height: 25.6rem) { dl > div:nth-child(3) { display: block; } }
-    @container (min-height: 31rem) { dl > div:nth-child(4) { display: block; } }
-    /* Cuando otra ficha crece, esta queda con el nombre y un trozo de la captura. */
-    @container (max-height: 9.5rem) { .bajada { display: none; } }
-    @container (max-width: 18rem) { h3 { font-size: 1.2rem; } }
   }
 
   .escena .capturas { position: absolute; inset: 0; }
   .escena .capturas :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
   canvas { filter: drop-shadow(0 1px 1px rgb(11 49 64 / 0.4)); }
-  @media (min-width: 62.01rem) {
+  @media (min-width: 40.01rem) {
     .escena .texto { transition: background-color 200ms; }
-    .escena[data-activa] .texto { background: rgb(243 248 250 / 0.94); padding-right: 1.25rem; }
+    .escena[data-activa] .texto { width: calc(var(--ancho-abierta) * 0.53); background: rgb(243 248 250 / 0.94); padding-right: 1.25rem; }
   }
 
-  @media (max-width: 62rem) {
-    .ficha { container-type: inline-size; padding: 0; }
-    .marco { height: auto; min-height: 7.6rem; border-radius: 12px; }
+  @media (max-width: 40rem) {
+    .ficha { container-type: inline-size; }
+    .marco { position: relative; min-height: 7.6rem; border-radius: 12px; }
     .texto { position: relative; padding: 1.1rem 1.1rem 1.1rem 1.15rem; }
     h3 { font-size: 1.35rem; }
     h3, .bajada { max-width: 57%; }
@@ -149,6 +164,6 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
   /* Sin cursor no hay con qué derretir. */
   @media (hover: none) { .medidor { display: none; } }
 
-  /* Sin JavaScript también crece, con las reglas del propio navegador. */
-  @media (scripting: none) and (max-width: 62rem) { .mas { grid-template-rows: 1fr; visibility: visible; } .ampliar { display: none; } }
+  /* Sin JavaScript los textos de cada ficha se muestran abiertos en el teléfono. */
+  @media (scripting: none) and (max-width: 40rem) { .mas { grid-template-rows: 1fr; visibility: visible; } .ampliar { display: none; } }
 </style>

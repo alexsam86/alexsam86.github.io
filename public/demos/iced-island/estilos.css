@@ -1,0 +1,88 @@
+@font-face { font-family: 'Archivo'; src: url('../fuentes/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+:root { --tinta: #0b3140; --hielo: #e6f0f6; --fuego: #ff9b3d; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; margin: 0; overflow: hidden; font: 16px/1.45 'Archivo', system-ui, sans-serif; color: #fff; background: #b9d7e8; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--fuego); outline-offset: 2px; }
+kbd { display: inline-grid; place-items: center; min-width: 1.6em; padding: 0 0.35em; font: inherit; font-weight: 700; color: var(--tinta); background: #fff; border-radius: 4px; }
+
+.barra-de-prueba { display: flex; align-items: center; gap: 18px; min-height: 42px; padding: 4px 16px; font-size: 14px; color: #c5dae4; background: #07222d; }
+.barra-de-prueba a { flex: none; padding: 6px 0; color: #fff; text-underline-offset: 3px; }
+#pausar { display: none; margin-left: auto; min-height: 32px; padding: 0 12px; background: rgb(255 255 255 / 0.16); border-radius: 6px; }
+[data-situacion='jugando'] #pausar { display: block; }
+
+main { position: relative; min-height: 0; overflow: hidden; }
+#juego { display: block; width: 100%; height: 100%; touch-action: none; }
+#cargando { position: absolute; inset: 0; display: grid; place-content: center; font-size: 18px; color: var(--tinta); }
+
+/* ---------- Marcador ---------- */
+.marcador, .mira, #avisos, #barra, .toques, #interactuar { visibility: hidden; }
+[data-situacion='jugando'] :is(.marcador, .mira, #avisos, #barra, #interactuar) { visibility: visible; }
+.marcador { position: absolute; left: 16px; top: 14px; display: grid; gap: 8px; width: min(420px, 100% - 32px); pointer-events: none; }
+.marcador dl { display: flex; gap: 22px; padding: 10px 16px; background: rgb(7 34 45 / 0.78); border-radius: 10px; }
+.marcador dt { font-size: 13px; color: #b9d3df; }
+.marcador dd { font-size: 21px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.deposito { flex: 1; }
+.deposito dd { height: 12px; margin-top: 7px; overflow: hidden; background: rgb(255 255 255 / 0.2); border-radius: 6px; }
+#gas { display: block; height: 100%; background: var(--fuego); border-radius: 6px; }
+#gas.bajo { background: #ff5a4a; }
+#objetivo { justify-self: start; padding: 6px 12px; font-size: 15px; background: rgb(7 34 45 / 0.7); border-radius: 8px; }
+.mira { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(7 34 45 / 0.7); pointer-events: none; }
+#avisos { position: absolute; left: 50%; top: 132px; display: grid; justify-items: center; gap: 6px; width: min(560px, 100% - 32px); transform: translateX(-50%); pointer-events: none; }
+#avisos p { padding: 7px 14px; font-weight: 640; text-align: center; color: var(--tinta); background: rgb(255 255 255 / 0.92); border-radius: 8px; }
+#avisos .historia { font-size: 17px; background: #ffe7b8; }
+#interactuar { position: absolute; left: 50%; bottom: 96px; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 8px 16px; font-weight: 700; background: rgb(7 34 45 / 0.86); border-radius: 9px; transform: translateX(-50%); }
+#barra { position: absolute; left: 50%; bottom: 18px; display: flex; gap: 6px; transform: translateX(-50%); }
+#barra button { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 9px; min-height: 48px; padding: 6px 14px; font-weight: 640; white-space: nowrap; background: rgb(7 34 45 / 0.78); border-radius: 9px; box-shadow: 0 3px 12px rgb(7 34 45 / 0.35); }
+#barra [aria-pressed='true'] { color: var(--tinta); background: #fff; }
+#barra [aria-pressed='true'] kbd { color: #fff; background: var(--tinta); }
+#barra button:disabled { color: #9db7c3; cursor: default; }
+#barra small { grid-column: 2; font-size: 13px; }
+
+/* ---------- Teléfono ---------- */
+.toques { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; padding: 0 22px 92px; pointer-events: none; }
+.tactil[data-situacion='jugando'] .toques { visibility: visible; }
+#palanca, #fuego { display: grid; place-items: center; pointer-events: auto; touch-action: none; border-radius: 50%; }
+#palanca { width: 128px; height: 128px; background: rgb(7 34 45 / 0.4); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5); }
+#palanca i { width: 54px; height: 54px; background: rgb(255 255 255 / 0.85); border-radius: 50%; }
+#fuego { width: 104px; height: 104px; font-weight: 750; color: var(--tinta); background: var(--fuego); box-shadow: 0 0 0 4px rgb(255 255 255 / 0.5); }
+.tactil #interactuar { bottom: 236px; }
+.tactil kbd, .tactil .con-teclado, body:not(.tactil) .con-toques { display: none; }
+
+/* ---------- Menús ---------- */
+.menu { position: absolute; left: 50%; top: 50%; display: grid; gap: 12px; width: min(460px, 100% - 32px); max-height: calc(100% - 24px); padding: 28px; overflow-y: auto; color: var(--tinta); background: rgb(240 247 250 / 0.95); border-radius: 16px; transform: translate(-50%, -50%); }
+.menu h1 { font-size: clamp(40px, 9vw, 60px); font-weight: 840; font-stretch: 118%; line-height: 0.95; letter-spacing: -0.03em; }
+.menu h2 { font-size: 28px; font-weight: 780; line-height: 1.1; }
+.lema { font-size: 19px; }
+.menu > button { min-height: 48px; padding: 8px 18px; font-weight: 700; background: #cfdfe8; border-radius: 9px; }
+.menu > button:hover { background: #bcd1dd; }
+.menu .principal { color: #fff; background: var(--tinta); }
+.menu .principal:hover { background: #14506a; }
+@media (min-width: 900px) { #portada { left: clamp(28px, 6vw, 96px); transform: translateY(-50%); } }
+#portada .principal { min-height: 56px; margin-top: 8px; font-size: 19px; }
+.teclas { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; margin-top: 6px; font-size: 15px; }
+.teclas dt { font-weight: 720; }
+#dineroEnLaTienda { font-weight: 720; }
+.tienda { width: min(560px, 100% - 24px); }
+.tienda ul { display: grid; list-style: none; }
+.tienda li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid #c3d5df; }
+.tienda li p { font-size: 14.5px; line-height: 1.35; }
+.tienda li button { min-width: 104px; min-height: 42px; padding: 4px 12px; font-weight: 720; color: var(--tinta); background: var(--fuego); border-radius: 8px; }
+.tienda li button:disabled { color: #56707c; background: #dbe6ec; cursor: default; }
+
+@media (max-width: 760px) {
+  .barra-de-prueba p { display: none; }
+  #barra button { padding: 6px 10px; font-size: 14px; }
+  .menu { padding: 22px; }
+  .marcador dl { gap: 16px; }
+}
+@media (max-height: 480px) {
+  .toques { padding-bottom: 20px; }
+  #palanca { width: 104px; height: 104px; }
+  #fuego { width: 88px; height: 88px; }
+  .tactil #interactuar { bottom: 80px; }
+  #avisos { top: 14px; left: auto; right: 16px; width: 300px; transform: none; justify-items: end; }
+}

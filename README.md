@@ -22,7 +22,7 @@ Necesitas Node 22.23.4 o más nuevo (o Node 24).
 | Textos de botones y títulos | `src/datos/textos.ts` |
 | Colores y tamaños generales | inicio de `src/estilos/global.css` |
 
-**Agregar un proyecto:** copia un archivo de `src/contenido/proyectos/`, cámbiale el nombre (será su dirección) y completa los dos idiomas. `orden` decide su lugar en el mosaico, que está pensado para nueve fichas. Las tres primeras `herramientas` son las que se leen al agrandar la ficha. Si falta un texto, la compilación avisa cuál.
+**Agregar un proyecto:** copia un archivo de `src/contenido/proyectos/`, cámbiale el nombre (será su dirección) y completa los dos idiomas. `orden` decide su lugar en el mosaico, que está pensado para nueve fichas. Al agrandar una ficha se leen las dos primeras `herramientas` (en el teléfono, las cuatro primeras). Si falta un texto, la compilación avisa cuál.
 
 **Actualizar el CV:** sale de los mismos datos. Después de cambiar `perfil.ts`:
 
@@ -37,8 +37,12 @@ Están en `public/demos/` y se publican con el sitio.
 
 | Carpeta | De dónde sale |
 |---|---|
-| `kentfoods`, `creador-de-dialogos`, `mapa-de-sismos` | Se editan ahí mismo, son HTML, CSS y JavaScript |
+| `kentfoods`, `creador-de-dialogos`, `mapa-de-sismos`, `tupractica`, `autobuscador`, `control-pc` | Se editan ahí mismo, son HTML, CSS y JavaScript |
+| `agenda-barberia` | Se arma desde el proyecto `barber`: `node herramientas/pruebas/armar-barberia.mjs ..\barber` |
+| `iced-island` | Se arma desde `herramientas/pruebas/isla`: `node herramientas/pruebas/armar-isla.mjs` |
 | `tienda-de-computadores` | Se compila desde `proyectos-mejorados/tienda-de-computadores` (ver su README) |
+
+Todas usan datos inventados y guardan todo en la memoria de la pestaña.
 
 `proyectos-mejorados/` guarda el código de las versiones nuevas de la tienda, AutoBuscador y TuPráctica. Está en `.gitignore`: no se publica hasta que tú lo decidas.
 

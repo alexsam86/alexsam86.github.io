@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Iced Island, una muestra jugable | Sammy Alayoubi</title>
+  <meta name="description" content="Derrite un trozo de la isla en el navegador: el puerto, una casa y el faro.">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-situacion="cargando">
+  <header class="barra-de-prueba">
+    <a href="../../proyectos/iced-island/">Volver al portafolio</a>
+    <p>Una muestra hecha para el navegador. El juego completo está en Unity y Roblox.</p>
+    <button type="button" id="pausar">Pausa</button>
+  </header>
+  <main>
+    <canvas id="juego" aria-label="Isla nevada en primera persona"></canvas>
+    <p id="cargando">Preparando la isla…</p>
+    <noscript><p id="cargando">Esta muestra necesita JavaScript.</p></noscript>
+
+    <div class="marcador">
+      <dl><div><dt>Dinero</dt><dd id="dinero"></dd></div><div><dt>Isla despejada</dt><dd id="despejado"></dd></div><div class="deposito"><dt>Gas</dt><dd><i id="gas"></i></dd></div></dl>
+      <p id="objetivo" role="status"></p>
+    </div>
+    <span class="mira" aria-hidden="true"></span>
+    <div id="avisos" role="status"></div>
+    <button type="button" id="interactuar" hidden><kbd>E</kbd><span></span></button>
+    <div id="barra" role="group" aria-label="Herramientas"></div>
+    <div class="toques">
+      <div id="palanca" aria-label="Palanca para caminar"><i></i></div>
+      <button type="button" id="fuego">Derretir</button>
+    </div>
+
+    <section class="menu" id="portada" hidden>
+      <h1>Iced Island</h1>
+      <p class="lema">Derrite el hielo. Descubre la isla.</p>
+      <button type="button" class="principal" data-jugar>Jugar</button>
+      <dl class="teclas con-teclado"><dt>W A S D</dt><dd>caminar, con Shift para correr</dd><dt>Mouse</dt><dd>mirar, y clic izquierdo para derretir</dd><dt>E</dt><dd>hablar y abrir</dd><dt>1 a 3</dt><dd>cambiar de herramienta</dd></dl>
+      <p class="con-toques">Palanca izquierda para caminar, arrastra para mirar y mantén «Derretir».</p>
+    </section>
+    <section class="menu" id="pausa" hidden>
+      <h2>Pausa</h2>
+      <button type="button" class="principal" data-jugar>Seguir jugando</button>
+      <button type="button" data-sonido>Apagar el sonido</button>
+      <button type="button" data-reiniciar>Empezar de nuevo</button>
+    </section>
+    <section class="menu tienda" id="tienda" hidden>
+      <h2>La tienda del Capitán</h2>
+      <p id="fraseDelCapitan"></p>
+      <p id="dineroEnLaTienda"></p>
+      <ul id="articulos"></ul>
+      <button type="button" class="principal" data-jugar>Volver a la isla</button>
+    </section>
+    <section class="menu" id="final" hidden>
+      <h2>La isla despertó</h2>
+      <p id="resumenFinal"></p>
+      <p>En el juego completo siguen el castillo, el garaje, el laguito y la granja, y se puede jugar con amigos.</p>
+      <button type="button" class="principal" data-jugar>Seguir paseando</button>
+      <button type="button" data-reiniciar>Jugar otra vez</button>
+    </section>
+  </main>
+  <script type="module" src="juego.js"></script>
+</body>
+</html>

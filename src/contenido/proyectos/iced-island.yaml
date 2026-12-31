@@ -120,8 +120,8 @@ usoDeInteligenciaArtificial:
   es: La idea, las mecánicas, la economía y las prioridades son mías, y probé cada versión. Usé Claude como apoyo para escribir gran parte del código.
   en: The idea, mechanics, economy and priorities are mine, and I tested every version. I used Claude to help write much of the code.
 nota:
-  es: Las capturas son de la versión de Unity.
-  en: The screenshots are from the Unity version.
+  es: "Las capturas son de la versión de Unity. La muestra para jugar es un trozo pequeño de la isla, hecho aparte para el navegador con Claude, con los alcances, el gas y los precios del juego."
+  en: "The screenshots are from the Unity version. The playable sample is a small piece of the island, made separately for the browser with Claude, using the game’s ranges, gas and prices."
 tecnologias:
 - C#
 - Unity 6
@@ -164,3 +164,5 @@ capturas:
   descripcion:
     es: La casa y, detrás, la muralla del castillo
     en: The house, with the castle wall behind it
+enlaces:
+  demo: demos/iced-island/

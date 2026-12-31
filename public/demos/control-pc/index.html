@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control PC, versión de prueba | Sammy Alayoubi</title>
+  <meta name="description" content="El panel del celular junto a un computador simulado que obedece cada toque.">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra-de-prueba">
+    <a href="../../proyectos/control-pc/">Volver al portafolio</a>
+    <p>Simulación. El panel es el de la aplicación de Android y el computador de al lado es de mentira: no toca el tuyo.</p>
+  </header>
+  <main>
+    <h1 class="solo-lectores">Control PC</h1>
+
+    <section class="celular" aria-label="Celular">
+      <div class="vidrio" id="celular">
+        <div class="encabezado"><h2>Control PC</h2><p id="conexion" role="status"></p></div>
+        <div class="paginas" id="paginas"></div>
+        <button type="button" class="atras" data-ir="kiosco" aria-label="Atrás">◀</button>
+      </div>
+    </section>
+
+    <section class="computador" aria-label="Computador simulado">
+      <div class="monitor"><div class="pantalla" id="pantalla">
+        <div class="iconos" id="iconos"></div>
+        <div id="ventanas"></div>
+        <div class="avisos-del-pc" id="avisosDelPc" role="status"></div>
+        <div class="volumen" id="volumen" hidden><span id="textoDelVolumen"></span><i id="barraDelVolumen"></i></div>
+        <div class="tareas"><div id="tareas"></div><time id="reloj"></time></div>
+        <div class="tapa" id="tapa" hidden></div>
+        <svg class="cursor" id="cursor" viewBox="0 0 12 18" aria-hidden="true"><path d="M1 1v13.2l3.3-3 2.2 5.2 2.3-1-2.2-5H11z"/></svg>
+      </div></div>
+      <div class="ordenes"><h2>Lo que viaja por wifi</h2><ol id="ordenes"></ol></div>
+    </section>
+  </main>
+  <script type="module" src="celular.js"></script>
+</body>
+</html>

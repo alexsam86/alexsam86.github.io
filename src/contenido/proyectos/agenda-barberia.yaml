@@ -120,8 +120,8 @@ usoDeInteligenciaArtificial:
   es: Definí las reglas del negocio, los permisos y las pantallas, y probé cada versión. Usé Claude como apoyo para escribir el código.
   en: I defined the business rules, permissions and screens, and tested every version. I used Claude to help write the code.
 nota:
-  es: La barbería y los clientes de las capturas son inventados.
-  en: The barbershop and clients in the screenshots are made up.
+  es: "La barbería y los clientes son inventados. La versión de prueba usa las mismas pantallas, reglas y base de datos que el sistema real, pero corre completa en tu navegador: no hay servidor y lo que hagas se borra al recargar. La adapté al navegador con Claude."
+  en: "The barbershop and clients are made up. The test version uses the same screens, rules and database as the real system, but runs entirely in your browser: there is no server, and whatever you do is erased on reload. I adapted it to the browser with Claude."
 tecnologias:
 - JavaScript
 - Node.js
@@ -165,3 +165,5 @@ capturas:
   descripcion:
     es: Turnos de la semana por barbero
     en: Weekly shifts by barber
+enlaces:
+  demo: demos/agenda-barberia/

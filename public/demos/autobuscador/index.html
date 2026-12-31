@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoBuscador de empleos, versión de prueba | Sammy Alayoubi</title>
+  <meta name="description" content="Busca, filtra y ordena ofertas de empleo inventadas, y prepara el correo de postulación.">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra-de-prueba">
+    <a href="../../proyectos/autobuscador/">Volver al portafolio</a>
+    <p>Versión web de prueba. El programa real es de escritorio, en Python; aquí las ofertas y empresas son inventadas.</p>
+  </header>
+  <div class="cabecera">
+    <h1>AutoBuscador</h1>
+    <p id="resumen" role="status"></p>
+    <button type="button" id="detener" disabled>Detener</button>
+    <button type="button" id="buscar">Buscar ofertas</button>
+  </div>
+
+  <div class="pestanas" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="pestana-ofertas" aria-controls="ofertas" aria-selected="true">Ofertas</button>
+    <button type="button" role="tab" id="pestana-cv" aria-controls="cv" aria-selected="false" tabindex="-1">Mi CV</button>
+    <button type="button" role="tab" id="pestana-registro" aria-controls="registro" aria-selected="false" tabindex="-1">Registro</button>
+  </div>
+
+  <main>
+    <section id="ofertas" role="tabpanel" aria-labelledby="pestana-ofertas">
+      <details class="filtros" id="panelDeFiltros" open>
+        <summary>Filtros</summary>
+        <form id="filtros" autocomplete="off"></form>
+      </details>
+      <div class="listado">
+        <label class="buscador">Buscar en la lista <input type="search" id="textoBuscado"></label>
+        <div class="vistas" id="vistas" role="group" aria-label="Vistas rápidas"></div>
+        <ul id="lista" aria-label="Ofertas"></ul>
+      </div>
+      <article class="detalle" id="detalle" aria-live="polite"></article>
+    </section>
+
+    <section id="cv" role="tabpanel" aria-labelledby="pestana-cv" hidden>
+      <div class="hoja">
+        <h2>Lo que sabe el programa de ti</h2>
+        <p>Con esto compara cada oferta y escribe el correo. Prueba a quitar «Django» y mira cómo cambia una postulación.</p>
+        <label>Nombre <input type="text" id="nombre" maxlength="80"></label>
+        <label>Conocimientos, separados por coma <textarea id="conocimientos" rows="4"></textarea></label>
+      </div>
+    </section>
+
+    <section id="registro" role="tabpanel" aria-labelledby="pestana-registro" hidden>
+      <div class="hoja"><h2>Qué hizo en cada búsqueda</h2><pre id="textoDelRegistro" tabindex="0"></pre></div>
+    </section>
+  </main>
+
+  <dialog id="ventanaDelCorreo" aria-labelledby="tituloDelCorreo">
+    <form method="dialog">
+      <h2 id="tituloDelCorreo">Correo de postulación</h2>
+      <div class="redaccion">
+        <label>Para <input type="email" id="para"></label>
+        <label>Asunto <input type="text" id="asunto"></label>
+        <label>Texto, puedes editarlo <textarea id="cuerpo" rows="16"></textarea></label>
+      </div>
+      <aside>
+        <h3>Qué se adaptó</h3><ul id="adaptaciones"></ul>
+        <h3>Revisión</h3><ul id="revision" aria-live="polite"></ul>
+        <button type="button" class="principal" id="enviar">Enviar y marcar como postulada</button>
+        <button type="button" id="copiar">Copiar texto</button>
+        <button>Cerrar sin enviar</button>
+        <p class="ayuda">En la prueba no se envía nada. En el programa sale por tu correo con el CV adjunto.</p>
+      </aside>
+    </form>
+  </dialog>
+  <script type="module" src="programa.js"></script>
+</body>
+</html>

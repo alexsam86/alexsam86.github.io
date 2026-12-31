@@ -102,11 +102,11 @@ decisiones:
   - Windows does not expose frame rate or temperatures. I read them from the shared memory of MSI Afterburner.
   - The app is built without Android Studio, using the SDK tools and a Python script.
 estado:
-  es: Terminado y ya desinstalado. No conservé el código, así que aquí quedan las capturas y cómo funcionaba.
-  en: Finished and since uninstalled. I did not keep the code, so what remains is the screenshots and how it worked.
+  es: "Terminado y ya desinstalado. No conservé el código. La versión de prueba es una simulación: el mismo panel, junto a un computador de mentira que obedece."
+  en: "Finished and since uninstalled. I did not keep the code. The test version is a simulation: the same panel next to a pretend computer that obeys it."
 usoDeInteligenciaArtificial:
-  es: La idea, las funciones y las pruebas en el celular son mías. Usé Claude como apoyo para escribir el código.
-  en: The idea, the features and the testing on the phone are mine. I used Claude to help write the code.
+  es: La idea, las funciones y las pruebas en el celular son mías. Usé Claude como apoyo para escribir el código, y también para la simulación.
+  en: The idea, the features and the testing on the phone are mine. I used Claude to help write the code, and for the simulation too.
 tecnologias:
 - Java
 - Android SDK
@@ -145,3 +145,5 @@ capturas:
   descripcion:
     es: Salida del modo kiosco con PIN
     en: Leaving kiosk mode with a PIN
+enlaces:
+  demo: demos/control-pc/

@@ -1,0 +1,12 @@
+
+/* ---------- Barra de la versión de prueba ---------- */
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.barra-de-prueba { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 42px; padding: 5px 14px; font-size: 14px; color: #fff; background: #062c39; }
+.barra-de-prueba a { color: #fff; padding: 6px 0; text-underline-offset: 3px; }
+.barra-de-prueba p { color: #b9d3dc; }
+.barra-de-prueba div { display: flex; margin-left: auto; border-radius: 7px; background: rgb(255 255 255 / .12); }
+.barra-de-prueba button { min-height: 32px; padding: 0 12px; border-radius: 7px; font-weight: 600; color: #fff; }
+.barra-de-prueba button[aria-pressed='true'] { background: #fff; color: #062c39; }
+#espera { display: grid; place-items: center; height: 100%; font-size: 17px; color: var(--tinta-suave); }
+.barra-de-prueba a, #aplicacion { min-width: 0; }
+@media (max-width: 760px) { .barra-de-prueba p { display: none; } }
