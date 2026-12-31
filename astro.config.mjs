@@ -10,5 +10,6 @@ export default defineConfig({
   base: rutaBase,
   output: 'static',
   trailingSlash: 'always',
+  devToolbar: { enabled: false },
   integrations: [sitemap({ filter: (pagina) => !/\/cv\/$/.test(pagina) })],
 });

@@ -86,9 +86,6 @@ decisiones:
 estado:
   es: Terminado. Se puede usar aquí mismo.
   en: Finished. You can use it right here (interface in Spanish).
-usoDeInteligenciaArtificial:
-  es: La primera versión fue una práctica mía. La pulí con apoyo de Claude para publicarla aquí.
-  en: The first version was my own practice project. I polished it with help from Claude to publish it here.
 tecnologias:
 - JavaScript
 - Leaflet

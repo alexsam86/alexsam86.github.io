@@ -104,9 +104,6 @@ decisiones:
 estado:
   es: "Terminado y ya desinstalado. No conservé el código. La versión de prueba es una simulación: el mismo panel, junto a un computador de mentira que obedece."
   en: "Finished and since uninstalled. I did not keep the code. The test version is a simulation: the same panel next to a pretend computer that obeys it."
-usoDeInteligenciaArtificial:
-  es: La idea, las funciones y las pruebas en el celular son mías. Usé Claude como apoyo para escribir el código, y también para la simulación.
-  en: The idea, the features and the testing on the phone are mine. I used Claude to help write the code, and for the simulation too.
 tecnologias:
 - Java
 - Android SDK

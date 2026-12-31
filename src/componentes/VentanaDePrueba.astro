@@ -1,0 +1,34 @@
+---
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const textos = obtenerTextos((Astro.props as Propiedades).idioma);
+---
+<dialog class="ventana-de-prueba" data-ventana-de-prueba aria-labelledby="titulo-de-prueba">
+  <div class="barra">
+    <h2 id="titulo-de-prueba" data-titulo-de-prueba></h2>
+    <button type="button" data-cerrar-prueba>{textos.cerrar}</button>
+  </div>
+  <div class="lugar" data-lugar-de-prueba data-cargando={textos.cargandoPrueba}></div>
+</dialog>
+
+<script>
+  import '../guiones/pruebas';
+</script>
+
+<style>
+  dialog { width: min(100rem, 100vw - 2rem); max-width: none; height: calc(100dvh - 2rem); max-height: none; margin: auto; padding: 0; overflow: hidden; color: var(--tinta); background: var(--papel); border: 0; border-radius: 14px; }
+  dialog[open] { display: flex; flex-direction: column; animation: abrir 260ms var(--suavidad); }
+  dialog::backdrop { background: rgb(9 26 34 / 0.72); }
+  @keyframes abrir { from { opacity: 0; transform: translateY(1.5rem); } }
+  .barra { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.4rem 0.5rem 0.4rem 1.25rem; }
+  h2 { font-size: 1.125rem; line-height: 1.2; }
+  button { min-height: 2.75rem; padding: 0 1.1rem; font-weight: 640; color: #fff; background: var(--tinta); border: 0; border-radius: var(--radio); }
+  button:hover { background: #28475a; }
+  .lugar { position: relative; flex: 1; min-height: 0; background: var(--panel); }
+  .lugar::before { content: attr(data-cargando); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tinta-suave); }
+  .lugar :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 200ms; }
+  .lugar :global(iframe[data-lista]) { opacity: 1; }
+  @media (max-width: 40rem) { dialog { width: 100vw; height: 100dvh; border-radius: 0; } }
+</style>

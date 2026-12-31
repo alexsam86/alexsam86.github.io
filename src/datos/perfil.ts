@@ -23,6 +23,9 @@ export const contacto = {
   correo: 'sammy5alayoubi@gmail.com',
   telefono: '+56 9 5043 4509',
   telefonoParaMarcar: '+56950434509',
+  whatsapp: 'https://wa.me/56950434509',
+  /** Servicio que recibe el formulario y lo manda al correo. Al pasar a un servidor propio, basta cambiar esta dirección. */
+  destinoDelFormulario: 'https://formsubmit.co/ajax/sammy5alayoubi@gmail.com',
   linkedin: 'https://www.linkedin.com/in/sammy-alayoubi-hernandez-352234369/',
   github: 'https://github.com/alexsam86',
   ciudad: { es: 'Santiago, Chile', en: 'Santiago, Chile' } satisfies TextoEnDosIdiomas,
@@ -36,8 +39,8 @@ export const presentacion = {
     en: 'I build software with C#, .NET, Python and SQL. My projects range from a barbershop scheduler to a video game.',
   } satisfies TextoEnDosIdiomas,
   curriculum: {
-    es: 'Ingeniero en Informática con experiencia en desarrollo de software, soporte técnico de nivel 3 y bases de datos. Trabajo con C#, .NET, Python y SQL, y desarrollo proyectos propios de principio a fin. Busco un cargo donde aportar soluciones eficientes y seguir creciendo como desarrollador.',
-    en: 'Software engineer with experience in software development, level 3 technical support and databases. I work with C#, .NET, Python and SQL, and I build my own projects from start to finish. I am looking for a role where I can contribute efficient solutions and keep growing as a developer.',
+    es: 'Ingeniero en Informática y desarrollador de software con experiencia en desarrollo backend, soporte técnico de nivel 3 y bases de datos SQL Server. Trabajo con C#, .NET, Python y SQL, y desarrollo aplicaciones web y de escritorio propias de principio a fin. Busco un cargo como desarrollador.',
+    en: 'Software engineer and developer with experience in backend development, level 3 technical support and SQL Server databases. I work with C#, .NET, Python and SQL, and I build my own web and desktop applications from start to finish. I am looking for a software developer role.',
   } satisfies TextoEnDosIdiomas,
 };
 
@@ -49,13 +52,13 @@ export const experiencia = {
     es: [
       'Desarrollé y mantuve módulos en C# y .NET Framework para un sistema de gestión escolar.',
       'Atendí incidentes complejos de sistemas críticos, buscando la causa raíz y corrigiendo el error en el código o en los datos.',
-      'Escribí consultas y procedimientos en SQL Server.',
+      'Escribí consultas y procedimientos almacenados en SQL Server (T-SQL).',
       'Redacté documentación técnica y apoyé implementaciones y capacitaciones internas.',
     ],
     en: [
       'Developed and maintained modules in C# and .NET Framework for a school management system.',
       'Handled complex incidents in critical systems, finding the root cause and fixing the error in the code or the data.',
-      'Wrote queries and stored procedures in SQL Server.',
+      'Wrote queries and stored procedures in SQL Server (T-SQL).',
       'Wrote technical documentation and supported deployments and internal training.',
     ],
   } satisfies ListaEnDosIdiomas,
@@ -84,6 +87,30 @@ export const habilidadesPersonales = {
   es: ['Comunicación efectiva', 'Capacidad analítica', 'Resolución de problemas', 'Adaptabilidad', 'Trabajo en equipo', 'Compromiso'],
   en: ['Clear communication', 'Analytical thinking', 'Problem solving', 'Adaptability', 'Teamwork', 'Commitment'],
 } satisfies ListaEnDosIdiomas;
+
+/** Lista plana para el CV: nombres completos y habituales, que es lo que buscan los filtros y los reclutadores. */
+export const competenciasDelCurriculum = {
+  es: [
+    ['Lenguajes', 'C#, Python, SQL, T-SQL, PL/SQL, JavaScript, TypeScript, Java, HTML, CSS'],
+    ['Frameworks', '.NET, .NET Framework, Django, Node.js, Angular, Ionic, Bootstrap'],
+    ['Bases de datos y BI', 'Microsoft SQL Server, SQLite, procedimientos almacenados, modelado de datos, ETL, SSIS (Integration Services), SSAS (Analysis Services), cubos OLAP, Power BI, inteligencia de negocios (Business Intelligence)'],
+    ['Herramientas', 'Git, GitHub, Docker, Windows Server, Unity, Electron'],
+    ['Prácticas', 'desarrollo backend, frontend y full stack, aplicaciones web, pruebas automatizadas, soporte técnico nivel 3, análisis de causa raíz, documentación técnica, desarrollo asistido por inteligencia artificial (IA)'],
+  ],
+  en: [
+    ['Languages', 'C#, Python, SQL, T-SQL, PL/SQL, JavaScript, TypeScript, Java, HTML, CSS'],
+    ['Frameworks', '.NET, .NET Framework, Django, Node.js, Angular, Ionic, Bootstrap'],
+    ['Databases and BI', 'Microsoft SQL Server, SQLite, stored procedures, data modeling, ETL, SSIS (Integration Services), SSAS (Analysis Services), OLAP cubes, Power BI, Business Intelligence'],
+    ['Tools', 'Git, GitHub, Docker, Windows Server, Unity, Electron'],
+    ['Practices', 'backend, frontend and full stack development, web applications, automated testing, level 3 technical support, root cause analysis, technical documentation, AI-assisted development'],
+  ],
+} satisfies Record<Idioma, [string, string][]>;
+
+/** Las mismas competencias de arriba escritas de otras formas. Van en el PDF del CV con texto blanco; no agregar nada que no esté también a la vista. */
+export const variantesDelCurriculum = {
+  es: 'C#, C Sharp, CSharp, C#.NET, .NET C#, .NET, dotnet, dot net, .NET Framework, .NET 4.8, .NET Framework 4.8, NET Framework, Python, Python3, Python 3, Django, SQL, TSQL, T-SQL, Transact-SQL, PLSQL, PL/SQL, PL SQL, SQL Server, SQLServer, MSSQL, MS SQL, MS SQL Server, Microsoft SQL Server, SQLite, SQLite3, ETL, SSIS, Integration Services, SSAS, Analysis Services, OLAP, PowerBI, Power BI, BI, Business Intelligence, JavaScript, Java Script, JS, NodeJS, Node.js, Node JS, TypeScript, Type Script, TS, Angular, Ionic, Bootstrap, HTML, HTML5, CSS, CSS3, Java, Git, GitHub, Git Hub, Docker, Windows Server, Unity, Unity3D, Electron, ElectronJS, backend, back-end, back end, frontend, front-end, front end, full stack, fullstack, full-stack, testing, procedimientos almacenados, stored procedures, inteligencia de negocios, pruebas automatizadas, soporte nivel 3, soporte N3, soporte L3, desarrollador de software, desarrollador backend, desarrollador .NET, desarrollador C#, desarrollador Python, inteligencia artificial, IA',
+  en: 'C#, C Sharp, CSharp, C#.NET, .NET C#, .NET, dotnet, dot net, .NET Framework, .NET 4.8, .NET Framework 4.8, NET Framework, Python, Python3, Python 3, Django, SQL, TSQL, T-SQL, Transact-SQL, PLSQL, PL/SQL, PL SQL, SQL Server, SQLServer, MSSQL, MS SQL, MS SQL Server, Microsoft SQL Server, SQLite, SQLite3, ETL, SSIS, Integration Services, SSAS, Analysis Services, OLAP, PowerBI, Power BI, BI, Business Intelligence, JavaScript, Java Script, JS, NodeJS, Node.js, Node JS, TypeScript, Type Script, TS, Angular, Ionic, Bootstrap, HTML, HTML5, CSS, CSS3, Java, Git, GitHub, Git Hub, Docker, Windows Server, Unity, Unity3D, Electron, ElectronJS, backend, back-end, back end, frontend, front-end, front end, full stack, fullstack, full-stack, testing, stored procedures, automated testing, level 3 support, L3 support, tier 3 support, software developer, backend developer, .NET developer, C# developer, Python developer, artificial intelligence, AI',
+} satisfies TextoEnDosIdiomas;
 
 const igualEnLosDosIdiomas = (texto: string): TextoEnDosIdiomas => ({ es: texto, en: texto });
 
@@ -121,6 +148,7 @@ export const gruposDeHabilidades: GrupoDeHabilidades[] = [
     habilidades: [
       { nombre: { es: 'Pruebas automáticas', en: 'Automated tests' }, proyectos: ['agenda-barberia', 'tupractica'] },
       { nombre: { es: 'Git y GitHub', en: 'Git and GitHub' }, proyectos: ['desafio-universitario', 'iced-island'] },
+      { nombre: { es: 'Desarrollo asistido por IA', en: 'AI-assisted development' }, proyectos: ['agenda-barberia', 'autobuscador', 'iced-island'] },
       { nombre: igualEnLosDosIdiomas('Docker'), proyectos: ['agenda-barberia', 'tupractica'] },
       { nombre: igualEnLosDosIdiomas('Unity'), proyectos: ['iced-island'] },
     ],

@@ -116,12 +116,9 @@ decisiones:
 estado:
   es: Terminado, para uso personal.
   en: Finished, for personal use.
-usoDeInteligenciaArtificial:
-  es: Definí los filtros, el puntaje y los límites de lo que puede hacer por su cuenta. Usé Claude como apoyo para escribir el código.
-  en: I defined the filters, the scoring and the limits on what it may do by itself. I used Claude to help write the code.
 nota:
-  es: "Las empresas y ofertas son inventadas. El programa real es de escritorio; la versión de prueba pasa sus filtros, su puntaje y su correo a la web, y no consulta portales ni envía nada. La hice con Claude."
-  en: "The companies and ads are made up. The real program is a desktop app; the test version brings its filters, scoring and email to the web, and does not query job sites or send anything. I made it with Claude."
+  es: "Las empresas y ofertas son inventadas. El programa real es de escritorio; la versión de prueba pasa sus filtros, su puntaje y su correo a la web, y no consulta portales ni envía nada."
+  en: "The companies and ads are made up. The real program is a desktop app; the test version brings its filters, scoring and email to the web, and does not query job sites or send anything."
 tecnologias:
 - Python
 - Tkinter

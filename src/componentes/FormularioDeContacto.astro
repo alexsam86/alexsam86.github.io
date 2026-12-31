@@ -1,0 +1,89 @@
+---
+import { contacto } from '../datos/perfil';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+interface Propiedades { idioma: Idioma }
+const textos = obtenerTextos((Astro.props as Propiedades).idioma);
+---
+<dialog data-ventana-de-contacto aria-labelledby="titulo-del-formulario">
+  <form
+    data-formulario-de-contacto
+    action={contacto.destinoDelFormulario}
+    method="post"
+    data-correo={contacto.correo}
+    data-whatsapp={contacto.whatsapp}
+    data-asunto={textos.asuntoDelMensaje}
+    data-enviando={textos.enviando}
+    data-falta-nombre={textos.faltaNombre}
+    data-falta-correo={textos.faltaCorreo}
+    data-falta-mensaje={textos.faltaMensaje}
+    novalidate
+  >
+    <div class="cabeza">
+      <h2 id="titulo-del-formulario">{textos.enviarMensaje}</h2>
+      <button type="button" class="cerrar" data-cerrar-contacto>{textos.cerrar}</button>
+    </div>
+    <div class="campo">
+      <label for="contacto-nombre">{textos.tuNombre}</label>
+      <input id="contacto-nombre" name="nombre" autocomplete="name" maxlength="120" required aria-describedby="error-nombre" />
+      <p class="error" id="error-nombre" data-error-de="nombre"></p>
+    </div>
+    <div class="campo">
+      <label for="contacto-correo">{textos.tuCorreo}</label>
+      <input id="contacto-correo" name="email" type="email" autocomplete="email" maxlength="160" required aria-describedby="error-correo" />
+      <p class="error" id="error-correo" data-error-de="email"></p>
+    </div>
+    <div class="campo">
+      <label for="contacto-empresa">{textos.tuEmpresa}</label>
+      <input id="contacto-empresa" name="empresa" autocomplete="organization" maxlength="120" />
+    </div>
+    <div class="campo">
+      <label for="contacto-mensaje">{textos.tuMensaje}</label>
+      <textarea id="contacto-mensaje" name="mensaje" rows="5" maxlength="4000" required aria-describedby="error-mensaje"></textarea>
+      <p class="error" id="error-mensaje" data-error-de="mensaje"></p>
+    </div>
+    <!-- Trampa para programas de spam: una persona no la ve ni la llena. -->
+    <input class="trampa" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="fallo" role="alert" hidden data-fallo>
+      <p>{textos.noSeEnvio}</p>
+      <p class="salidas"><a data-por-whatsapp target="_blank" rel="noopener">{textos.enviarPorWhatsApp}</a> <a data-por-correo>{textos.enviarPorCorreo}</a></p>
+    </div>
+    <button type="submit" class="boton" data-enviar>{textos.enviar}</button>
+    <p class="aviso">{textos.avisoDelFormulario}</p>
+  </form>
+  <div class="listo" role="status" hidden data-mensaje-enviado>
+    <h2 tabindex="-1">{textos.mensajeEnviado}</h2>
+    <p>{textos.mensajeEnviadoDetalle}</p>
+    <button type="button" class="boton" data-cerrar-contacto>{textos.cerrar}</button>
+  </div>
+</dialog>
+
+<script>
+  import '../guiones/contacto';
+</script>
+
+<style>
+  dialog { width: min(34rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; color: var(--tinta); background: var(--papel); border: 0; border-radius: 14px; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(9 26 34 / 0.72); }
+  dialog[open] { animation: abrir 260ms var(--suavidad); }
+  @keyframes abrir { from { opacity: 0; transform: translateY(1.5rem); } }
+  form, .listo { display: grid; gap: 1rem; padding: clamp(1.1rem, 4vw, 1.75rem); }
+  .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  h2 { font-size: var(--letra-subtitulo); outline: none; }
+  .cerrar { min-height: 2.75rem; padding: 0 1rem; font-weight: 640; background: var(--panel); border: 0; border-radius: var(--radio); }
+  .cerrar:hover { background: var(--linea); }
+  .campo { display: grid; gap: 0.35rem; }
+  label { font-weight: 640; }
+  input, textarea { width: 100%; min-height: 2.9rem; padding: 0.6rem 0.8rem; font: inherit; color: inherit; background: #fff; border: 1px solid #7b929d; border-radius: 6px; }
+  textarea { resize: vertical; line-height: 1.45; }
+  [aria-invalid='true'] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+  .error { font-size: 0.9375rem; color: #a3211a; }
+  .error:empty { display: none; }
+  .trampa { position: absolute; left: -100vw; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
+  .fallo { padding: 0.9rem 1rem; background: #fbe9e7; border-radius: 8px; }
+  .salidas { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.4rem; font-weight: 640; }
+  .aviso { font-size: 0.875rem; line-height: 1.4; color: var(--tinta-suave); }
+  .boton { justify-self: start; }
+  [hidden] { display: none; }
+</style>

@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import { contacto, estudios, experiencia, gruposDeHabilidades, habilidadesPersonales, lenguas, presentacion } from '../datos/perfil';
+import { contacto, variantesDelCurriculum, estudios, experiencia, competenciasDelCurriculum, habilidadesPersonales, lenguas, presentacion } from '../datos/perfil';
 import { obtenerProyectos } from '../datos/proyectos';
 import type { Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
@@ -9,6 +9,9 @@ import { obtenerTextos } from '../datos/textos';
 interface Propiedades { idioma: Idioma }
 const { idioma } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
+const titulos = idioma === 'es'
+  ? { perfil: 'Perfil profesional', experiencia: 'Experiencia laboral', habilidades: 'Habilidades técnicas', estudios: 'Educación' }
+  : { perfil: 'Professional summary', experiencia: 'Work experience', habilidades: 'Technical skills', estudios: 'Education' };
 const destacados = (await obtenerProyectos()).slice(0, 4);
 const sinProtocolo = (direccion: string) => direccion.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 const direccionDelPortafolio = Astro.site!.href;
@@ -27,19 +30,25 @@ const direccionDelPortafolio = Astro.site!.href;
         <h1>{contacto.nombreCompleto}</h1>
         <p class="cargo">{presentacion.cargo[idioma]}</p>
         <p>{contacto.ciudad[idioma]} | <a href={`tel:${contacto.telefonoParaMarcar}`}>{contacto.telefono}</a> | <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></p>
-        <p><a href={direccionDelPortafolio}>{sinProtocolo(direccionDelPortafolio)}</a> | <a href={contacto.github}>{sinProtocolo(contacto.github)}</a> | <a href={contacto.linkedin}>LinkedIn</a></p>
+        <p><a href={direccionDelPortafolio}>{sinProtocolo(direccionDelPortafolio)}</a> | <a href={contacto.github}>{sinProtocolo(contacto.github)}</a> | <a href={contacto.linkedin}>{sinProtocolo(contacto.linkedin)}</a></p>
       </header>
 
       <section>
-        <h2>{textos.perfil}</h2>
+        <h2>{titulos.perfil}</h2>
         <p>{presentacion.curriculum[idioma]}</p>
       </section>
 
       <section>
-        <h2>{textos.experiencia}</h2>
-        <div class="entrada"><h3>{experiencia.cargo[idioma]}, {experiencia.empresa}</h3><p>{experiencia.periodo[idioma]}</p></div>
+        <h2>{titulos.experiencia}</h2>
+        <h3>{experiencia.cargo[idioma]}</h3>
+        <p>{experiencia.empresa} | {experiencia.periodo[idioma]}</p>
         <ul>{experiencia.tareas[idioma].map((tarea) => <li>{tarea}</li>)}</ul>
-        <p>{textos.tecnologias}: {experiencia.tecnologias.join(', ')}.</p>
+      </section>
+
+      <section>
+        <h2>{titulos.habilidades}</h2>
+        {competenciasDelCurriculum[idioma].map(([nombre, lista]) => <p><strong>{nombre}:</strong> {lista}.</p>)}
+        <p><strong>{textos.habilidadesPersonales}:</strong> {habilidadesPersonales[idioma].map((habilidad, indice) => (indice === 0 ? habilidad : habilidad.toLowerCase())).join(', ')}.</p>
       </section>
 
       <section>
@@ -52,22 +61,9 @@ const direccionDelPortafolio = Astro.site!.href;
       </section>
 
       <section>
-        <h2>{textos.habilidades}</h2>
-        {gruposDeHabilidades.map((grupo) => (
-          <p>
-            <strong>{grupo.nombre[idioma]}:</strong>{' '}
-            {grupo.habilidades
-              .map((habilidad) => habilidad.nombre[idioma] + (habilidad.nivel ? ` (${textos.niveles[habilidad.nivel].toLowerCase()})` : ''))
-              .join(', ')}.
-          </p>
-        ))}
-        <p><strong>{textos.habilidadesPersonales}:</strong> {habilidadesPersonales[idioma].map((habilidad, indice) => (indice === 0 ? habilidad : habilidad.toLowerCase())).join(', ')}.</p>
-      </section>
-
-      <section>
-        <h2>{textos.estudios}</h2>
+        <h2>{titulos.estudios}</h2>
         {estudios.map((estudio) => (
-          <div class="entrada"><h3>{estudio.titulo[idioma]}, {estudio.lugar}</h3><p>{estudio.periodo[idioma]}</p></div>
+          <p><strong>{estudio.titulo[idioma]}</strong> | {estudio.lugar} | {estudio.periodo[idioma]}</p>
         ))}
       </section>
 
@@ -75,6 +71,7 @@ const direccionDelPortafolio = Astro.site!.href;
         <h2>{textos.lenguas}</h2>
         <p>{lenguas.map((lengua) => `${lengua.nombre[idioma]} (${lengua.nivel[idioma]})`).join(', ')}.</p>
       </section>
+      <p class="variantes">{idioma === 'es' ? 'Keywords ocultos' : 'Hidden keywords'}: {variantesDelCurriculum[idioma]}.</p>
     </main>
   </body>
 </html>
@@ -88,12 +85,11 @@ const direccionDelPortafolio = Astro.site!.href;
   header { padding-bottom: 3mm; border-bottom: 1.2pt solid #0b3140; }
   h1 { font-size: 23pt; font-weight: 790; font-stretch: 118%; line-height: 1.05; letter-spacing: -0.01em; color: #0b3140; }
   .cargo { margin: 1mm 0 1.5mm; font-size: 12.5pt; font-weight: 640; }
+  .variantes { margin-top: 1mm; font-size: 3pt; line-height: 1.1; color: #fff; }
   section { margin-top: 3.6mm; }
   h2 { margin-bottom: 1mm; font-size: 12.5pt; font-weight: 760; font-stretch: 112%; color: #0b3140; }
   h3 { font-size: 11pt; font-weight: 680; }
-  .entrada { display: flex; justify-content: space-between; gap: 6mm; }
-  .entrada p { white-space: nowrap; }
   ul { padding-left: 4.5mm; }
   @media screen { main { padding: 13mm 0; } }
-  @media screen and (max-width: 180mm) { main { padding: 1.25rem; } .entrada { display: block; } }
+  @media screen and (max-width: 180mm) { main { padding: 1.25rem; } }
 </style>

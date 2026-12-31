@@ -110,9 +110,6 @@ decisiones:
 estado:
   es: La primera versión es de 2022, de la carrera, y es la que está en GitHub. El diseño, el comparador y los pedidos son de 2026.
   en: The first version is from 2022, during my degree, and is the one on GitHub. The design, the comparison and the orders are from 2026.
-usoDeInteligenciaArtificial:
-  es: La versión de 2022 es mía. La de 2026 la rehíce con Claude, que escribió gran parte del código y del diseño.
-  en: The 2022 version is mine. I rebuilt it in 2026 with Claude, which wrote much of the code and design.
 nota:
   es: La marca, los precios y el stock son inventados.
   en: The brand, prices and stock are made up.

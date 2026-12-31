@@ -6,9 +6,9 @@
 const COLUMNAS = 48;
 const FILAS = 27;
 const RADIO_DEL_ENCENDEDOR = 46;
-/** Zonas ya derretidas al entrar, para que se adivine el puerto: horizontal, vertical y radio. */
+/** Zonas ya derretidas al entrar, para que se vea el castillo: horizontal, vertical y radio. */
 const ZONAS_INICIALES: [number, number, number][] = [
-  [620, 210, 70], [700, 230, 86], [790, 250, 88], [880, 270, 80], [660, 330, 74], [760, 360, 84], [860, 380, 78], [560, 250, 40],
+  [250, 230, 130], [380, 200, 170], [540, 190, 170], [690, 210, 150], [330, 350, 140], [480, 370, 160], [640, 370, 150], [160, 330, 90],
 ];
 
 /** Azar con semilla, para que el hielo se vea igual en cada visita. */
@@ -116,7 +116,7 @@ export function prepararHielo(escena: HTMLElement, zonaSensible: HTMLElement): v
     const marco = tela.getBoundingClientRect();
     const escala = Math.max(marco.width / ancho, marco.height / alto);
     return {
-      horizontal: (evento.clientX - marco.left + (ancho * escala - marco.width) * 0.6) / escala,
+      horizontal: (evento.clientX - marco.left + (ancho * escala - marco.width) * 0.5) / escala,
       vertical: (evento.clientY - marco.top + (alto * escala - marco.height) * 0.45) / escala,
     };
   };

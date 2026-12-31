@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import barco from '../imagenes/iced-island/barco.webp';
+import castillo from '../imagenes/iced-island/portada.webp';
 import type { Proyecto } from '../datos/proyectos';
 import { rutaDeProyecto, rutaInterna, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
@@ -14,14 +14,13 @@ const nombre = titulo[idioma];
 const carga = esLaPrimeraFila ? 'eager' : 'lazy';
 const pantalla = capturas.find((captura) => !captura.vertical);
 const telefonos = capturas.filter((captura) => captura.vertical);
-const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
 ---
 <article class:list={['ficha', disposicion, { oscura: tinta === '#ffffff' }]} style={`--fondo:${fondo};--tinta-propia:${tinta}`} data-ficha={proyecto.id} data-lenguajes={lenguajes.join('|')}>
   <div class="marco">
     <div class="capturas" aria-hidden="true" data-escena-hielo={disposicion === 'escena' ? '' : undefined}>
       {disposicion === 'escena' && (
         <Fragment>
-          <Image src={barco} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 62rem) 92vw, 60vw" loading="eager" />
+          <Image src={castillo} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 62rem) 92vw, 60vw" loading="eager" />
           <canvas width="960" height="540"></canvas>
         </Fragment>
       )}
@@ -35,13 +34,11 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
       <div class="mas" id={`mas-${proyecto.id}`}>
         <div>
           <p class="resumen">{resumen[idioma]}</p>
-          <dl aria-label={textos.queUsa}>
-            {herramientas.slice(0, 4).map((herramienta) => <div><dt>{herramienta.nombre[idioma]}</dt><dd>{primeraFrase(herramienta.para[idioma])}</dd></div>)}
-          </dl>
+          <p class="usa"><strong>{textos.usa}</strong> {herramientas.slice(0, 4).map((herramienta) => herramienta.nombre[idioma]).join(', ')}</p>
           {disposicion === 'escena' && <p class="medidor" hidden data-medidor>{textos.hieloPie} <strong data-porcentaje>0 %</strong></p>}
           <p class="acciones">
             <a class="boton" href={direccion} data-abrir-proyecto={proyecto.id} aria-label={`${textos.verProyecto}: ${nombre}`}>{textos.verProyecto}</a>
-            {enlaces.demo && <a class="boton boton-de-linea" href={rutaInterna(enlaces.demo)} aria-label={`${textos.probarDemo}: ${nombre}`}>{textos.probarDemo}</a>}
+            {enlaces.demo && <a class="boton boton-de-linea" href={rutaInterna(enlaces.demo)} data-probar={nombre} aria-label={`${textos.probarDemo}: ${nombre}`}>{textos.probarDemo}</a>}
           </p>
         </div>
       </div>
@@ -56,6 +53,7 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
   .marco {
     isolation: isolate;
     overflow: hidden;
+    overflow: clip;
     color: var(--tinta-propia);
     background: var(--fondo);
     border-radius: 14px;
@@ -65,9 +63,7 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
   h3 a { text-decoration: none; outline-offset: 5px; }
   .bajada { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.35; }
   .resumen { font-size: 1.0625rem; line-height: 1.4; }
-  dl { display: grid; gap: 0.55rem; margin-top: 0.85rem; font-size: 0.9375rem; line-height: 1.38; }
-  dt { font-weight: 720; }
-  dd { margin: 0; }
+  .usa { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.38; }
   .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .acciones .boton { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.9688rem; color: var(--fondo); background: var(--tinta-propia); }
   .acciones .boton:hover { opacity: 0.86; }
@@ -83,9 +79,9 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
      * La ficha guarda el lugar en la grilla y el marco crece fuera de ella. Las medidas cqw y cqh son siempre
      * las de la ficha en reposo; las de la ficha abierta (--ancho-abierta y las demás) las pone mosaico.ts.
      */
-    .ficha { --crecer: 300ms; container-type: size; z-index: 0; transition: opacity 200ms, z-index var(--crecer) linear; }
+    .ficha { --crecer: 700ms; --ritmo: cubic-bezier(0.45, 0.05, 0.2, 1); container-type: size; z-index: 0; transition: opacity 200ms, z-index var(--crecer) linear; }
     .ficha[data-activa] { z-index: 10; opacity: 1; transition: opacity 200ms, z-index 0s; }
-    .marco { position: absolute; inset: 0; transition: inset var(--crecer) var(--suavidad), box-shadow var(--crecer); }
+    .marco { position: absolute; inset: 0; transition: inset var(--crecer) var(--ritmo), box-shadow var(--crecer); }
     .ficha:hover .marco { box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 2px 4px rgb(14 37 48 / 0.12), 0 14px 28px -12px rgb(14 37 48 / 0.45); }
     .ficha[data-activa] .marco { inset: var(--arriba) var(--derecha) var(--abajo) var(--izquierda); box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 4px 10px rgb(14 37 48 / 0.14), 0 30px 60px -18px rgb(14 37 48 / 0.6); }
 
@@ -97,41 +93,43 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
     .acciones { position: relative; z-index: 1; }
 
     /* Sin position: el enlace del título se estira hasta cubrir todo el marco, no solo el texto. */
-    .texto { height: 100cqh; display: flex; flex-direction: column; width: max(47cqw, 12.1rem); padding: 1.15rem 0 1.15rem 1.25rem; }
-    .mas { flex: 1; min-height: 0; margin-top: 0; opacity: 0; visibility: hidden; }
+    .texto { height: var(--alto-abierta, 100cqh); display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; width: calc(var(--ancho-abierta, 100cqw) * 0.54); padding: 1.15rem 0 1.15rem 1.25rem; }
+    /* El título no cambia de tamaño ni de ancho: se queda quieto mientras la ficha crece alrededor. */
+    h3, .bajada { max-width: calc(max(47cqw, 12.1rem) - 1.25rem); }
+    /* La bajada y el detalle comparten lugar: una se va mientras el otro aparece. */
+    .bajada { grid-row: 2; grid-column: 1; align-self: start; transition: opacity 260ms 200ms; }
+    .ficha[data-activa] .bajada { opacity: 0; transition: opacity 180ms; }
+    .mas { grid-row: 2; grid-column: 1; min-height: 0; opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
     .mas > div { height: 100%; display: flex; flex-direction: column; }
-    .resumen { margin-top: 0.6rem; }
-    dl { flex: 0 1 auto; overflow: hidden; }
-    dl > div:nth-child(n + 3) { display: none; }
+    .resumen { margin-top: 0.4rem; }
     .medidor, .acciones { margin-top: auto; }
     .medidor, .acciones { padding-top: 0.8rem; }
     .medidor + .acciones { margin-top: 0; padding-top: 0.6rem; }
 
     .capturas { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: left var(--crecer) var(--suavidad), top var(--crecer) var(--suavidad), width var(--crecer) var(--suavidad); }
-    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 200ms, transform var(--crecer) var(--suavidad); }
-    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; transition: left var(--crecer) var(--suavidad); }
+    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: left var(--crecer) var(--ritmo), top var(--crecer) var(--ritmo), width var(--crecer) var(--ritmo); }
+    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 400ms, transform var(--crecer) var(--ritmo); }
+    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; transition: left var(--crecer) var(--ritmo); }
     .celulares .capturas :global(img) { flex: none; width: max(31.3%, 30cqh); height: auto; border-radius: 0.7rem; }
     .celulares .capturas :global(img:nth-child(2)) { margin-top: 1.6rem; }
     .celulares .capturas :global(img:nth-child(3)) { margin-top: 0.6rem; }
     @container (max-width: 20rem) { h3 { font-size: 1.25rem; } }
 
-    /* El texto toma de una vez el ancho y el alto finales, para que no se reacomode mientras la ficha crece. */
-    .ficha[data-activa] .texto { width: calc(var(--ancho-abierta) * 0.47); height: var(--alto-abierta); }
-    .ficha[data-activa] h3 { font-size: 1.7rem; }
-    .ficha[data-activa] .bajada { display: none; }
-    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 220ms 100ms; }
-    .ficha[data-activa] :global(.pantalla) { left: calc(var(--ancho-abierta) * 0.51); top: 2.6rem; width: calc(var(--ancho-abierta) * 0.66); }
-    .celulares[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.51); }
+    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 380ms 260ms; }
+    .ficha[data-activa] :global(.pantalla) { left: calc(var(--ancho-abierta) * 0.55); top: 2rem; width: calc(var(--ancho-abierta) * 0.66); }
+    .celulares[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.55); }
     .ficha[data-activa] :global(.telefono) { opacity: 1; transform: none; }
   }
 
-  .escena .capturas { position: absolute; inset: 0; }
-  .escena .capturas :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+  .escena .capturas { position: absolute; inset: 0; background: var(--fondo); }
+  .escena .capturas :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
   canvas { filter: drop-shadow(0 1px 1px rgb(11 49 64 / 0.4)); }
   @media (min-width: 40.01rem) {
-    .escena .texto { transition: background-color 200ms; }
-    .escena[data-activa] .texto { width: calc(var(--ancho-abierta) * 0.53); background: rgb(243 248 250 / 0.94); padding-right: 1.25rem; }
+    .escena .resumen { max-width: 15.5rem; }
+    /* La escena ocupa la derecha y se funde con el color de la ficha: el texto siempre queda sobre un fondo liso. */
+    .escena .capturas { left: max(40cqw, 11rem); transition: left var(--crecer) var(--ritmo); }
+    .escena[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.44); }
+    .escena .capturas::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--fondo), color-mix(in srgb, var(--fondo) 70%, transparent) 12%, transparent 30%); }
   }
 
   @media (max-width: 40rem) {
@@ -146,8 +144,8 @@ const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
     .celulares .capturas { left: 62%; right: 0.9rem; top: 1rem; display: flex; gap: 0.4rem; }
     .celulares .capturas :global(img) { width: 47%; height: auto; border-radius: 0.55rem; }
     .celulares .capturas :global(img:nth-child(3)) { display: none; }
-    .escena .capturas { height: 7.6rem; }
-    .escena .marco { background: #e6eff4; }
+    .escena .capturas { left: 50%; height: 7.6rem; }
+    .escena .capturas::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--fondo), transparent 40%); }
 
     .mas { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 320ms var(--suavidad), visibility 0s 320ms; }
     .mas > div { min-height: 0; overflow: hidden; }

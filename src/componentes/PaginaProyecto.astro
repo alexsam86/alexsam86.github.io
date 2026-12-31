@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../plantillas/Base.astro';
 import Cabecera from './Cabecera.astro';
 import DetalleProyecto from './DetalleProyecto.astro';
+import VentanaDePrueba from './VentanaDePrueba.astro';
 import Contacto from './Contacto.astro';
 import { obtenerProyectos, type Proyecto } from '../datos/proyectos';
 import { otroIdioma, rutaDeInicio, rutaDeProyecto, type Idioma } from '../datos/idiomas';
@@ -28,6 +29,7 @@ const imagen = capturaHorizontal && (await getImage({ src: capturaHorizontal.arc
     </nav>
   </main>
   <Contacto idioma={idioma} />
+  <VentanaDePrueba idioma={idioma} />
 </Base>
 
 <script>

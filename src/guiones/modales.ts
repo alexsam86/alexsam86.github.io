@@ -1,3 +1,5 @@
+export {};
+
 /**
  * Abre cada proyecto en un modal sin salir de la portada. La dirección cambia a la página propia
  * del proyecto, así que se puede compartir, recargar o abrir en otra pestaña.
@@ -78,8 +80,10 @@ for (const modal of modales.values()) {
 
 window.addEventListener('popstate', (evento) => {
   const abierto = modalAbierto();
-  if (abierto) ocultar(abierto);
   const siguiente = modales.get(evento.state?.proyecto);
+  // Al cerrar una versión de prueba abierta desde un proyecto, se vuelve al mismo modal.
+  if (abierto && abierto === siguiente) return;
+  if (abierto) ocultar(abierto);
   if (siguiente) {
     cambioLaDireccion = true;
     mostrar(siguiente);

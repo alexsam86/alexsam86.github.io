@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import faro from '../imagenes/iced-island/faro.webp';
+import FormularioDeContacto from './FormularioDeContacto.astro';
 import { contacto } from '../datos/perfil';
 import { rutaInterna, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
@@ -15,12 +16,15 @@ const textos = obtenerTextos(idioma);
     <p class="bajada">{textos.hablemosDetalle}</p>
     <p class="correo"><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></p>
     <p class="acciones">
-      <button type="button" class="boton boton-claro" hidden data-copiar={contacto.correo} data-texto-copiado={textos.correoCopiado}>{textos.copiarCorreo}</button>
-      <a class="boton boton-claro" href={rutaInterna(contacto.curriculum[idioma])}>{textos.descargarCurriculum}</a>
+      <button type="button" class="boton boton-claro" hidden data-abrir-contacto>{textos.enviarMensaje}</button>
+      <a class="boton boton-claro" href={contacto.whatsapp}>WhatsApp</a>
+      <a class="boton boton-claro" href={`tel:${contacto.telefonoParaMarcar}`} aria-label={`${textos.llamar}: ${contacto.telefono}`}>{textos.llamar}</a>
+      <a class="boton boton-claro" href={contacto.linkedin}>LinkedIn</a>
     </p>
     <ul>
-      <li><a href={`tel:${contacto.telefonoParaMarcar}`} aria-label={`${textos.telefono}: ${contacto.telefono}`}>{contacto.telefono}</a></li>
-      <li><a href={contacto.linkedin}>LinkedIn</a></li>
+      <li>{contacto.telefono}</li>
+      <li><button type="button" hidden data-copiar={contacto.correo} data-texto-copiado={textos.correoCopiado}>{textos.copiarCorreo}</button></li>
+      <li><a href={rutaInterna(contacto.curriculum[idioma])}>{textos.descargarCurriculum}</a></li>
       <li><a href={contacto.github}>GitHub</a></li>
     </ul>
   </div>
@@ -31,6 +35,7 @@ const textos = obtenerTextos(idioma);
   <p>{contacto.nombreCompleto}, {contacto.ciudad[idioma]}</p>
   <p>{textos.pie}</p>
 </footer>
+<FormularioDeContacto idioma={idioma} />
 
 <script>
   import '../guiones/copiar';
@@ -45,7 +50,8 @@ const textos = obtenerTextos(idioma);
   .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   [hidden] { display: none; }
   ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
-  li a { display: inline-block; padding-block: 0.35rem; }
+  li { padding-block: 0.35rem; }
+  li button { padding: 0; font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; }
   .faro { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: 50% 0; }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.75rem; font-size: 0.9375rem; color: var(--tinta-suave); }
   @media (max-width: 60rem) {

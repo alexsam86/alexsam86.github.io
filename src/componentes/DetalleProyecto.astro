@@ -22,7 +22,7 @@ const { demo, codigo } = datos.enlaces;
       </div>
       {(demo || codigo) && (
         <p class="acciones">
-          {demo && <a class="boton" href={rutaInterna(demo)}>{textos.probarDemo}</a>}
+          {demo && <a class="boton" href={rutaInterna(demo)} data-probar={datos.titulo[idioma]}>{textos.probarDemo}</a>}
           {codigo && <a class="boton boton-de-linea" href={codigo}>{textos.verCodigo}</a>}
         </p>
       )}
@@ -38,7 +38,6 @@ const { demo, codigo } = datos.enlaces;
     <dl>
       <div><dt>{textos.anio}</dt><dd>{datos.anio[idioma]}</dd></div>
       <div><dt>{textos.estado}</dt><dd>{datos.estado[idioma]}</dd></div>
-      {datos.usoDeInteligenciaArtificial && <div><dt>{textos.usoDeInteligenciaArtificial}</dt><dd>{datos.usoDeInteligenciaArtificial[idioma]}</dd></div>}
       {datos.nota && <div><dt>{textos.sobreLasCapturas}</dt><dd>{datos.nota[idioma]}</dd></div>}
     </dl>
   </div>

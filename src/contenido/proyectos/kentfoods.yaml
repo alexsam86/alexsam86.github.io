@@ -108,9 +108,6 @@ decisiones:
 estado:
   es: La carga y el cubo son de 2023, de la carrera. El explorador lo agregué en 2026.
   en: The loading package and the cube are from 2023, during my degree. I added the explorer in 2026.
-usoDeInteligenciaArtificial:
-  es: El modelo, la carga y el cubo son míos. El explorador lo hice con Claude, que escribió gran parte de su código.
-  en: The model, the loading and the cube are mine. I made the explorer with Claude, which wrote much of its code.
 nota:
   es: El explorador usa los nombres de tablas y columnas del modelo real, con datos inventados.
   en: The explorer uses the table and column names of the real model, with made-up data.

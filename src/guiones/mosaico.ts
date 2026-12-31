@@ -6,16 +6,17 @@ const PAUSA_AL_ENTRAR = 350;
 const TEMBLOR_PERMITIDO = 24;
 const PAUSA_AL_SALIR = 140;
 /** Tamaño de la ficha abierta, en rem salvo la proporción. */
-const PROPORCION_DE_ANCHO = 1.4;
-const ANCHO_MINIMO = 40;
-const ALTO_ADICIONAL = 7;
-const ALTO_MINIMO = 25;
+const PROPORCION_DE_ANCHO = 1.2;
+const ANCHO_MINIMO = 34;
+const ALTO_ADICIONAL = 4;
+const ALTO_MINIMO = 19;
 const MARGEN_CON_LA_VENTANA = 0.75;
 
 const limitar = (valor: number, minimo: number, maximo: number): number => Math.max(minimo, Math.min(maximo, valor));
 
 /**
  * Calcula dónde se abre la ficha: centrada sobre su lugar y corrida lo necesario para caber en el mosaico y en la ventana.
+ * Nunca sale del mosaico: así no tapa el nombre, la presentación ni el filtro que están arriba.
  * Siempre cubre su lugar original, así el cursor queda adentro y la ficha no parpadea.
  */
 function ubicarAbierta(mosaico: HTMLElement, ficha: HTMLElement): void {
@@ -28,7 +29,7 @@ function ubicarAbierta(mosaico: HTMLElement, ficha: HTMLElement): void {
 
   const izquierda = limitar(lugar.left - (ancho - lugar.width) / 2, limites.left, limites.right - ancho);
   const dentroDeLaVentana = limitar(lugar.top - (alto - lugar.height) / 2, margen, Math.max(margen, window.innerHeight - margen - alto));
-  const arriba = limitar(dentroDeLaVentana, lugar.bottom - alto, lugar.top);
+  const arriba = limitar(dentroDeLaVentana, Math.max(limites.top, lugar.bottom - alto), lugar.top);
 
   const medidas = {
     '--ancho-abierta': ancho,

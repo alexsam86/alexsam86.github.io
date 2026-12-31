@@ -120,12 +120,9 @@ decisiones:
 estado:
   es: La primera versión es de 2024, de la carrera. Esta es una versión nueva, rehecha en 2026.
   en: The first version is from 2024, during my degree. This is a new version, rebuilt in 2026.
-usoDeInteligenciaArtificial:
-  es: La idea y las funciones vienen de mi versión de 2024. La de 2026 la rehíce con Claude, que escribió gran parte del código y del diseño.
-  en: The idea and features come from my 2024 version. I rebuilt it in 2026 with Claude, which wrote much of the code and design.
 nota:
-  es: "Las empresas y personas son inventadas. GitHub no puede correr Django, así que la versión de prueba repite sus pantallas y reglas en JavaScript, con los datos en tu navegador. La hice con Claude."
-  en: "The companies and people are made up. GitHub cannot run Django, so the test version repeats its screens and rules in JavaScript, with the data in your browser. I made it with Claude."
+  es: "Las empresas y personas son inventadas. GitHub no puede correr Django, así que la versión de prueba repite sus pantallas y reglas en JavaScript, con los datos en tu navegador."
+  en: "The companies and people are made up. GitHub cannot run Django, so the test version repeats its screens and rules in JavaScript, with the data in your browser."
 tecnologias:
 - Python
 - Django

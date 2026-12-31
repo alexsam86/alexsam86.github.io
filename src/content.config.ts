@@ -25,7 +25,6 @@ const proyectos = defineCollection({
       recorrido: listaEnDosIdiomas,
       flujo: z.array(z.object({ nombre: textoEnDosIdiomas, detalle: textoEnDosIdiomas })).min(2),
       estado: textoEnDosIdiomas,
-      usoDeInteligenciaArtificial: textoEnDosIdiomas.optional(),
       nota: textoEnDosIdiomas.optional(),
       tecnologias: z.array(z.string()).min(1),
       /** Con qué lenguajes aparece al filtrar. */

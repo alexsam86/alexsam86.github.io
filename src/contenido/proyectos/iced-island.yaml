@@ -116,12 +116,9 @@ decisiones:
 estado:
   es: En desarrollo. Va en la versión 0.49 en Unity y en la 0.7 en Roblox.
   en: In development. Currently at version 0.49 on Unity and 0.7 on Roblox.
-usoDeInteligenciaArtificial:
-  es: La idea, las mecánicas, la economía y las prioridades son mías, y probé cada versión. Usé Claude como apoyo para escribir gran parte del código.
-  en: The idea, mechanics, economy and priorities are mine, and I tested every version. I used Claude to help write much of the code.
 nota:
-  es: "Las capturas son de la versión de Unity. La muestra para jugar es un trozo pequeño de la isla, hecho aparte para el navegador con Claude, con los alcances, el gas y los precios del juego."
-  en: "The screenshots are from the Unity version. The playable sample is a small piece of the island, made separately for the browser with Claude, using the game’s ranges, gas and prices."
+  es: "Las capturas son de la versión de Unity. La muestra para jugar es un trozo pequeño de la isla, hecho aparte para el navegador, con los alcances, el gas y los precios del juego."
+  en: "The screenshots are from the Unity version. The playable sample is a small piece of the island, made separately for the browser, using the game’s ranges, gas and prices."
 tecnologias:
 - C#
 - Unity 6
@@ -132,8 +129,8 @@ lenguajes:
 - C#
 - Luau
 - Python
-fondo: '#b9d7e8'
-tinta: '#0b3140'
+fondo: '#0d3a52'
+tinta: '#ffffff'
 disposicion: escena
 capturas:
 - archivo: ../../imagenes/iced-island/castillo.webp
