@@ -115,10 +115,18 @@ tecnologias:
 - SVG
 - HTML
 - CSS
+areas:
+- desarrollo
+tipos:
+- web
+- juegos
 lenguajes:
 - JavaScript
 fondo: '#ccd4fa'
 tinta: '#1a2250'
+noche:
+  fondo: '#2b3576'
+  tinta: '#e3e7ff'
 disposicion: pantalla
 capturas:
 - archivo: ../../imagenes/creador-dialogos/mapa.webp

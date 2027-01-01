@@ -36,12 +36,12 @@ const posiciones = [
 </svg>
 
 <style>
-  .estrella { display: block; width: 100%; max-width: 52rem; height: auto; margin-bottom: 1.75rem; background: #f7e3ab; border-radius: var(--radio); }
-  line { stroke: #12382a; stroke-width: 3; }
-  .dimension { fill: #fff; }
-  .hechos { fill: #12382a; }
-  text { text-anchor: middle; font-family: 'Archivo Variable', sans-serif; fill: #12382a; }
+  .estrella { display: block; width: 100%; max-width: 52rem; height: auto; margin-bottom: 1.75rem; background: var(--fondo); border-radius: var(--radio); }
+  line { stroke: var(--tinta-propia); stroke-width: 3; }
+  .dimension { fill: color-mix(in srgb, var(--fondo) 30%, var(--superficie)); }
+  .hechos { fill: var(--tinta-propia); }
+  text { text-anchor: middle; font-family: 'Archivo Variable', sans-serif; fill: var(--tinta-propia); }
   .nombre { font-size: 25px; font-weight: 720; }
   .detalle { font-size: 17px; }
-  .claro { fill: #fff; }
+  .claro { fill: var(--fondo); }
 </style>

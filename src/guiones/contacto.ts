@@ -60,7 +60,8 @@ async function enviar(): Promise<void> {
 }
 
 document.querySelectorAll<HTMLElement>('[data-abrir-contacto]').forEach((boton) => {
-  boton.hidden = false;
+  // La vía del formulario se muestra recién cuando hay guion que la atienda.
+  boton.closest<HTMLElement>('[data-con-guiones]')?.removeAttribute('hidden');
   boton.addEventListener('click', (evento) => {
     evento.preventDefault();
     abrir();

@@ -1,0 +1,86 @@
+---
+import type { Mencion } from '../datos/clasificacion';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import Icono, { iconosDeAreas } from './Icono.astro';
+import Palabras from './Palabras.astro';
+
+/** Lo que también hice, en pocas palabras: una lista que se toca y una sola explicación a la vez. Obedece al filtro. */
+interface Propiedades { idioma: Idioma; menciones: Mencion[] }
+const { idioma, menciones } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const primera = menciones[0].identificador;
+---
+<section class="menciones" aria-labelledby="titulo-menciones" data-menciones data-explicador>
+  <header>
+    <h3 id="titulo-menciones">{textos.tambienHice}</h3>
+    <p>{textos.tambienHiceDetalle} <span class="guia"><span class="con-cursor">{textos.tambienHiceGuia.conCursor}</span><span class="con-dedo">{textos.tambienHiceGuia.conDedo}</span></span></p>
+  </header>
+
+  <div class="visor" data-visor>
+    {menciones.map((mencion) => (
+      <div class="detalle" data-detalle={mencion.identificador} data-activo={mencion.identificador === primera ? '' : undefined}>
+        <p class="nombre">{mencion.nombre[idioma]} <span>{mencion.anio}</span></p>
+        <p class="palabras"><Palabras texto={mencion.relato[idioma]} /></p>
+        {mencion.herramientas.length > 0 && <p class="herramientas">{mencion.herramientas.join(', ')}</p>}
+      </div>
+    ))}
+    <p class="solo-lectores" aria-live="polite" data-anuncio></p>
+  </div>
+
+  <ul data-lugar="despues">
+    {menciones.map((mencion) => (
+      <li data-mencion data-area={mencion.areas.join('|')} data-tipo={mencion.tipos.join('|')} data-lenguaje={mencion.lenguajes.join('|')}>
+        <button type="button" aria-pressed={mencion.identificador === primera ? 'true' : 'false'} data-opcion={mencion.identificador}><Icono nombre={iconosDeAreas[mencion.areas[0]]} />{mencion.corto[idioma]}</button>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .menciones {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: 'cabeza visor' 'lista visor';
+    gap: 0.75rem clamp(1.2rem, 2.4vw, 2.2rem);
+    margin-top: clamp(1.1rem, 1.8vw, 1.8rem);
+    padding: clamp(1rem, 1.5vw, 1.3rem) clamp(1rem, 1.7vw, 1.5rem);
+    background: color-mix(in srgb, var(--superficie) 44%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--tono) 20%, transparent);
+    border-radius: 20px;
+  }
+  .menciones[hidden] { display: none; }
+  header { grid-area: cabeza; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; }
+  h3 { font-size: 1.25rem; font-stretch: 112%; }
+  header p { line-height: 1.4; color: var(--tinta-suave); }
+  ul { grid-area: lista; display: flex; flex-wrap: wrap; align-content: start; gap: 0.4rem; }
+  li[hidden] { display: none; }
+  button { display: flex; align-items: center; gap: 0.45rem; min-height: 2.35rem; padding: 0.25rem 0.85rem 0.25rem 0.7rem; font-size: 0.9688rem; font-weight: 600; line-height: 1.25; text-align: left; background: color-mix(in srgb, var(--superficie) 80%, transparent); border: 1px solid color-mix(in srgb, var(--tono) 26%, transparent); border-radius: 10px; transition: background-color 300ms, color 300ms, border-color 300ms, translate 500ms var(--resorte-vivo); }
+  button:hover { border-color: var(--tono); translate: 0 -2px; }
+  button[aria-pressed='true'] { color: var(--sobre-lampara); background: var(--lampara); border-color: var(--borde-de-lampara); }
+
+  /* Todas las explicaciones ocupan el mismo lugar: la caja guarda el alto de la más larga y nada se mueve. */
+  .visor { grid-area: visor; display: grid; align-content: center; padding-left: clamp(1.2rem, 2.4vw, 2.2rem); border-left: 1.5px solid color-mix(in srgb, var(--tono) 22%, transparent); }
+  .detalle { grid-area: 1 / 1; align-self: center; visibility: hidden; opacity: 0; line-height: 1.48; }
+  .detalle[data-activo] { visibility: visible; opacity: 1; }
+  .nombre { font-size: 1.125rem; font-weight: 720; font-stretch: 106%; line-height: 1.25; }
+  .nombre span { margin-left: 0.35rem; font-size: 0.9688rem; font-weight: 560; font-stretch: 100%; color: var(--tinta-suave); }
+  .palabras { max-width: 38rem; margin-top: 0.25rem; }
+  .herramientas { margin-top: 0.3rem; font-size: 0.9375rem; color: var(--tinta-suave); }
+  .con-movimiento .menciones[data-explicando] .detalle[data-activo] .palabras :global(span) { display: inline-block; animation: entrar-palabra 640ms calc(60ms + var(--orden) * 18ms) var(--suavidad) backwards; }
+  @keyframes entrar-palabra { from { opacity: 0; translate: 0 0.5em; filter: blur(4px); } }
+
+  @media (max-width: 62rem) {
+    .menciones { grid-template: auto auto auto / minmax(0, 1fr); grid-template-areas: 'cabeza' 'lista' 'visor'; }
+    .visor { align-content: start; padding: 0.9rem 0 0; border-left: 0; border-top: 1.5px solid color-mix(in srgb, var(--tono) 22%, transparent); }
+    .detalle { align-self: start; }
+    button { min-height: 2.75rem; padding-inline: 0.6rem 0.65rem; }
+  }
+  /* Sin JavaScript no hay qué elegir: se leen todas. */
+  @media (scripting: none) {
+    .menciones { display: block; }
+    ul, .guia { display: none; }
+    .visor { grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1rem 1.6rem; margin-top: 0.9rem; padding: 0; border: 0; }
+    .detalle { grid-area: auto; align-self: start; visibility: visible; opacity: 1; }
+  }
+</style>

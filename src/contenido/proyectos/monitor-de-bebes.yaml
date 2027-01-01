@@ -1,0 +1,189 @@
+orden: 4
+titulo:
+  es: Monitor de Bebés Smart
+  en: Smart Baby Monitor
+anio:
+  es: '2022'
+  en: '2022'
+bajada:
+  es: Sensores que avisan por WhatsApp
+  en: Sensors that alert you on WhatsApp
+resumen:
+  es: Un Arduino con sensores cuida la pieza del bebé y les avisa a los papás por WhatsApp.
+  en: An Arduino with sensors watches over the baby’s room and alerts the parents on WhatsApp.
+queResuelve:
+  es: Los papás no pueden estar todo el día en la pieza. Tres sensores vigilan por ellos, y si hay ruido, se prende una luz o hace demasiado calor, les llega un mensaje al celular.
+  en: Parents cannot be in the room all day. Three sensors keep watch for them, and if there is noise, a light comes on or it gets too hot, they receive a message on their phone.
+herramientas:
+- nombre:
+    es: Arduino
+    en: Arduino
+  para:
+    es: Un circuito de verdad, con sensores de sonido, luz y temperatura. Dos LED muestran si está vigilando o enviando.
+    en: A real circuit, with sound, light and temperature sensors. Two LEDs show whether it is watching or sending.
+- nombre:
+    es: Puerto serial
+    en: Serial port
+  para:
+    es: Lleva cada alerta de la placa al computador por un cable USB, a 9600 baudios.
+    en: Carries each alert from the board to the computer over a USB cable, at 9600 baud.
+- nombre:
+    es: WhatsApp
+    en: WhatsApp
+  para:
+    es: Envía el aviso solo, sin que nadie toque nada, al número que se registró. Con la librería pywhatkit.
+    en: Sends the alert by itself, with nobody touching anything, to the registered number. With the pywhatkit library.
+- nombre:
+    es: MongoDB
+    en: MongoDB
+  para:
+    es: Guarda los usuarios, los sensores y cada alerta, con su hora y su tipo.
+    en: Stores users, sensors and every alert, with its time and type.
+- nombre:
+    es: C++
+    en: C++
+  para:
+    es: El programa de la placa. Lee los sensores en orden y, después de cada aviso, espera cinco segundos.
+    en: The program on the board. It reads the sensors in order and waits five seconds after each alert.
+- nombre:
+    es: Python y Tkinter
+    en: Python and Tkinter
+  para:
+    es: La ventana del computador, donde se registra el número, se activa el sistema y se ven los sensores.
+    en: The window on the computer, where you register the number, start the system and see the sensors.
+- nombre:
+    es: UML y plantillas de arquitectura
+    en: UML and architecture templates
+  para:
+    es: Requisitos, casos de uso, clases, despliegue y unos 30 diagramas de actividad, hechos junto con el programa.
+    en: Requirements, use cases, classes, deployment and about 30 activity diagrams, made alongside the program.
+flujo:
+- nombre:
+    es: Sensores
+    en: Sensors
+  detalle:
+    es: Sonido, luz y temperatura
+    en: Sound, light and temperature
+- nombre:
+    es: Arduino
+    en: Arduino
+  detalle:
+    es: C++, una palabra por alerta
+    en: C++, one word per alert
+- nombre:
+    es: Computador
+    en: Computer
+  detalle:
+    es: Python, con MongoDB
+    en: Python, with MongoDB
+- nombre:
+    es: Celular
+    en: Phone
+  detalle:
+    es: El aviso llega por WhatsApp
+    en: The alert arrives on WhatsApp
+recorrido:
+  es:
+  - Se registra el número que va a recibir los avisos y se activa el sistema.
+  - La placa revisa los tres sensores una y otra vez.
+  - Si suena algo, se prende una luz o la pieza llega a 32 °C, manda una palabra por el cable.
+  - El programa la recibe y envía el WhatsApp.
+  en:
+  - You register the number that will receive the alerts and start the system.
+  - The board checks the three sensors over and over.
+  - If there is a sound, a light comes on or the room reaches 32 °C, it sends one word through the cable.
+  - The program receives it and sends the WhatsApp message.
+queIncluye:
+  es:
+  - Tres sensores, cada uno con su botón para desactivarlo.
+  - Una luz roja mientras vigila y una verde cuando está enviando.
+  - Ventanas de inicio, registro del número, perfil y sensores.
+  - La documentación completa, desde los requisitos hasta el plan de implantación.
+  en:
+  - Three sensors, each with its own button to turn it off.
+  - A red light while it watches and a green one when it is sending.
+  - Windows for home, number registration, profile and sensors.
+  - Full documentation, from the requirements to the rollout plan.
+decisiones:
+  es:
+  - El puerto serial se lee en un hilo aparte. Así la ventana sigue respondiendo mientras espera a la placa.
+  - El número vive en una sola instancia, con el patrón singleton. Todo el programa usa el mismo.
+  - La placa solo manda una palabra y el programa decide qué hacer con ella.
+  en:
+  - The serial port is read on a separate thread, so the window keeps responding while it waits for the board.
+  - The number lives in a single instance, using the singleton pattern. The whole program shares it.
+  - The board only sends one word, and the program decides what to do with it.
+estado:
+  es: De 2022, para el ramo de arquitectura, en un equipo de cinco donde fui líder del proyecto.
+  en: From 2022, for the architecture course, in a team of five where I was the project lead.
+nota:
+  es: Las pantallas son las del programa original, con un número inventado. La versión de prueba es una simulación con los mismos pines, límites y pausas de la placa, y no envía ningún mensaje.
+  en: The screens are the original ones, with a made-up number. The test version is a simulation with the same pins, limits and pauses as the board, and it does not send any message.
+antes:
+  es: 'Antes hubo un solo botón: al apretarlo llegaba un WhatsApp.'
+  en: 'First there was a single button: pressing it sent a WhatsApp message.'
+historia:
+- cuando:
+    es: 'Agosto de 2022'
+    en: 'August 2022'
+  nombre:
+    es: 'Un botón que avisa'
+    en: 'A button that alerts'
+  relato:
+    es: 'El primer experimento: apretar un botón conectado al Arduino y que llegara un WhatsApp.'
+    en: 'The first experiment: press a button wired to the Arduino and get a WhatsApp message.'
+- cuando:
+    es: 'Diciembre de 2022'
+    en: 'December 2022'
+  nombre:
+    es: 'Monitor de Bebés Smart'
+    en: 'Smart Baby Monitor'
+  relato:
+    es: 'El botón pasa a ser tres sensores, con ventana propia, base de datos y documentación.'
+    en: 'The button becomes three sensors, with its own window, a database and documentation.'
+tecnologias:
+- Arduino
+- C++
+- Python
+- MongoDB
+- Tkinter
+- pyserial
+areas:
+- desarrollo
+- arquitectura
+- gestion
+tipos:
+- escritorio
+lenguajes:
+- C++
+- Python
+fondo: '#ffd3e7'
+tinta: '#2c1152'
+noche:
+  fondo: '#5a2149'
+  tinta: '#ffe6f2'
+disposicion: pantalla
+capturas:
+- archivo: ../../imagenes/monitor-de-bebes/simulacion.webp
+  descripcion:
+    es: 'La simulación que puedes probar: la pieza, el circuito, el programa y el celular'
+    en: 'The simulation you can try: the room, the circuit, the program and the phone'
+- archivo: ../../imagenes/monitor-de-bebes/celular.webp
+  vertical: true
+  descripcion:
+    es: Los avisos en el celular, en la simulación
+    en: The alerts on the phone, in the simulation
+- archivo: ../../imagenes/monitor-de-bebes/inicio.webp
+  descripcion:
+    es: La pantalla de inicio del programa original, de 2022
+    en: The home screen of the original program, from 2022
+- archivo: ../../imagenes/monitor-de-bebes/registro.webp
+  descripcion:
+    es: Registro del número que recibe los avisos
+    en: Registering the number that receives the alerts
+- archivo: ../../imagenes/monitor-de-bebes/sensores.webp
+  descripcion:
+    es: Cada sensor se puede desactivar por separado
+    en: Each sensor can be turned off separately
+enlaces:
+  demo: demos/monitor-de-bebes/

@@ -47,8 +47,13 @@ function mostrar(enlace: HTMLAnchorElement): void {
   ventana.showModal();
 }
 
-function ocultar(): void {
-  if (!ventana.open) return;
+async function ocultar(): Promise<void> {
+  if (!ventana.open || ventana.hasAttribute('data-cerrando')) return;
+  if (document.documentElement.classList.contains('con-movimiento')) {
+    ventana.setAttribute('data-cerrando', '');
+    await ventana.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.95, translate: '0 1.5rem' }], { duration: 260, easing: 'ease-in' }).finished;
+    ventana.removeAttribute('data-cerrando');
+  }
   lugar.replaceChildren();
   ventana.close();
   document.documentElement.style.overflow = desplazamientoAnterior;
@@ -68,7 +73,7 @@ async function volverEnElHistorial(): Promise<void> {
 }
 
 function cerrar(): void {
-  ocultar();
+  void ocultar();
   if (agregoHistorial) void volverEnElHistorial();
   agregoHistorial = false;
 }
@@ -96,5 +101,5 @@ ventana.addEventListener('cancel', (evento) => {
 window.addEventListener('popstate', () => {
   if (pasoActualEsDePrueba()) return;
   agregoHistorial = false;
-  ocultar();
+  void ocultar();
 });

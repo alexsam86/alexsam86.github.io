@@ -1,42 +1,173 @@
 ---
 import { contacto } from '../datos/perfil';
-import { rutaDeInicio, otroIdioma, type Idioma } from '../datos/idiomas';
+import { rutaDeInicio, rutaInterna, otroIdioma, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
+import Faro from './Faro.astro';
+import Icono from './Icono.astro';
 
 interface Propiedades {
   idioma: Idioma;
   rutaAlterna: string;
-  /** En la portada el nombre ya está en grande, así que aquí no se repite. */
-  mostrarNombre?: boolean;
+  /** En la portada el nombre ya está en grande: aquí aparece recién cuando ese sale de la vista. */
+  esPortada?: boolean;
+  /** Fuera de la portada, la sección a la que pertenece la página. */
+  seccion?: 'proyectos';
 }
-const { idioma, rutaAlterna, mostrarNombre = true } = Astro.props as Propiedades;
+const { idioma, rutaAlterna, esPortada = false, seccion } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
 const inicio = rutaDeInicio(idioma);
+const secciones = [
+  { identificador: 'proyectos', nombre: textos.proyectos, icono: 'proyectos' },
+  { identificador: 'experiencia', nombre: textos.experiencia, icono: 'experiencia' },
+  { identificador: 'habilidades', nombre: textos.habilidades, icono: 'habilidades' },
+  { identificador: 'contacto', nombre: textos.contacto, icono: 'contacto' },
+] as const;
+const idiomas: Idioma[] = ['es', 'en'];
 ---
-<header class="cabecera contenedor">
-  {mostrarNombre && <a class="nombre" href={inicio}>{contacto.nombre}</a>}
-  <nav aria-label={textos.navegacion}>
-    <a href={`${inicio}#proyectos`}>{textos.proyectos}</a>
-    <a href={`${inicio}#experiencia`}>{textos.experiencia}</a>
-    <a href={`${inicio}#habilidades`}>{textos.habilidades}</a>
-    <a href={`${inicio}#contacto`}>{textos.contacto}</a>
-  </nav>
-  <a class="idioma" href={rutaAlterna} hreflang={otroIdioma(idioma)} lang={otroIdioma(idioma)} aria-label={`${otroIdioma(idioma).toUpperCase()}, ${textos.cambiarIdioma}`}><span class="completo">{textos.cambiarIdioma}</span><span class="corto">{otroIdioma(idioma).toUpperCase()}</span></a>
+<header class="cabecera" data-cabecera data-seccion-fija={seccion}>
+  <div class="barra" data-barra data-con-nombre={esPortada ? undefined : ''}>
+    <span class="haz" aria-hidden="true"></span>
+    <a class="marca" href={inicio} aria-label={`${contacto.nombre}, ${textos.inicio.toLowerCase()}`}>
+      <Faro />
+      <span class="nombre">{contacto.nombre}</span>
+    </a>
+    <nav aria-label={textos.navegacion} data-navegacion>
+      <span class="foco" aria-hidden="true"></span>
+      {secciones.map((destino) => (
+        <a href={`${inicio}#${destino.identificador}`} data-destino={destino.identificador} aria-current={seccion === destino.identificador ? 'true' : undefined}><Icono nombre={destino.icono} /><span>{destino.nombre}</span></a>
+      ))}
+    </nav>
+    <div class="extremo">
+      <a class="curriculum" href={rutaInterna(contacto.curriculum[idioma])} aria-label={textos.descargarCurriculum}><Icono nombre="descargar" /><span>CV</span></a>
+      <button class="tema" type="button" aria-label={textos.modoOscuro} aria-pressed="false" hidden data-cambiar-tema data-a-oscuro={textos.pasarAOscuro} data-a-claro={textos.pasarAClaro}><span class="astro"></span></button>
+      <a class="idioma" href={rutaAlterna} hreflang={otroIdioma(idioma)} lang={otroIdioma(idioma)} aria-label={`${otroIdioma(idioma).toUpperCase()}, ${textos.cambiarIdioma}`}>
+        {idiomas.map((opcion) => <span class:list={{ actual: opcion === idioma }} aria-hidden={opcion === idioma ? 'true' : undefined}>{opcion.toUpperCase()}</span>)}
+      </a>
+    </div>
+  </div>
 </header>
 
+<script>
+  import '../guiones/cabecera';
+  import '../guiones/tema';
+</script>
+
 <style>
-  .cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding-block: 1.25rem; }
-  .cabecera a { padding-block: 0.35rem; text-decoration: none; }
-  .cabecera a:hover { text-decoration: underline; }
-  .nombre { font-weight: 760; font-stretch: 115%; }
-  nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-  .idioma { margin-left: auto; font-weight: 640; }
-  .corto { display: none; }
-  @media (max-width: 40rem) {
-    .cabecera { gap: 0.25rem 0.75rem; font-size: 0.875rem; padding-block: 0.75rem; }
-    nav { gap: 0 0.8rem; }
-    .nombre { width: 100%; }
-    .completo { display: none; }
-    .corto { display: inline; }
+  .cabecera { position: sticky; top: 0.65rem; z-index: 40; margin-block: 0.65rem var(--separacion); padding-inline: var(--margen); pointer-events: none; }
+  .barra {
+    --tono: var(--hielo);
+    --haz-cerca: 0.95; --haz-medio: 0.42; --haz-lejos: 0.62;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 3.75rem;
+    padding: 0.35rem 0.45rem 0.35rem 0.8rem;
+    pointer-events: auto;
   }
+  :global(html[data-seccion='experiencia']) .barra { --tono: var(--ambar); }
+  :global(html[data-seccion='habilidades']) .barra { --tono: var(--bosque); }
+  :global(html[data-seccion='contacto']) .barra { --tono: var(--coral); }
+  /* De noche el texto es claro: el haz se atenúa para que se lea encima. */
+  :global(html[data-tema='oscuro']) .barra { --haz-cerca: 0.32; --haz-medio: 0.1; --haz-lejos: 0.17; }
+  /* El vidrio va en una capa aparte: si lo llevara la barra, en el teléfono no se podría fijar la navegación abajo. */
+  .barra::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: color-mix(in srgb, var(--tono) 7%, color-mix(in srgb, var(--superficie) 74%, transparent));
+    border: 1.5px solid color-mix(in srgb, var(--tono) 36%, transparent);
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px var(--filo), 0 1px 2px color-mix(in srgb, var(--oscuridad) 6%, transparent), 0 16px 30px -22px color-mix(in srgb, var(--tono) 60%, color-mix(in srgb, var(--oscuridad) 80%, transparent));
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    transition: background-color 900ms, border-color 900ms, box-shadow 900ms;
+  }
+
+  .marca { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .marca :global(.faro) { width: 1.9rem; height: 2.15rem; transform-origin: 50% 100%; transition: rotate 900ms var(--resorte-vivo); }
+  .marca:hover :global(.faro) { rotate: -7deg; }
+  .nombre { overflow: hidden; max-width: 0; padding-left: 0; font-weight: 760; font-stretch: 114%; white-space: nowrap; opacity: 0; transition: max-width 900ms var(--suavidad), padding 900ms var(--suavidad), opacity 500ms; }
+  .barra[data-con-nombre] .nombre { max-width: 11rem; padding-left: 0.6rem; opacity: 1; }
+
+  /* La luz sale de la linterna del faro y llega a la sección donde estás. Las medidas las pone cabecera.ts. */
+  .haz {
+    position: absolute;
+    z-index: -1;
+    left: var(--haz-inicio, 0);
+    top: 0;
+    width: var(--haz-largo, 0);
+    height: 100%;
+    background: linear-gradient(to right, rgb(255 200 69 / var(--haz-cerca)), rgb(255 200 69 / var(--haz-medio)) 60%, rgb(255 200 69 / var(--haz-lejos)));
+    clip-path: polygon(0 calc(var(--haz-altura, 50%) - 2px), 100% 0.55rem, 100% calc(100% - 0.55rem), 0 calc(var(--haz-altura, 50%) + 2px));
+    opacity: 0;
+    transition: width 1000ms var(--resorte), left 900ms var(--suavidad), opacity 500ms;
+  }
+  nav { position: relative; display: flex; gap: 0.15rem; margin-left: 0.6rem; }
+  .foco { position: absolute; left: 0; top: 0; width: var(--foco-ancho, 0); height: 100%; background: var(--lampara); border-radius: 12px; box-shadow: 0 6px 16px -8px rgb(217 140 10 / 0.9); translate: var(--foco-inicio, 0) 0; opacity: 0; transition: translate 1000ms var(--resorte), width 1000ms var(--resorte), opacity 400ms; }
+  .barra[data-alumbra] :is(.haz, .foco) { opacity: 1; }
+  nav a { position: relative; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.95rem; font-size: 1rem; font-weight: 620; text-decoration: none; border-radius: 12px; transition: color 350ms; }
+  nav a[data-alumbrado] { color: var(--sobre-lampara); }
+  nav a :global(.icono) { transition: translate 600ms var(--resorte-vivo), rotate 600ms var(--resorte-vivo); }
+  nav a:hover :global(.icono) { translate: 0 -2px; rotate: -8deg; }
+
+  .extremo { display: flex; align-items: center; gap: 0.35rem; margin-left: auto; }
+  .curriculum { display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.85rem; font-weight: 640; text-decoration: none; border-radius: 12px; transition: background-color 250ms; }
+  .curriculum:hover, .tema:hover, .idioma:hover { background: color-mix(in srgb, var(--tono) 14%, transparent); }
+  .curriculum :global(.mueve) { transition: translate 500ms var(--resorte-vivo); }
+  .curriculum:hover :global(.mueve) { translate: 0 2px; }
+  .tema { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; background: none; border: 0; border-radius: 12px; transition: background-color 250ms; }
+  .tema[hidden] { display: none; }
+  /* Un sol que se vuelve luna: el mismo círculo, con la sombra corrida. */
+  .astro { width: 1.2rem; height: 1.2rem; background: var(--lampara); border-radius: 50%; box-shadow: inset 0 0 0 0 transparent, 0 0 0 1.5px var(--borde-de-lampara), 0 0 0 5px rgb(255 200 69 / 0.3); transition: box-shadow 700ms var(--suavidad), background-color 500ms, rotate 1100ms var(--resorte), scale 700ms var(--resorte-vivo); }
+  .tema:hover .astro { scale: 1.15; rotate: 20deg; }
+  :global(html[data-tema='oscuro']) .astro { background: transparent; box-shadow: inset -0.38rem -0.2rem 0 0 #f6efcf, 0 0 0 1.5px transparent, 0 0 0 5px rgb(255 200 69 / 0); rotate: -24deg; }
+  :global(html[data-tema='oscuro']) .tema:hover .astro { rotate: -44deg; }
+  .idioma { display: flex; gap: 0.15rem; padding: 0.35rem; font-size: 0.9375rem; font-weight: 660; text-decoration: none; background: color-mix(in srgb, var(--tinta) 6%, transparent); border-radius: 12px; transition: background-color 250ms; }
+  .idioma span { display: grid; place-items: center; min-width: 2.3rem; min-height: 2.05rem; border-radius: 8px; transition: background-color 300ms; }
+  .idioma .actual { background: var(--resalte); box-shadow: 0 1px 3px color-mix(in srgb, var(--oscuridad) 18%, transparent); }
+  .idioma:hover span:not(.actual) { background: color-mix(in srgb, var(--resalte) 70%, transparent); }
+
+  @media (min-width: 46.01rem) and (max-width: 58rem) { .barra[data-con-nombre] .nombre { max-width: 0; padding-left: 0; opacity: 0; } }
+  @media (max-width: 64rem) {
+    nav { margin-left: 0.2rem; }
+    nav a { padding: 0 0.7rem; }
+    nav a :global(.icono) { display: none; }
+  }
+  @media (max-width: 46rem) {
+    .cabecera { position: static; margin-bottom: 0.75rem; }
+    .barra { isolation: auto; min-height: 3.25rem; }
+    .barra::before { z-index: -1; }
+    .nombre { max-width: 11rem; padding-left: 0.6rem; opacity: 1; }
+    .extremo { gap: 0.15rem; }
+    .curriculum { padding: 0 0.7rem; }
+    .curriculum span { display: none; }
+    .idioma span { min-width: 2.05rem; }
+    .haz { display: none; }
+    nav {
+      position: fixed;
+      z-index: 40;
+      left: 0.6rem;
+      right: 0.6rem;
+      bottom: calc(0.6rem + env(safe-area-inset-bottom));
+      gap: 0;
+      margin: 0;
+      padding: 0.3rem;
+      background: color-mix(in srgb, var(--superficie) 92%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--tono) 36%, transparent);
+      border-radius: 18px;
+      box-shadow: 0 18px 34px -14px color-mix(in srgb, var(--oscuridad) 55%, transparent);
+      -webkit-backdrop-filter: blur(16px) saturate(1.5);
+      backdrop-filter: blur(16px) saturate(1.5);
+      transition: border-color 900ms;
+    }
+    nav a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0.1rem; min-height: 3.1rem; padding: 0; font-size: 0.75rem; }
+    nav a :global(.icono) { display: block; width: 1.4rem; height: 1.4rem; }
+    .foco { top: 0.3rem; height: calc(100% - 0.6rem); }
+  }
+  /* En pantallas chicas el CV ya está en la portada y en contacto; en las más angostas, el nombre también. */
+  @media (max-width: 30rem) { .curriculum { display: none; } }
+  @media (max-width: 23.5rem) { .barra .nombre { display: none; } }
 </style>

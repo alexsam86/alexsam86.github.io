@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { areas, lenguajes, tipos } from './datos/clasificacion';
 
 /** Todo texto visible va en los dos idiomas: si falta uno, la compilación avisa. */
 const textoEnDosIdiomas = z.object({ es: z.string().min(1), en: z.string().min(1) });
@@ -26,12 +27,19 @@ const proyectos = defineCollection({
       flujo: z.array(z.object({ nombre: textoEnDosIdiomas, detalle: textoEnDosIdiomas })).min(2),
       estado: textoEnDosIdiomas,
       nota: textoEnDosIdiomas.optional(),
+      /** Lo que hice antes de llegar a este proyecto, en una frase. Se lee en la ficha. */
+      antes: textoEnDosIdiomas.optional(),
+      /** De dónde viene, paso a paso. El último es el proyecto como está hoy. */
+      historia: z.array(z.object({ cuando: textoEnDosIdiomas, nombre: textoEnDosIdiomas, relato: textoEnDosIdiomas })).default([]),
       tecnologias: z.array(z.string()).min(1),
-      /** Con qué lenguajes aparece al filtrar. */
-      lenguajes: z.array(z.enum(['C#', 'Python', 'SQL', 'JavaScript', 'TypeScript', 'Java', 'Luau'])).min(1),
-      /** Colores de la ficha, tomados del propio proyecto. */
+      /** Para los filtros: qué parte del trabajo muestra, qué clase de proyecto es y con qué lenguajes se hizo. */
+      areas: z.array(z.enum(areas)).min(1),
+      tipos: z.array(z.enum(tipos)).min(1),
+      lenguajes: z.array(z.enum(lenguajes)).min(1),
+      /** Colores de la ficha, tomados del propio proyecto. Si son claros, lleva otros para el modo oscuro. */
       fondo: z.string(),
       tinta: z.string(),
+      noche: z.object({ fondo: z.string(), tinta: z.string() }).optional(),
       /** Cómo se muestran las capturas en el mosaico. */
       disposicion: z.enum(['pantalla', 'celulares', 'escena']),
       /** Agrega el diagrama del modelo de datos sobre las capturas. */

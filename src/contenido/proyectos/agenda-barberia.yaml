@@ -125,7 +125,15 @@ tecnologias:
 - SQLite
 - Electron
 - Docker
-- HTML y CSS
+- HTML
+- CSS
+areas:
+- desarrollo
+- qa
+- devops
+tipos:
+- web
+- escritorio
 lenguajes:
 - JavaScript
 - SQL

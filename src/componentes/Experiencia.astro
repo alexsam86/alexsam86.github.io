@@ -1,49 +1,111 @@
 ---
-import { experiencia, estudios, lenguas } from '../datos/perfil';
+import { estudios, trabajos } from '../datos/perfil';
+import type { Proyecto } from '../datos/proyectos';
 import type { Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
+import Icono from './Icono.astro';
+import TarjetaDeEstudios from './TarjetaDeEstudios.astro';
+import TarjetaDeTrabajo from './TarjetaDeTrabajo.astro';
 
-interface Propiedades { idioma: Idioma }
-const { idioma } = Astro.props as Propiedades;
+interface Propiedades { idioma: Idioma; proyectos: Proyecto[] }
+const { idioma, proyectos } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
+const hitos = [
+  ...trabajos.map((trabajo) => ({ fecha: trabajo.fecha[idioma], lugar: trabajo.empresa[idioma] })),
+  { fecha: estudios[0].fecha[idioma], lugar: estudios[0].lugar },
+];
 ---
-<section class="experiencia contenedor" id="experiencia" aria-labelledby="titulo-experiencia">
-  <h2 id="titulo-experiencia">{textos.experiencia}</h2>
-  <div class="contenido">
-    <article class="trabajo">
-      <h3>{experiencia.cargo[idioma]}</h3>
-      <p class="lugar">{experiencia.empresa}. {experiencia.periodo[idioma]}.</p>
-      <ul>{experiencia.tareas[idioma].map((tarea) => <li>{tarea}</li>)}</ul>
-      <p class="lugar">{experiencia.tecnologias.join(', ')}</p>
-    </article>
-    <div class="lateral">
-      <section>
-        <h3>{textos.estudios}</h3>
-        {estudios.map((estudio) => (
-          <p><strong>{estudio.titulo[idioma]}</strong><br />{estudio.lugar}<br /><span class="lugar">{estudio.periodo[idioma]}</span></p>
-        ))}
-      </section>
-      <section>
-        <h3>{textos.lenguas}</h3>
-        {lenguas.map((lengua) => <p><strong>{lengua.nombre[idioma]}</strong>, {lengua.nivel[idioma]}</p>)}
-      </section>
+<section class="recuadro" id="experiencia" aria-labelledby="titulo-experiencia" data-carrusel>
+  <div class="encabezado" data-aparece>
+    <h2 id="titulo-experiencia">{textos.experienciaYEstudios}</h2>
+    <p><span class="con-cursor">{textos.experienciaConCursor}</span><span class="con-dedo">{textos.experienciaConDedo}</span></p>
+  </div>
+
+  <div class="recorrido" data-recorrido hidden>
+    <ol class="linea" aria-label={textos.lineaDeTiempo}>
+      <li class="luz" aria-hidden="true" data-luz></li>
+      {hitos.map((hito, orden) => (
+        <li><button type="button" data-ir-a={orden}><span class="hito" aria-hidden="true"></span><strong>{hito.fecha}</strong><span class="nombre">{hito.lugar}</span></button></li>
+      ))}
+    </ol>
+    <div class="flechas">
+      <button type="button" aria-label={textos.anterior} data-anterior><Icono nombre="izquierda" /></button>
+      <button type="button" aria-label={textos.siguiente} data-siguiente><Icono nombre="derecha" /></button>
     </div>
   </div>
+
+  <ul class="pista" tabindex="0" aria-label={textos.experienciaYEstudios} data-pista>
+    {trabajos.map((trabajo, orden) => (
+      <li class="etapa" id={`etapa-${trabajo.identificador}`} style={`--turno:${orden * 1.4}`} data-etapa data-aparece="lateral"><TarjetaDeTrabajo trabajo={trabajo} idioma={idioma} /></li>
+    ))}
+    <li class="etapa estudios" id="etapa-estudios" style={`--turno:${trabajos.length * 1.4}`} data-etapa data-aparece="lateral"><TarjetaDeEstudios idioma={idioma} proyectos={proyectos} /></li>
+  </ul>
 </section>
 
+<script>
+  import '../guiones/carrusel';
+  import '../guiones/explicador';
+</script>
+
 <style>
-  .experiencia { padding-top: var(--separacion-de-seccion); }
-  .contenido { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin-top: clamp(1.25rem, 2.5vw, 2rem); }
-  .trabajo, .lateral section { border-radius: 14px; }
-  .trabajo { display: grid; align-content: start; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.5rem); color: #fff; background: var(--tinta); }
-  .trabajo h3 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.12; font-stretch: 112%; }
-  .lugar { color: var(--tinta-suave); }
-  .trabajo .lugar { color: #b9cad3; }
-  ul { display: grid; gap: 0.7rem; padding-left: 1.15rem; list-style: disc; }
-  li { max-width: 44rem; padding-left: 0.2rem; }
-  li::marker { color: var(--lampara); }
-  .lateral { display: grid; grid-template-rows: 1fr auto; gap: 10px; }
-  .lateral section { display: grid; align-content: start; gap: 0.9rem; padding: clamp(1.25rem, 2.2vw, 1.9rem); background: var(--panel); }
-  .lateral h3 { font-size: 1.35rem; font-stretch: 112%; }
-  @media (max-width: 56rem) { .contenido { grid-template-columns: 1fr; } }
+  .recuadro { --tono: var(--ambar); margin-inline: var(--margen); overflow: clip; }
+
+  .recorrido { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.4rem; }
+  .recorrido[hidden] { display: none; }
+  .linea { position: relative; flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.3rem; background: color-mix(in srgb, var(--superficie) 60%, transparent); border: 1.5px solid color-mix(in srgb, var(--tono) 26%, transparent); border-radius: 18px; }
+  /* La luz cubre las etapas que se ven en el carrusel y se mueve con él. */
+  .luz { position: absolute; left: 0; top: 0.3rem; bottom: 0.3rem; width: var(--luz-ancho, 0); background: var(--lampara); border-radius: 13px; box-shadow: 0 8px 16px -10px rgb(217 140 10 / 0.95); translate: var(--luz-inicio, 0) 0; transition: translate 900ms var(--resorte), width 900ms var(--resorte); }
+  .linea button { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.65rem; width: 100%; min-height: 3.4rem; padding: 0.4rem 0.95rem; line-height: 1.25; text-align: left; background: none; border: 0; border-radius: 13px; transition: color 350ms; }
+  .linea button[data-a-la-vista] { color: var(--sobre-lampara); }
+  .hito { grid-row: 1 / 3; width: 0.85rem; height: 0.85rem; background: var(--superficie); border: 3px solid currentColor; border-radius: 50%; transition: scale 700ms var(--resorte-vivo), background-color 300ms; }
+  .linea button:hover .hito { scale: 1.35; }
+  .linea button[data-a-la-vista] .hito { background: var(--sobre-lampara); }
+  .linea strong { font-size: 1rem; font-weight: 740; font-stretch: 108%; }
+  .linea .nombre { overflow: hidden; font-size: 0.9063rem; color: var(--tinta-suave); text-overflow: ellipsis; white-space: nowrap; }
+  .linea button[data-a-la-vista] .nombre { color: inherit; }
+  .flechas { display: flex; gap: 0.4rem; }
+  .flechas button { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; font-size: 1.1rem; background: var(--superficie); border: 1.5px solid color-mix(in srgb, var(--tono) 40%, transparent); border-radius: 50%; box-shadow: 0 10px 18px -14px color-mix(in srgb, var(--oscuridad) 80%, transparent); transition: background-color 250ms, color 250ms, opacity 300ms, scale 500ms var(--resorte-vivo); }
+  .flechas button:hover:not(:disabled) { color: var(--sobre-lampara); background: var(--lampara); scale: 1.1; }
+  .flechas button:active:not(:disabled) { scale: 0.92; }
+  .flechas button:disabled { opacity: 0.35; cursor: default; }
+
+  .pista {
+    position: relative;
+    display: flex;
+    gap: 1.1rem;
+    margin-inline: calc(var(--relleno) * -1);
+    padding: 1.1rem var(--relleno) 1.6rem;
+    margin-bottom: calc(var(--relleno) * -0.55);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--relleno);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    perspective: 90rem;
+    cursor: grab;
+  }
+  .pista::-webkit-scrollbar { display: none; }
+  .pista:focus-visible { outline-offset: -6px; box-shadow: none; }
+  .pista[data-arrastrando] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .etapa { container: tarjeta / inline-size; flex: none; display: grid; width: min(56rem, 100%); scroll-snap-align: start; }
+  .estudios { width: min(66rem, 100%); }
+  /* --fuera va de 0 (a la vista) a 1 (se fue por el borde): la tarjeta se aleja y gira al salir. */
+  .etapa > :global(article) { opacity: calc(1 - var(--fuera, 0) * 0.22); transform: rotateY(calc(var(--fuera, 0) * var(--lado, 1) * -16deg)) scale(calc(1 - var(--fuera, 0) * 0.08)); }
+  .etapa[data-destacada] > :global(article) { animation: destacar 1.5s var(--suavidad); }
+  @keyframes destacar { 25% { box-shadow: 0 0 0 6px var(--lampara), 0 28px 36px -26px #000; } }
+
+  @media (scripting: none) { .pista { flex-direction: column; } .etapa, .estudios { width: 100%; } }
+  /* Cuando cabe una sola tarjeta por vez, el carrusel toma el alto de la que se está viendo. */
+  @media (max-width: 62rem) { .pista { align-items: flex-start; overflow-y: hidden; overflow-anchor: none; transition: height 700ms var(--suavidad); } }
+  @media (max-width: 46rem) {
+    .recorrido { gap: 0; }
+    .flechas { display: none; }
+    .linea { overflow: hidden; }
+    .linea button { grid-template-columns: 1fr; justify-items: center; min-height: 3.2rem; padding: 0.35rem 0.2rem; text-align: center; }
+    .linea .nombre { display: none; }
+    .hito { grid-row: auto; }
+    .linea strong { font-size: 0.875rem; }
+    .etapa, .estudios { width: calc(100% - 1rem); }
+    .pista { gap: 0.7rem; }
+  }
 </style>

@@ -1,4 +1,4 @@
-orden: 7
+orden: 6
 titulo:
   es: Control PC
   en: Control PC
@@ -104,12 +104,38 @@ decisiones:
 estado:
   es: "Terminado y ya desinstalado. No conservé el código. La versión de prueba es una simulación: el mismo panel, junto a un computador de mentira que obedece."
   en: "Finished and since uninstalled. I did not keep the code. The test version is a simulation: the same panel next to a pretend computer that obeys it."
+antes:
+  es: 'Antes hice un asistente que manejaba el computador por voz.'
+  en: 'Before this I made an assistant that controlled the computer by voice.'
+historia:
+- cuando:
+    es: '2023'
+    en: '2023'
+  nombre:
+    es: 'Asistente por voz'
+    en: 'Voice assistant'
+  relato:
+    es: 'Un programa en Python que entendía órdenes habladas y cambiaba el volumen, ponía música o apagaba el computador.'
+    en: 'A Python program that understood spoken commands and changed the volume, played music or shut the computer down.'
+- cuando:
+    es: '2026'
+    en: '2026'
+  nombre:
+    es: 'Control PC'
+    en: 'Control PC'
+  relato:
+    es: 'Las mismas órdenes y muchas más, desde los botones de un celular viejo.'
+    en: 'The same commands and many more, from the buttons of an old phone.'
 tecnologias:
 - Java
 - Android SDK
 - Python
 - ADB
 - API de Windows
+areas:
+- desarrollo
+tipos:
+- movil
 lenguajes:
 - Java
 - Python

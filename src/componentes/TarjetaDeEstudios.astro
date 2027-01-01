@@ -1,0 +1,175 @@
+---
+import { carrera } from '../datos/carrera';
+import { estudios } from '../datos/perfil';
+import type { Proyecto } from '../datos/proyectos';
+import { rutaDeProyecto, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import Icono from './Icono.astro';
+import Palabras from './Palabras.astro';
+
+/** La carrera como un mapa de metro: cada tramo termina en un certificado y cada parada es un ramo. */
+interface Propiedades { idioma: Idioma; proyectos: Proyecto[] }
+const { idioma, proyectos } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const [universidad, colegio] = estudios;
+const primero = carrera[0].ramos[0].identificador;
+const paradas = carrera.flatMap((tramo) => tramo.ramos.map((ramo) => ({ tramo, ramo })));
+const tituloDe = (identificador: string): string => {
+  const proyecto = proyectos.find((candidato) => candidato.id === identificador);
+  if (!proyecto) throw new Error(`Un ramo apunta a un proyecto que no existe: ${identificador}`);
+  return proyecto.data.titulo[idioma];
+};
+---
+<article class="tarjeta" data-explicador>
+  <header>
+    <p class="clase"><span class="emblema"><Icono nombre="estudio" /></span><span>{textos.estudio}</span></p>
+    <h3>{universidad.titulo[idioma]}</h3>
+    <p class="lugar"><strong>{universidad.lugar}</strong><span>{universidad.periodo[idioma]}, {textos.conCertificados}</span></p>
+    <p class="guia"><span class="con-cursor">{textos.explicacionDelMapa.conCursor}</span><span class="con-dedo">{textos.explicacionDelMapa.conDedo}</span></p>
+    <p class="sello"><Icono nombre="medalla" />{textos.selloDeCertificados}</p>
+  </header>
+
+  <div class="letrero" data-visor>
+    {paradas.map(({ tramo, ramo }) => (
+      <div class="detalle" style={`--tono:var(--${tramo.tono})`} data-detalle={ramo.identificador} data-activo={ramo.identificador === primero ? '' : undefined}>
+        <p class="nombre">{ramo.nombre[idioma]}</p>
+        <p class="tramo-del-ramo"><strong>{ramo.semestre ? textos.semestre(ramo.semestre) : tramo.nombre[idioma]}</strong>{tramo.certificado && <span><Icono nombre="medalla" />{textos.certificadoEn} {tramo.certificado[idioma]}</span>}</p>
+        <p class="palabras"><Palabras texto={ramo.relato[idioma]} /></p>
+        {(ramo.herramientas || ramo.proyecto) && (
+          <div class="extras">
+            {ramo.herramientas && <ul>{ramo.herramientas.map((herramienta, orden) => <li style={`--orden:${orden}`}>{herramienta}</li>)}</ul>}
+            {ramo.proyecto && <a href={rutaDeProyecto(idioma, ramo.proyecto)} data-abrir-proyecto={ramo.proyecto}><span class="solo-lectores">{textos.deAquiSalio}: </span>{tituloDe(ramo.proyecto)}<Icono nombre="derecha" /></a>}
+          </div>
+        )}
+      </div>
+    ))}
+    <p class="solo-lectores" aria-live="polite" data-anuncio></p>
+    <div class="avanzar">
+      <button type="button" aria-label={textos.ramoAnterior} data-ramo-anterior><Icono nombre="izquierda" /></button>
+      <button type="button" aria-label={textos.ramoSiguiente} data-ramo-siguiente><Icono nombre="derecha" /></button>
+    </div>
+  </div>
+
+  <div class="mapa" role="toolbar" aria-label={textos.mapaDeLaCarrera} data-mapa>
+    <span class="tren" aria-hidden="true" data-tren></span>
+    {carrera.map((tramo) => (
+      <Fragment>
+        {tramo.abreFila && <span class="fila-nueva" aria-hidden="true"></span>}
+        <div class="tramo" data-lugar="despues" style={`--tono:var(--${tramo.tono});--ramos:${tramo.ramos.length}`}>
+          <p>{tramo.certificado && <Icono nombre="medalla" />}<span>{tramo.nombre[idioma]}</span></p>
+          <ul>
+            {tramo.ramos.map((ramo) => (
+              <li><button type="button" aria-pressed={ramo.identificador === primero ? 'true' : 'false'} data-opcion={ramo.identificador}><span class="punto" data-punto>{ramo.semestre ?? <Icono nombre="mas" />}</span> <span class="rotulo">{ramo.corto[idioma]}</span></button></li>
+            ))}
+          </ul>
+        </div>
+      </Fragment>
+    ))}
+  </div>
+
+  <p class="antes">{textos.antes}: {colegio.titulo[idioma].toLowerCase()}, {colegio.lugar}, {colegio.periodo[idioma]}.</p>
+</article>
+
+<style>
+  .tarjeta {
+    --tono: var(--violeta);
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.62fr);
+    grid-template-areas: 'cabeza letrero' 'mapa mapa' 'antes antes';
+    gap: 0.75rem clamp(1.2rem, 2vw, 1.6rem);
+    padding: clamp(1.1rem, 1.8vw, 1.5rem) clamp(1.1rem, 2vw, 1.7rem) clamp(0.9rem, 1.2vw, 1rem);
+    background: color-mix(in srgb, var(--superficie) 84%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--tono) 42%, transparent);
+    border-radius: 22px;
+    box-shadow: 0 16px 28px -24px color-mix(in srgb, var(--tono) 70%, #000);
+  }
+  header { grid-area: cabeza; }
+  .clase { display: flex; align-items: center; gap: 0.65rem; font-size: 0.9688rem; font-weight: 640; }
+  .emblema { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font-size: 1.05rem; color: var(--tono); background: color-mix(in srgb, var(--tono) 14%, var(--superficie)); border-radius: 11px; }
+  h3 { margin-top: 0.95rem; font-size: clamp(1.35rem, 1.9vw, 1.6rem); font-stretch: 108%; line-height: 1.12; }
+  .lugar { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.4rem; }
+  .lugar span { color: var(--tinta-suave); }
+  .guia { margin-top: 0.6rem; font-size: 0.9688rem; line-height: 1.42; color: var(--tinta-suave); }
+
+  .sello { display: flex; align-items: baseline; gap: 0.4rem; margin-top: 0.35rem; font-size: 0.9688rem; line-height: 1.38; color: var(--tinta-suave); }
+  .sello :global(.icono) { width: 1.15em; height: 1.15em; translate: 0 0.2em; color: var(--tono); }
+
+  /* El letrero de la parada, con el color de su área. Guarda siempre el alto del texto más largo. */
+  .letrero { grid-area: letrero; position: relative; display: grid; overflow: clip; border-radius: 18px; }
+  .detalle { grid-area: 1 / 1; display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.15rem 1.7rem; background: color-mix(in srgb, var(--tono) 9%, var(--superficie)); border: 1.5px solid color-mix(in srgb, var(--tono) 36%, transparent); border-radius: 18px; box-shadow: inset 0.55rem 0 0 var(--tono); visibility: hidden; opacity: 0; transition: opacity 260ms, visibility 0s 260ms; }
+  .detalle[data-activo] { z-index: 1; visibility: visible; opacity: 1; transition: opacity 320ms; }
+  .nombre { max-width: calc(100% - 6.4rem); font-size: clamp(1.15rem, 1.5vw, 1.3rem); font-weight: 760; font-stretch: 108%; line-height: 1.18; }
+  .tramo-del-ramo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.9rem; margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.4; }
+  .tramo-del-ramo strong { color: color-mix(in srgb, var(--tono) 62%, var(--tinta)); }
+  .tramo-del-ramo span { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .tramo-del-ramo :global(.icono) { width: 1.1em; height: 1.1em; color: color-mix(in srgb, var(--tono) 80%, var(--tinta)); }
+  .palabras { margin-top: 0.55rem; line-height: 1.45; }
+  .con-movimiento .tarjeta[data-explicando] .detalle[data-activo] .palabras :global(span) { display: inline-block; animation: entrar-palabra 640ms calc(120ms + var(--orden) * 22ms) var(--suavidad) backwards; }
+  .extras { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-top: auto; padding-top: 0.7rem; }
+  .extras ul { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .extras li { padding: 0.18rem 0.65rem; font-size: 0.9063rem; font-weight: 640; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--tono) 46%, transparent); border-radius: 8px; }
+  .con-movimiento .tarjeta[data-explicando] .detalle[data-activo] .extras li { animation: brotar-un-poco 900ms calc(260ms + var(--orden) * 70ms) var(--resorte-vivo) backwards; }
+  @keyframes brotar-un-poco { from { opacity: 0; scale: 0.6; } }
+  @keyframes entrar-palabra { from { opacity: 0; translate: 0 0.5em; filter: blur(4px); } }
+  .extras a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 1.9rem; padding: 0.15rem 0.75rem; font-size: 0.9375rem; font-weight: 660; text-decoration: none; color: var(--sobre-lampara); background: var(--lampara); border-radius: 9px; transition: translate 600ms var(--resorte-vivo), box-shadow 300ms; }
+  .extras a:hover { translate: 0 -2px; box-shadow: 0 10px 16px -10px rgb(217 140 10 / 0.9); }
+  .extras a :global(.icono) { width: 1em; height: 1em; }
+  .avanzar { position: absolute; z-index: 2; top: 0.85rem; right: 0.9rem; display: flex; gap: 0.35rem; }
+  .avanzar button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: var(--superficie); border: 1.5px solid color-mix(in srgb, var(--tinta) 18%, transparent); border-radius: 50%; transition: background-color 250ms, color 250ms, scale 500ms var(--resorte-vivo); }
+  .avanzar button:hover { color: var(--sobre-lampara); background: var(--lampara); scale: 1.08; }
+  .avanzar button:active { scale: 0.92; }
+
+  /* El mapa. Cada tramo toma un ancho según sus paradas y pasa a la fila siguiente si no cabe. */
+  .mapa { grid-area: mapa; position: relative; display: flex; flex-wrap: wrap; align-content: space-between; gap: 0 0.5rem; margin-top: -0.5rem; }
+  .fila-nueva { flex: 0 0 100%; height: 0; }
+  .tramo { isolation: isolate; margin-top: 0.5rem; flex: calc(var(--ramos) + 0.6) 1 calc(var(--ramos) * 4.6rem); padding: 0.45rem 0.35rem 0.35rem; background: color-mix(in srgb, var(--tono) 9%, var(--superficie)); border: 1.5px solid color-mix(in srgb, var(--tono) 32%, transparent); border-radius: 15px; transition: border-color 400ms, background-color 400ms; }
+  .tramo:has([aria-pressed='true']) { background: color-mix(in srgb, var(--tono) 17%, var(--superficie)); border-color: color-mix(in srgb, var(--tono) 70%, transparent); }
+  .tramo > p { display: flex; align-items: center; gap: 0.3rem; padding-inline: 0.4rem; font-size: 0.9063rem; font-weight: 700; line-height: 1.25; color: color-mix(in srgb, var(--tono) 58%, var(--tinta)); }
+  .tramo > p :global(.icono) { width: 1.15em; height: 1.15em; }
+  .tramo ul { position: relative; display: grid; grid-template-columns: repeat(var(--ramos), minmax(0, 1fr)); margin-top: 0.15rem; }
+  /* La vía une la primera parada con la última. */
+  .tramo ul::before { content: ''; position: absolute; z-index: -1; left: calc(50% / var(--ramos)); right: calc(50% / var(--ramos)); top: calc(1.25rem - 2.5px); height: 5px; background: var(--tono); border-radius: 3px; }
+  .tramo button { display: grid; justify-items: center; align-content: start; gap: 0.2rem; width: 100%; height: 100%; padding: 0.25rem 0.1rem; background: none; border: 0; border-radius: 10px; }
+  .punto { display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 0.9375rem; font-weight: 760; line-height: 1; background: var(--superficie); border: 3px solid var(--tono); border-radius: 50%; transition: scale 700ms var(--resorte-vivo), background-color 250ms, border-color 250ms; }
+  .punto :global(.icono) { width: 0.95rem; height: 0.95rem; stroke-width: 3; }
+  .rotulo { font-size: 0.8594rem; font-weight: 560; line-height: 1.2; letter-spacing: -0.005em; text-align: center; text-wrap: balance; }
+  .tramo button:hover .punto { scale: 1.14; }
+  .tramo button[aria-pressed='true'] .punto { scale: 1.1; color: var(--sobre-lampara); background: var(--lampara); border-color: var(--anillo); }
+  .tramo button[aria-pressed='true'] .rotulo { font-weight: 740; }
+  /* La luz viaja por el mapa hasta la parada elegida. */
+  .tren { position: absolute; z-index: 1; left: -1.65rem; top: -1.65rem; width: 3.3rem; height: 3.3rem; background: radial-gradient(circle closest-side, transparent 66%, rgb(255 184 28 / 0.95) 68%, rgb(255 200 69 / var(--resplandor-del-tren, 0.4)) 82%, transparent); border-radius: 50%; transition: translate 1000ms var(--resorte); pointer-events: none; }
+  /* De noche el resplandor cae sobre letra clara: se suaviza para no taparla. */
+  :global(html[data-tema='oscuro']) .tren { --resplandor-del-tren: 0.07; }
+  .antes { grid-area: antes; font-size: 0.9375rem; line-height: 1.4; color: var(--tinta-suave); }
+
+  @container tarjeta (min-width: 62rem) { .rotulo { white-space: nowrap; } }
+  @container tarjeta (max-width: 52rem) {
+    .tarjeta { grid-template: auto auto auto auto / minmax(0, 1fr); grid-template-areas: 'cabeza' 'letrero' 'mapa' 'antes'; }
+    .fila-nueva { display: none; }
+    .tramo { flex-basis: calc(var(--ramos) * 5.5rem + 0.8rem); }
+  }
+  /* En el teléfono cada tramo es un renglón con sus paradas, y el letrero se abre debajo del que se tocó. */
+  @container tarjeta (max-width: 34rem) {
+    .tarjeta { --visor-acompana: si; }
+    .mapa > .letrero { flex: 0 0 100%; margin-top: 0.5rem; }
+    .tramo { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; padding: 0.15rem 0.3rem 0.15rem 0.6rem; }
+    .tramo > p { flex: 1; min-width: 0; padding: 0; font-size: 0.875rem; line-height: 1.2; }
+    .tramo > p :global(.icono) { display: none; }
+    .tramo ul { flex: none; width: calc(var(--ramos) * clamp(1.95rem, 11.6cqi, 2.75rem)); margin: 0; }
+    .punto { width: clamp(1.7rem, 9.6cqi, 2rem); height: clamp(1.7rem, 9.6cqi, 2rem); font-size: 0.875rem; }
+    .tramo ul::before { top: calc(50% - 2.5px); }
+    .tramo button { place-content: center; min-height: 2.75rem; padding: 0; }
+    .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .detalle { padding: 3.9rem 1rem 1rem 1.5rem; }
+    .nombre { max-width: none; }
+    .avanzar { left: 1.5rem; right: 0.9rem; justify-content: space-between; }
+  }
+  /* Sin JavaScript no hay qué elegir: en vez del mapa se leen todos los ramos. */
+  @media (scripting: none) {
+    .tarjeta { display: block; }
+    .letrero { grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 0.6rem; margin-block: 1rem; }
+    .detalle { grid-area: auto; visibility: visible; opacity: 1; }
+    .nombre { max-width: none; }
+    .mapa, .avanzar, .guia { display: none; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+/** Bandera de Chile con sus proporciones oficiales: 2 por 3, cuadro azul de un tercio del largo y estrella de medio cuadro. */
+const estrella = Array.from({ length: 10 }, (_, punta) => {
+  const angulo = (punta * Math.PI) / 5 - Math.PI / 2;
+  const radio = punta % 2 === 0 ? 2.5 : 0.955;
+  return `${(5 + Math.cos(angulo) * radio).toFixed(2)},${(5 + Math.sin(angulo) * radio).toFixed(2)}`;
+}).join(' ');
+---
+<svg class="bandera" viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false">
+  <path fill="#fff" d="M0 0h30v10H0z" />
+  <path fill="#d52b1e" d="M0 10h30v10H0z" />
+  <path fill="#0039a6" d="M0 0h10v10H0z" />
+  <polygon fill="#fff" points={estrella} />
+</svg>
+
+<style>
+  .bandera { flex: none; width: 1.65em; height: 1.1em; border-radius: 2px; box-shadow: 0 0 0 1px rgb(14 37 48 / 0.18); }
+</style>

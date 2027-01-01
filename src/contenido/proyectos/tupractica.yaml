@@ -34,6 +34,12 @@ herramientas:
     es: Modela empresas, estudiantes, habilidades, anuncios y postulaciones. Una restricción impide postular dos veces.
     en: Models companies, students, skills, ads and applications. A constraint prevents applying twice.
 - nombre:
+    es: Docker y Gunicorn
+    en: Docker and Gunicorn
+  para:
+    es: Dejan el sitio listo para Railway o un servidor propio.
+    en: Get the site ready for Railway or a private server.
+- nombre:
     es: Correo de Django
     en: Django email
   para:
@@ -45,12 +51,6 @@ herramientas:
   para:
     es: El diseño completo, sin Bootstrap. Funciona sin JavaScript y se adapta al teléfono.
     en: The whole design, without Bootstrap. It works without JavaScript and adapts to phones.
-- nombre:
-    es: Docker y Gunicorn
-    en: Docker and Gunicorn
-  para:
-    es: Dejan el sitio listo para Railway o un servidor propio.
-    en: Get the site ready for Railway or a private server.
 - nombre:
     es: Pruebas de Django
     en: Django tests
@@ -118,17 +118,56 @@ decisiones:
   - Approvals go through the database one at a time, so two answers at once cannot exceed the number of vacancies.
   - 'Files are accepted by content, not by name: anything that is not a PDF is rejected even if it ends in .pdf.'
 estado:
-  es: La primera versión es de 2024, de la carrera. Esta es una versión nueva, rehecha en 2026.
-  en: The first version is from 2024, during my degree. This is a new version, rebuilt in 2026.
+  es: 'Rehecha en 2026 con un diseño propio. Nació en 2022 y fue mi proyecto final de la carrera, el Capstone.'
+  en: 'Rebuilt in 2026 with its own design. It was born in 2022 and was my final degree project, the Capstone.'
 nota:
   es: "Las empresas y personas son inventadas. GitHub no puede correr Django, así que la versión de prueba repite sus pantallas y reglas en JavaScript, con los datos en tu navegador."
   en: "The companies and people are made up. GitHub cannot run Django, so the test version repeats its screens and rules in JavaScript, with the data in your browser."
+antes:
+  es: 'Empezó en 2022 como un trabajo de requisitos y después fue mi proyecto final de la carrera.'
+  en: 'It began in 2022 as a requirements assignment and later became my final degree project.'
+historia:
+- cuando:
+    es: '2022'
+    en: '2022'
+  nombre:
+    es: 'La idea'
+    en: 'The idea'
+  relato:
+    es: 'Requisitos, diagramas y roles para el ramo de ingeniería de software, en un equipo de cuatro.'
+    en: 'Requirements, diagrams and roles for the software engineering course, in a team of four.'
+- cuando:
+    es: '2024'
+    en: '2024'
+  nombre:
+    es: 'Capstone'
+    en: 'Capstone'
+  relato:
+    es: 'El proyecto final de la carrera, con Django y Bootstrap. Aquí vi DevOps.'
+    en: 'The final project of the degree, with Django and Bootstrap. This is where I learned DevOps.'
+- cuando:
+    es: '2026, hoy'
+    en: '2026, today'
+  nombre:
+    es: 'La versión nueva'
+    en: 'The new version'
+  relato:
+    es: 'Rehecha desde cero, con diseño propio, pruebas automáticas y Docker.'
+    en: 'Rebuilt from scratch, with its own design, automated tests and Docker.'
 tecnologias:
 - Python
 - Django
 - SQLite
-- HTML y CSS
 - Docker
+- HTML
+- CSS
+areas:
+- desarrollo
+- devops
+- qa
+- gestion
+tipos:
+- web
 lenguajes:
 - Python
 fondo: '#2a0f66'

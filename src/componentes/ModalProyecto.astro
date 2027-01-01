@@ -3,16 +3,22 @@ import type { Proyecto } from '../datos/proyectos';
 import { rutaDeProyecto, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
 import DetalleProyecto from './DetalleProyecto.astro';
+import Icono from './Icono.astro';
 
-interface Propiedades { proyecto: Proyecto; idioma: Idioma }
-const { proyecto, idioma } = Astro.props as Propiedades;
+interface Propiedades { proyecto: Proyecto; idioma: Idioma; posicion: number; total: number }
+const { proyecto, idioma, posicion, total } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
 const identificadorDelTitulo = `titulo-${proyecto.id}`;
 ---
 <dialog data-modal={proyecto.id} data-direccion={rutaDeProyecto(idioma, proyecto.id)} data-titulo={`${proyecto.data.titulo[idioma]} | Sammy Alayoubi`} aria-labelledby={identificadorDelTitulo}>
   <div class="barra">
-    <button type="button" data-copiar-direccion data-texto-copiado={textos.enlaceCopiado}>{textos.copiarEnlace}</button>
-    <button type="button" class="cerrar" data-cerrar>{textos.cerrar}</button>
+    <div class="paso">
+      <button type="button" aria-label={textos.proyectoAnterior} title={textos.proyectoAnterior} data-otro="-1"><Icono nombre="izquierda" /></button>
+      <span>{posicion + 1} {textos.de} {total}</span>
+      <button type="button" aria-label={textos.siguienteProyecto} title={textos.siguienteProyecto} data-otro="1"><Icono nombre="derecha" /></button>
+    </div>
+    <button type="button" class="copiar" data-copiar-direccion><Icono nombre="copiar" /><span data-texto data-texto-copiado={textos.enlaceCopiado}>{textos.copiarEnlace}</span></button>
+    <button type="button" class="cerrar" data-cerrar><Icono nombre="cerrar" />{textos.cerrar}</button>
   </div>
   <div class="interior">
     <DetalleProyecto proyecto={proyecto} idioma={idioma} identificadorDelTitulo={identificadorDelTitulo} nivelDelTitulo={2} />
@@ -20,17 +26,24 @@ const identificadorDelTitulo = `titulo-${proyecto.id}`;
 </dialog>
 
 <style>
-  dialog { width: min(74rem, 100vw - 2rem); max-width: none; height: calc(100dvh - 3rem); max-height: none; margin: auto; padding: 0; color: var(--tinta); background: var(--papel); border: 0; border-radius: 16px; overscroll-behavior: contain; }
-  dialog::backdrop { background: rgb(9 26 34 / 0.72); }
-  dialog[open] { animation: abrir 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
-  @keyframes abrir { from { opacity: 0; transform: translateY(1.5rem); } }
-  .barra { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0.6rem clamp(0.75rem, 2vw, 1.5rem); background: var(--papel); }
-  .barra button { min-height: 2.75rem; padding: 0 1.1rem; font-weight: 640; background: none; border: 0; border-radius: var(--radio); }
-  .barra button:hover { background: var(--panel); }
-  .barra .cerrar { color: #fff; background: var(--tinta); }
-  .barra .cerrar:hover { background: #28475a; }
-  .interior { padding: 0 clamp(0.75rem, 2vw, 1.5rem) clamp(2rem, 5vw, 4rem); }
-  @media (max-width: 40rem) {
-    dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+  dialog { width: min(76rem, 100vw - 2rem); max-width: none; height: calc(100dvh - 2.5rem); max-height: none; margin: auto; padding: 0; color: var(--tinta); background: linear-gradient(170deg, color-mix(in srgb, var(--hielo) 10%, var(--papel)), var(--papel) 40%); border: 0; border-radius: 26px; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  dialog::backdrop { background: rgb(9 26 34 / 0.66); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: aparecer-fondo 500ms ease-out; }
+  dialog[data-relevo]::backdrop { animation: none; }
+  dialog[data-cerrando]::backdrop { opacity: 0; transition: opacity 380ms; }
+  @keyframes aparecer-fondo { from { opacity: 0; } }
+  .barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; padding: 0.6rem clamp(0.7rem, 1.8vw, 1.2rem); background: color-mix(in srgb, var(--papel) 84%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .barra button { display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 1rem; font-weight: 640; background: color-mix(in srgb, var(--superficie) 80%, transparent); border: 1.5px solid var(--linea); border-radius: 12px; transition: background-color 250ms, color 250ms, translate 600ms var(--resorte-vivo), border-color 250ms; }
+  .barra button:hover { color: var(--sobre-lampara); background: var(--lampara); border-color: var(--borde-de-lampara); translate: 0 -2px; }
+  .paso { display: flex; align-items: center; gap: 0.5rem; margin-right: auto; font-size: 0.9688rem; font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .paso button { width: 2.75rem; padding: 0; border-radius: 50%; }
+  .barra .cerrar { padding-left: 0.75rem; color: var(--contraste); background: var(--tinta); border-color: var(--tinta); }
+  .barra .cerrar:hover { color: var(--sobre-lampara); background: var(--lampara); border-color: var(--borde-de-lampara); }
+  .cerrar :global(.icono) { transition: rotate 700ms var(--resorte-vivo); }
+  .cerrar:hover :global(.icono) { rotate: 90deg; }
+  .interior { padding: 0.3rem clamp(0.7rem, 1.8vw, 1.2rem) clamp(1rem, 2vw, 1.4rem); }
+  @media (max-width: 46rem) {
+    dialog { width: 100vw; height: 100dvh; border-radius: 0; scrollbar-gutter: auto; }
+    .copiar span { display: none; }
+    .barra .copiar { width: 2.75rem; padding: 0; }
   }
 </style>

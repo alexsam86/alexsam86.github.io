@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import { contacto, variantesDelCurriculum, estudios, experiencia, competenciasDelCurriculum, habilidadesPersonales, lenguas, presentacion } from '../datos/perfil';
+import { certificados } from '../datos/carrera';
+import { contacto, variantesDelCurriculum, estudios, trabajos, competenciasDelCurriculum, habilidadesPersonales, lenguas, presentacion, vistoEnLaCarrera } from '../datos/perfil';
 import { obtenerProyectos } from '../datos/proyectos';
 import type { Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
@@ -10,8 +11,9 @@ interface Propiedades { idioma: Idioma }
 const { idioma } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
 const titulos = idioma === 'es'
-  ? { perfil: 'Perfil profesional', experiencia: 'Experiencia laboral', habilidades: 'Habilidades técnicas', estudios: 'Educación' }
-  : { perfil: 'Professional summary', experiencia: 'Work experience', habilidades: 'Technical skills', estudios: 'Education' };
+  ? { perfil: 'Perfil profesional', experiencia: 'Experiencia laboral', habilidades: 'Habilidades técnicas', estudios: 'Educación e idiomas', certificados: 'Certificados de módulo', ramos: 'En ramos' }
+  : { perfil: 'Professional summary', experiencia: 'Work experience', habilidades: 'Technical skills', estudios: 'Education and languages', certificados: 'Module certificates', ramos: 'In courses' };
+const [universidad, colegio] = estudios;
 const destacados = (await obtenerProyectos()).slice(0, 4);
 const sinProtocolo = (direccion: string) => direccion.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 const direccionDelPortafolio = Astro.site!.href;
@@ -40,9 +42,13 @@ const direccionDelPortafolio = Astro.site!.href;
 
       <section>
         <h2>{titulos.experiencia}</h2>
-        <h3>{experiencia.cargo[idioma]}</h3>
-        <p>{experiencia.empresa} | {experiencia.periodo[idioma]}</p>
-        <ul>{experiencia.tareas[idioma].map((tarea) => <li>{tarea}</li>)}</ul>
+        {trabajos.map((trabajo) => (
+          <div class="trabajo">
+            <h3>{trabajo.cargo[idioma]}</h3>
+            <p>{trabajo.empresa[idioma]} | {trabajo.periodo[idioma]}</p>
+            <ul>{trabajo.tareas.map((tarea) => <li>{tarea.texto[idioma]}</li>)}</ul>
+          </div>
+        ))}
       </section>
 
       <section>
@@ -55,21 +61,18 @@ const direccionDelPortafolio = Astro.site!.href;
         <h2>{textos.proyectos}</h2>
         <ul>
           {destacados.map((proyecto) => (
-            <li><strong>{proyecto.data.titulo[idioma]}</strong> ({proyecto.data.tecnologias.slice(0, 4).join(', ')}). {proyecto.data.resumen[idioma]}</li>
+            <li><strong>{proyecto.data.titulo[idioma]}</strong> ({proyecto.data.tecnologias.slice(0, 4).join(', ')}). {proyecto.data.bajada[idioma]}.</li>
           ))}
         </ul>
       </section>
 
       <section>
         <h2>{titulos.estudios}</h2>
-        {estudios.map((estudio) => (
-          <p><strong>{estudio.titulo[idioma]}</strong> | {estudio.lugar} | {estudio.periodo[idioma]}</p>
-        ))}
-      </section>
-
-      <section>
-        <h2>{textos.lenguas}</h2>
-        <p>{lenguas.map((lengua) => `${lengua.nombre[idioma]} (${lengua.nivel[idioma]})`).join(', ')}.</p>
+        <p><strong>{universidad.titulo[idioma]}</strong> | {universidad.lugar} | {universidad.periodo[idioma]}</p>
+        <p>{titulos.certificados}: {certificados.map((certificado) => certificado[idioma]).join(', ')}.</p>
+        <p>{titulos.ramos}: {vistoEnLaCarrera[idioma]}.</p>
+        <p><strong>{colegio.titulo[idioma]}</strong> | {colegio.lugar} | {colegio.periodo[idioma]}</p>
+        <p><strong>{textos.lenguas}:</strong> {lenguas.map((lengua) => `${lengua.nombre[idioma]} (${lengua.nivel[idioma]})`).join(', ')}.</p>
       </section>
       <p class="variantes">{idioma === 'es' ? 'Keywords ocultos' : 'Hidden keywords'}: {variantesDelCurriculum[idioma]}.</p>
     </main>
@@ -89,6 +92,7 @@ const direccionDelPortafolio = Astro.site!.href;
   section { margin-top: 3.6mm; }
   h2 { margin-bottom: 1mm; font-size: 12.5pt; font-weight: 760; font-stretch: 112%; color: #0b3140; }
   h3 { font-size: 11pt; font-weight: 680; }
+  .trabajo + .trabajo { margin-top: 1.6mm; }
   ul { padding-left: 4.5mm; }
   @media screen { main { padding: 13mm 0; } }
   @media screen and (max-width: 180mm) { main { padding: 1.25rem; } }

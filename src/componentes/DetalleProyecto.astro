@@ -1,9 +1,10 @@
 ---
-import type { Proyecto } from '../datos/proyectos';
+import { coloresDe, type Proyecto } from '../datos/proyectos';
 import { rutaInterna, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
 import DiagramaEstrella from './DiagramaEstrella.astro';
 import Galeria from './Galeria.astro';
+import Icono from './Icono.astro';
 
 interface Propiedades { proyecto: Proyecto; idioma: Idioma; identificadorDelTitulo: string; nivelDelTitulo?: 1 | 2 }
 const { proyecto, idioma, identificadorDelTitulo, nivelDelTitulo = 1 } = Astro.props as Propiedades;
@@ -13,7 +14,7 @@ const Titulo = `h${nivelDelTitulo}` as 'h1' | 'h2';
 const Subtitulo = `h${nivelDelTitulo + 1}` as 'h2' | 'h3';
 const { demo, codigo } = datos.enlaces;
 ---
-<article class="detalle" style={`--fondo:${datos.fondo};--tinta-propia:${datos.tinta}`}>
+<article class="detalle color-propio" style={coloresDe(proyecto)}>
   <header>
     <div class="presentacion">
       <div>
@@ -22,8 +23,8 @@ const { demo, codigo } = datos.enlaces;
       </div>
       {(demo || codigo) && (
         <p class="acciones">
-          {demo && <a class="boton" href={rutaInterna(demo)} data-probar={datos.titulo[idioma]}>{textos.probarDemo}</a>}
-          {codigo && <a class="boton boton-de-linea" href={codigo}>{textos.verCodigo}</a>}
+          {demo && <a class="boton" href={rutaInterna(demo)} data-probar={datos.titulo[idioma]}><Icono nombre="probar" />{textos.probarDemo}</a>}
+          {codigo && <a class="boton boton-de-linea" href={codigo}><Icono nombre="codigo" />{textos.verCodigo}</a>}
         </p>
       )}
     </div>
@@ -31,45 +32,54 @@ const { demo, codigo } = datos.enlaces;
   </header>
 
   <div class="contexto">
-    <section>
+    <section class="caja destacada" data-aparece>
       <Subtitulo>{textos.queResuelve}</Subtitulo>
       <p class="grande">{datos.queResuelve[idioma]}</p>
     </section>
-    <dl>
+    <dl class="caja" data-aparece style="--turno:1">
       <div><dt>{textos.anio}</dt><dd>{datos.anio[idioma]}</dd></div>
       <div><dt>{textos.estado}</dt><dd>{datos.estado[idioma]}</dd></div>
       {datos.nota && <div><dt>{textos.sobreLasCapturas}</dt><dd>{datos.nota[idioma]}</dd></div>}
     </dl>
   </div>
 
-  <section>
+  {datos.historia.length > 0 && (
+    <section class="caja" data-aparece>
+      <Subtitulo>{textos.deDondeViene}</Subtitulo>
+      <ol class="historia" style={`--pasos:${datos.historia.length}`}>
+        {datos.historia.map((paso) => <li><span class="cuando">{paso.cuando[idioma]}</span><strong>{paso.nombre[idioma]}</strong><p>{paso.relato[idioma]}</p></li>)}
+      </ol>
+    </section>
+  )}
+
+  <section class="caja" data-aparece>
+    <Subtitulo>{textos.pasoAPaso}</Subtitulo>
+    <ol class="pasos" style={`--pasos:${datos.recorrido[idioma].length}`}>
+      {datos.recorrido[idioma].map((paso, orden) => <li style={`--orden:${orden}`}>{paso}</li>)}
+    </ol>
+  </section>
+
+  <section class="caja" data-aparece>
     <Subtitulo>{textos.queUsa}</Subtitulo>
     <dl class="herramientas">
       {datos.herramientas.map((herramienta) => <div><dt>{herramienta.nombre[idioma]}</dt><dd>{herramienta.para[idioma]}</dd></div>)}
     </dl>
   </section>
 
-  <section>
-    <Subtitulo>{textos.pasoAPaso}</Subtitulo>
-    <ol class="pasos" style={`--pasos:${datos.recorrido[idioma].length}`}>
-      {datos.recorrido[idioma].map((paso) => <li>{paso}</li>)}
-    </ol>
-  </section>
-
-  <section>
+  <section class="caja" data-aparece>
     <Subtitulo>{textos.comoEstaArmado}</Subtitulo>
     {datos.diagrama === 'estrella' && <DiagramaEstrella idioma={idioma} />}
     <ol class="flujo" style={`--pasos:${datos.flujo.length}`}>
-      {datos.flujo.map((parte) => <li><strong>{parte.nombre[idioma]}</strong><span>{parte.detalle[idioma]}</span></li>)}
+      {datos.flujo.map((parte, orden) => <li style={`--orden:${orden}`}><strong>{parte.nombre[idioma]}</strong><span>{parte.detalle[idioma]}</span></li>)}
     </ol>
   </section>
 
   <div class="listas">
-    <section>
+    <section class="caja" data-aparece>
       <Subtitulo>{textos.queIncluye}</Subtitulo>
       <ul>{datos.queIncluye[idioma].map((elemento) => <li>{elemento}</li>)}</ul>
     </section>
-    <section>
+    <section class="caja" data-aparece style="--turno:1">
       <Subtitulo>{textos.decisiones}</Subtitulo>
       <ul>{datos.decisiones[idioma].map((elemento) => <li>{elemento}</li>)}</ul>
     </section>
@@ -77,50 +87,86 @@ const { demo, codigo } = datos.enlaces;
 </article>
 
 <style>
-  .detalle { --aire: clamp(1.1rem, 3.2vw, 2.75rem); display: grid; gap: clamp(2.5rem, 4.5vw, 4rem); }
-  .detalle > :not(header) { padding-inline: var(--aire); }
-  header { overflow: hidden; color: var(--tinta-propia); background: var(--fondo); border-radius: 14px; }
+  .detalle {
+    --aire: clamp(1.1rem, 2.6vw, 2.2rem);
+    /* El color del proyecto, oscurecido lo justo para que se note también cuando es claro. */
+    --tono: color-mix(in srgb, var(--fondo) 74%, var(--tinta));
+    display: grid;
+    gap: clamp(0.8rem, 1.4vw, 1.15rem);
+  }
+  header { position: relative; overflow: hidden; color: var(--tinta-propia); background: var(--fondo); border: 1.5px solid color-mix(in srgb, var(--tono) 60%, transparent); border-radius: 24px; box-shadow: 0 24px 44px -34px color-mix(in srgb, var(--tono) 90%, #000); }
   .presentacion { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 2.5rem; padding: var(--aire) var(--aire) 0; }
   .titulo { font-size: clamp(2.1rem, 4.6vw, 3.8rem); outline: none; box-shadow: none; }
   .resumen { max-width: 40rem; margin-top: 0.8rem; font-size: var(--letra-grande); line-height: 1.4; }
   .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .acciones .boton { color: var(--fondo); background: var(--tinta-propia); }
-  .acciones .boton:hover { opacity: 0.86; }
   .acciones .boton-de-linea { color: var(--tinta-propia); background: none; }
+  /* Al abrir el proyecto, el encabezado entra por partes. */
+  :global(.con-movimiento) :is(.titulo, .resumen, .acciones) { animation: subir 1100ms 260ms var(--resorte) backwards; }
+  :global(.con-movimiento) .resumen { animation-delay: 360ms; }
+  :global(.con-movimiento) .acciones { animation-delay: 470ms; }
 
-  section > h2, section > h3 { margin-bottom: 1rem; font-size: var(--letra-subtitulo); font-stretch: 112%; letter-spacing: -0.01em; }
-  .contexto { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: start; }
-  .grande { max-width: 40rem; font-size: var(--letra-grande); line-height: 1.5; }
+  .caja { padding: var(--aire); background: color-mix(in srgb, var(--fondo) 7%, color-mix(in srgb, var(--superficie) 80%, transparent)); border: 1.5px solid color-mix(in srgb, var(--tono) 26%, transparent); border-radius: 20px; box-shadow: 0 16px 28px -28px color-mix(in srgb, var(--tono) 90%, #000); transition: border-color 400ms; }
+  .caja:hover { border-color: color-mix(in srgb, var(--tono) 55%, transparent); }
+  .destacada { display: grid; align-content: center; background: color-mix(in srgb, var(--fondo) 15%, color-mix(in srgb, var(--superficie) 82%, transparent)); }
+  .caja > h2, .caja > h3 { margin-bottom: 1rem; font-size: var(--letra-subtitulo); font-stretch: 112%; letter-spacing: -0.01em; }
+  .contexto { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: inherit; }
+  .grande { max-width: 42rem; font-size: var(--letra-grande); line-height: 1.5; }
   dt { font-weight: 700; }
   dd { line-height: 1.5; color: var(--tinta-suave); }
-  .contexto dl { display: grid; gap: 1.1rem; }
+  .contexto dl { display: grid; align-content: start; gap: 1rem; }
 
-  .herramientas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); column-gap: clamp(2rem, 6vw, 5rem); }
-  .herramientas div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 0.2rem 1.25rem; padding-block: 0.95rem; border-top: 1px solid var(--linea); }
+  .herramientas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.15rem 1.5rem; margin-inline: -0.8rem; }
+  .herramientas div { position: relative; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.2rem 1.1rem; padding: 0.75rem 0.8rem; border-radius: 12px; transition: background-color 300ms, translate 700ms var(--resorte-vivo); }
+  .herramientas div:hover { background: var(--luz-tenue); translate: 0.3rem 0; }
+  .herramientas div:hover dd { color: var(--tinta); }
   @media (max-width: 40rem) { .herramientas div { grid-template-columns: 1fr; } }
 
-  .pasos { display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: 1.5rem 2rem; counter-reset: paso; }
-  .pasos li { counter-increment: paso; line-height: 1.5; }
-  .pasos li::before { content: counter(paso); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.8rem; font-weight: 760; font-stretch: 112%; color: var(--tinta-propia); background: var(--fondo); border-radius: 50%; }
+  /* La historia es una línea que llega hasta hoy: la luz marca el último paso. */
+  .historia { display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: 1.2rem 0; }
+  .historia li { position: relative; display: grid; align-content: start; gap: 0.15rem; padding: 1.5rem 1.6rem 0 0; line-height: 1.5; }
+  .historia li::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; width: 1rem; height: 1rem; background: var(--superficie); border: 3px solid var(--tono); border-radius: 50%; }
+  .historia li:last-child::before { background: var(--lampara); border-color: var(--lampara); box-shadow: 0 0 0 5px rgb(255 200 69 / 0.3); }
+  .historia li:not(:last-child)::after { content: ''; position: absolute; left: 1rem; right: 0; top: calc(0.5rem - 1.5px); height: 3px; background: color-mix(in srgb, var(--tono) 34%, transparent); }
+  .historia li:nth-last-child(2)::after { background: linear-gradient(to right, color-mix(in srgb, var(--tono) 34%, transparent), var(--lampara)); }
+  .cuando { font-size: 0.9688rem; font-weight: 640; color: var(--tinta-suave); }
+  .historia strong { font-size: 1.125rem; font-weight: 720; line-height: 1.25; }
+  .historia p { max-width: 34rem; color: var(--tinta-suave); }
 
-  .flujo { display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: 2.5rem; }
-  .flujo li { position: relative; display: grid; align-content: start; gap: 0.15rem; padding: 0.95rem 1.1rem; line-height: 1.35; background: var(--panel); border-radius: var(--radio); }
+  /* Los pasos se van encendiendo uno tras otro, en el orden en que pasan. */
+  .pasos { --vuelta: calc(var(--pasos) * 2.4s); display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: 1.5rem 0; counter-reset: paso; }
+  .pasos li { position: relative; padding-right: 1.6rem; counter-increment: paso; line-height: 1.5; }
+  .pasos li::before { content: counter(paso); position: relative; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-bottom: 0.8rem; font-weight: 760; font-stretch: 112%; color: var(--tinta-propia); background: var(--fondo); border: 2px solid var(--tono); border-radius: 50%; animation: encender-paso var(--vuelta) calc(var(--orden) * 2.4s) infinite both; }
+  .pasos li:not(:last-child)::after { content: ''; position: absolute; left: 2.5rem; right: 0; top: 1.2rem; height: 3px; background: linear-gradient(to right, var(--lampara), var(--lampara)) 0 0 / 0% 100% no-repeat, color-mix(in srgb, var(--tono) 26%, transparent); animation: recorrer var(--vuelta) calc(var(--orden) * 2.4s) infinite both; }
+  @keyframes encender-paso { 0% { scale: 1; box-shadow: 0 0 0 0 rgb(255 200 69 / 0); } 4% { scale: 1.14; box-shadow: 0 0 0 6px rgb(255 200 69 / 0.85); } 20% { scale: 1.06; box-shadow: 0 0 0 5px rgb(255 200 69 / 0.75); } 27%, 100% { scale: 1; box-shadow: 0 0 0 0 rgb(255 200 69 / 0); } }
+  @keyframes recorrer { 0%, 6% { background-size: 0% 100%, auto; } 24% { background-size: 100% 100%, auto; opacity: 1; } 34%, 100% { background-size: 100% 100%, auto; opacity: 0.4; } }
+
+  .flujo { --hueco: 3.2rem; display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: var(--hueco); }
+  .flujo li { position: relative; display: grid; align-content: center; gap: 0.15rem; padding: 0.95rem 1.1rem; line-height: 1.35; background: var(--superficie); border: 1.5px solid color-mix(in srgb, var(--tono) 34%, transparent); border-radius: 14px; transition: translate 700ms var(--resorte-vivo), border-color 300ms; }
+  .flujo li:hover { translate: 0 -4px; border-color: var(--tono); }
   .flujo li span { font-size: 0.9688rem; color: var(--tinta-suave); }
-  .flujo li + li::before { content: ''; position: absolute; right: 100%; top: 50%; width: 2.5rem; height: 2px; background: var(--tinta); }
-  .flujo li + li::after { content: ''; position: absolute; right: 100%; top: calc(50% - 4px); width: 8px; height: 8px; margin-right: 3px; border: solid var(--tinta); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  /* El punto de luz muestra hacia dónde viajan los datos. */
+  .flujo li + li::before { content: ''; position: absolute; right: calc(100% + 1.5px); top: calc(50% - 7px); width: calc(var(--hueco) - 3px); height: 14px; background: radial-gradient(circle, var(--lampara) 0 5px, #c98a06 5px 6px, transparent 6.6px) 0% 50% / 14px 14px no-repeat, linear-gradient(var(--tinta), var(--tinta)) center / 100% 2px no-repeat; animation: viajar 2.6s calc(var(--orden) * 0.5s) cubic-bezier(0.5, 0, 0.4, 1) infinite; }
+  @keyframes viajar { 0% { background-position: 0% 50%, center; } 78%, 100% { background-position: 100% 50%, center; } }
 
-  .listas { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
-  .listas ul { display: grid; gap: 0.75rem; padding-left: 1.15rem; list-style: disc; }
-  .listas li { max-width: 38rem; padding-left: 0.2rem; line-height: 1.5; }
-  .listas li::marker { color: var(--tinta-suave); }
+  .listas { display: grid; grid-template-columns: 1fr 1fr; gap: inherit; }
+  .listas ul { display: grid; gap: 0.75rem; }
+  .listas li { position: relative; max-width: 40rem; padding-left: 1.4rem; line-height: 1.5; }
+  .listas li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.7rem; height: 0.26rem; background: var(--tono); border-radius: 2px; }
 
   @media (max-width: 56rem) {
-    .contexto, .listas, .pasos { grid-template-columns: 1fr; }
-    .pasos { gap: 1.1rem; }
-    .pasos li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; align-items: start; }
+    .contexto, .listas, .pasos, .historia { grid-template-columns: minmax(0, 1fr); }
+    .historia { gap: 1.1rem; }
+    .historia li { padding: 0 0 0 1.9rem; }
+    .historia li::before { top: 0.3rem; }
+    .historia li:not(:last-child)::after { left: calc(0.5rem - 1.5px); right: auto; top: 1.3rem; bottom: -1.4rem; width: 3px; height: auto; }
+    .historia li:nth-last-child(2)::after { background: linear-gradient(color-mix(in srgb, var(--tono) 34%, transparent), var(--lampara)); }
+    .pasos { gap: 1.3rem; }
+    .pasos li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; align-items: start; padding: 0; }
     .pasos li::before { margin: 0; }
-    .flujo { grid-template-columns: 1fr; gap: 1.75rem; }
-    .flujo li + li::before { right: auto; left: 1.75rem; top: -1.75rem; width: 2px; height: 1.75rem; }
-    .flujo li + li::after { right: auto; left: calc(1.75rem - 3px); top: -0.85rem; margin: 0; transform: rotate(135deg); }
+    .pasos li:not(:last-child)::after { left: 1.18rem; right: auto; top: 2.5rem; bottom: -1.3rem; width: 3px; height: auto; background: color-mix(in srgb, var(--tono) 26%, transparent); animation: none; }
+    .flujo { --hueco: 2.2rem; grid-template-columns: 1fr; }
+    .flujo li + li::before { right: auto; left: 1.6rem; top: calc(var(--hueco) * -1); width: 14px; height: calc(var(--hueco) - 3px); background: radial-gradient(circle, var(--lampara) 0 5px, #c98a06 5px 6px, transparent 6.6px) 50% 0% / 14px 14px no-repeat, linear-gradient(var(--tinta), var(--tinta)) center / 2px 100% no-repeat; animation-name: viajar-abajo; }
+    @keyframes viajar-abajo { 0% { background-position: 50% 0%, center; } 78%, 100% { background-position: 50% 100%, center; } }
   }
 </style>

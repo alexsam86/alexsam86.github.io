@@ -1,14 +1,19 @@
 /**
  * La capa de hielo de la ficha de Iced Island. Se derrite como en el juego: por zonas, con una
- * cuadrícula que lleva la cuenta de cuánto se ha despejado.
+ * cuadrícula que lleva la cuenta. Solo hay hielo donde se ve: el lado del texto, que cubre el color
+ * de la ficha, queda despejado y no entra en la cuenta.
  */
 
 const COLUMNAS = 48;
 const FILAS = 27;
 const RADIO_DEL_ENCENDEDOR = 46;
-/** Zonas ya derretidas al entrar, para que se vea el castillo: horizontal, vertical y radio. */
+/** Desde qué parte del ancho de la escena se ve el hielo. Coincide con el final del degradado de FichaProyecto.astro. */
+const INICIO_VISIBLE = 0.36;
+/** Con esta parte derretida se da por terminada. */
+const AVANCE_SUFICIENTE = 0.96;
+/** Zonas despejadas al entrar, para que se vea el castillo: horizontal, vertical y radio. */
 const ZONAS_INICIALES: [number, number, number][] = [
-  [250, 230, 130], [380, 200, 170], [540, 190, 170], [690, 210, 150], [330, 350, 140], [480, 370, 160], [640, 370, 150], [160, 330, 90],
+  [380, 200, 170], [520, 200, 165], [640, 235, 135], [450, 370, 150], [585, 375, 150], [665, 345, 90],
 ];
 
 /** Azar con semilla, para que el hielo se vea igual en cada visita. */
@@ -73,29 +78,31 @@ function pintarHielo(lienzo: CanvasRenderingContext2D, ancho: number, alto: numb
 /** El hielo tiene siempre el mismo tamaño interno y se estira con CSS: así la ficha puede crecer sin volver a pintarlo. */
 export function prepararHielo(escena: HTMLElement, zonaSensible: HTMLElement): void {
   const tela = escena.querySelector('canvas')!;
-  const lienzo = tela.getContext('2d');
+  const lienzo = tela.getContext('2d', { willReadFrequently: true });
   if (!lienzo) return;
   const medidor = zonaSensible.querySelector<HTMLElement>('[data-medidor]')!;
-  const porcentaje = zonaSensible.querySelector<HTMLElement>('[data-porcentaje]')!;
+  const marcha = medidor.querySelector<HTMLElement>('[data-marcha]')!;
+  const final = medidor.querySelector<HTMLElement>('[data-final]')!;
+  const porcentaje = medidor.querySelector<HTMLElement>('[data-porcentaje]')!;
   const { width: ancho, height: alto } = tela;
+  const anchoDeCasilla = ancho / COLUMNAS;
+  const altoDeCasilla = alto / FILAS;
   const pincel = crearPincel(200);
-  const casillasDespejadas = new Set<number>();
+  /** Las casillas que tienen hielo al empezar, y de ellas las que ya se derritieron. */
+  const conHielo = new Set<number>();
+  const derretidas = new Set<number>();
   let puntoAnterior: { horizontal: number; vertical: number } | null = null;
+  let vuelta = 0;
 
-  const anotarCasillas = (horizontal: number, vertical: number, radio: number): void => {
-    const anchoDeCasilla = ancho / COLUMNAS;
-    const altoDeCasilla = alto / FILAS;
-    const primeraColumna = Math.max(0, Math.floor((horizontal - radio) / anchoDeCasilla));
-    const ultimaColumna = Math.min(COLUMNAS - 1, Math.floor((horizontal + radio) / anchoDeCasilla));
-    const primeraFila = Math.max(0, Math.floor((vertical - radio) / altoDeCasilla));
-    const ultimaFila = Math.min(FILAS - 1, Math.floor((vertical + radio) / altoDeCasilla));
-    for (let fila = primeraFila; fila <= ultimaFila; fila += 1) {
-      for (let columna = primeraColumna; columna <= ultimaColumna; columna += 1) {
-        const distancia = Math.hypot((columna + 0.5) * anchoDeCasilla - horizontal, (fila + 0.5) * altoDeCasilla - vertical);
-        if (distancia <= radio * 0.86) casillasDespejadas.add(fila * COLUMNAS + columna);
-      }
-    }
+  /** Qué parte del lienzo se ve: con object-fit: cover, lo que sobra a los lados o arriba queda recortado. */
+  const medirVista = () => {
+    const marco = tela.getBoundingClientRect();
+    const escala = Math.max(marco.width / ancho, marco.height / alto) || 1;
+    const anchoVisible = marco.width / escala || ancho;
+    const altoVisible = marco.height / escala || alto;
+    return { marco, escala, anchoVisible, altoVisible, izquierda: (ancho - anchoVisible) * 0.5, arriba: (alto - altoVisible) * 0.45 };
   };
+  const centroDe = (casilla: number) => ({ horizontal: ((casilla % COLUMNAS) + 0.5) * anchoDeCasilla, vertical: (Math.floor(casilla / COLUMNAS) + 0.5) * altoDeCasilla });
 
   const derretir = (horizontal: number, vertical: number, radio: number): void => {
     lienzo.globalCompositeOperation = 'destination-out';
@@ -104,26 +111,63 @@ export function prepararHielo(escena: HTMLElement, zonaSensible: HTMLElement): v
     lienzo.rotate((horizontal * 0.013 + vertical * 0.017) % (Math.PI * 2));
     lienzo.drawImage(pincel, -radio, -radio, radio * 2, radio * 2);
     lienzo.restore();
-    anotarCasillas(horizontal, vertical, radio);
+    for (const casilla of conHielo) {
+      const centro = centroDe(casilla);
+      if (Math.hypot(centro.horizontal - horizontal, centro.vertical - vertical) <= radio * 0.86) derretidas.add(casilla);
+    }
   };
 
-  const mostrarPorcentaje = (): void => {
-    porcentaje.textContent = `${Math.round((casillasDespejadas.size / (COLUMNAS * FILAS)) * 100)} %`;
+  /** La cuenta es sobre el hielo que se ve en este momento; con unas pocas astillas ya se da por terminada. */
+  const mostrarAvance = (): void => {
+    const vista = medirVista();
+    let visibles = 0;
+    let listas = 0;
+    for (const casilla of conHielo) {
+      const centro = centroDe(casilla);
+      const seVe = centro.horizontal > vista.izquierda && centro.horizontal < vista.izquierda + vista.anchoVisible && centro.vertical > vista.arriba && centro.vertical < vista.arriba + vista.altoVisible;
+      if (!seVe) continue;
+      visibles += 1;
+      if (derretidas.has(casilla)) listas += 1;
+    }
+    const avance = visibles === 0 ? 0 : listas / visibles;
+    const terminada = avance >= AVANCE_SUFICIENTE;
+    porcentaje.textContent = `${Math.round(avance * 100)} %`;
+    marcha.hidden = terminada;
+    final.hidden = !terminada;
+    zonaSensible.toggleAttribute('data-derretida', terminada);
   };
 
-  /** Convierte la posición del cursor a la del lienzo, que se muestra recortado con object-fit: cover. */
+  /** Pinta el hielo solo en la parte de la escena que no tapa el color de la ficha, con un borde irregular. */
+  const congelar = (): void => {
+    conHielo.clear();
+    derretidas.clear();
+    pintarHielo(lienzo, ancho, alto);
+    const vista = medirVista();
+    const orilla = vista.izquierda + vista.anchoVisible * INICIO_VISIBLE;
+    lienzo.globalCompositeOperation = 'destination-out';
+    lienzo.fillStyle = '#000';
+    lienzo.fillRect(0, 0, Math.max(0, orilla - 34), alto);
+    const azar = crearAzar(41);
+    for (let vertical = 0; vertical <= alto + 40; vertical += 44) derretir(orilla - 52 + azar() * 34, vertical, 62 + azar() * 26);
+    for (const [horizontal, vertical, radio] of ZONAS_INICIALES) derretir(horizontal, vertical, radio);
+    const pixeles = lienzo.getImageData(0, 0, ancho, alto).data;
+    for (let casilla = 0; casilla < COLUMNAS * FILAS; casilla += 1) {
+      const centro = centroDe(casilla);
+      if (pixeles[(Math.floor(centro.vertical) * ancho + Math.floor(centro.horizontal)) * 4 + 3] > 40) conHielo.add(casilla);
+    }
+    mostrarAvance();
+  };
+
+  /** Convierte la posición del cursor a la del lienzo. */
   const ubicar = (evento: PointerEvent): { horizontal: number; vertical: number } => {
-    const marco = tela.getBoundingClientRect();
-    const escala = Math.max(marco.width / ancho, marco.height / alto);
-    return {
-      horizontal: (evento.clientX - marco.left + (ancho * escala - marco.width) * 0.5) / escala,
-      vertical: (evento.clientY - marco.top + (alto * escala - marco.height) * 0.45) / escala,
-    };
+    const vista = medirVista();
+    return { horizontal: vista.izquierda + (evento.clientX - vista.marco.left) / vista.escala, vertical: vista.arriba + (evento.clientY - vista.marco.top) / vista.escala };
   };
 
   const seguirPuntero = (evento: PointerEvent): void => {
     const punto = ubicar(evento);
     const inicio = puntoAnterior ?? punto;
+    puntoAnterior = punto;
     const distancia = Math.hypot(punto.horizontal - inicio.horizontal, punto.vertical - inicio.vertical);
     const pasos = Math.max(1, Math.ceil(distancia / (RADIO_DEL_ENCENDEDOR * 0.4)));
     for (let paso = 1; paso <= pasos; paso += 1) {
@@ -134,18 +178,25 @@ export function prepararHielo(escena: HTMLElement, zonaSensible: HTMLElement): v
         RADIO_DEL_ENCENDEDOR,
       );
     }
-    puntoAnterior = punto;
-    mostrarPorcentaje();
+    mostrarAvance();
   };
 
   const soltarPuntero = (): void => {
     puntoAnterior = null;
+    if (!zonaSensible.hasAttribute('data-derretida')) return;
+    // Al irse, la isla vuelve a congelarse para la próxima visita.
+    clearTimeout(vuelta);
+    vuelta = window.setTimeout(() => {
+      congelar();
+      tela.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, easing: 'ease-out' });
+    }, 1200);
   };
 
-  pintarHielo(lienzo, ancho, alto);
-  for (const [horizontal, vertical, radio] of ZONAS_INICIALES) derretir(horizontal, vertical, radio);
-  mostrarPorcentaje();
+  congelar();
   medidor.hidden = false;
+  // La ficha recorta la escena de otra forma al crecer: se vuelve a contar con cada cambio de tamaño.
+  new ResizeObserver(mostrarAvance).observe(tela);
+  zonaSensible.addEventListener('pointerenter', () => clearTimeout(vuelta));
   zonaSensible.addEventListener('pointermove', seguirPuntero);
   zonaSensible.addEventListener('pointerleave', soltarPuntero);
   zonaSensible.addEventListener('pointercancel', soltarPuntero);

@@ -1,36 +1,145 @@
 @import '@fontsource-variable/archivo/wdth.css';
 
+/* Los tonos del fondo se registran como color para que el navegador pueda pasar de uno a otro con suavidad. */
+@property --halo-uno { syntax: '<color>'; inherits: true; initial-value: #cdeaf7; }
+@property --halo-dos { syntax: '<color>'; inherits: true; initial-value: #dbe6fb; }
+@property --halo-tres { syntax: '<color>'; inherits: true; initial-value: #d5f0ec; }
+
 :root {
-  --papel: #ffffff;
-  --panel: #eef2f4;
+  --papel: #f5f9fb;
+  --panel: #e9f0f3;
   --tinta: #0e2530;
-  --tinta-suave: #4d616b;
-  --linea: #d5dde1;
+  --tinta-suave: #47606b;
+  --linea: #cfdbe0;
+  /* La luz del faro: siempre marca dónde estás o qué estás viendo. Lo que se escribe encima es oscuro, de día y de noche. */
   --lampara: #ffc845;
+  --sobre-lampara: #0e2530;
+  --borde-de-lampara: #e0a11b;
+  --luz-tenue: rgb(255 200 69 / 0.34);
+  --alto-del-subrayado: 0.36em;
 
-  --margen: max(clamp(1rem, 2.4vw, 2.5rem), calc((100vw - 100rem) / 2));
-  --separacion-de-seccion: clamp(4rem, 8vw, 7.5rem);
-  --radio: 8px;
+  /* Tarjetas, botones y sombras. */
+  --superficie: #ffffff;
+  --resalte: #ffffff;
+  --filo: rgb(255 255 255 / 0.55);
+  --oscuridad: #0e2530;
+  /* Lo que se escribe sobre un fondo del color de la tinta, y esa tinta al pasar por encima. */
+  --contraste: #ffffff;
+  --tinta-viva: #21475a;
+  --borde-de-campo: #8aa0aa;
+  --error: #a3211a;
+  --fondo-de-error: #fbe9e7;
+  --anillo: var(--tinta);
+  --brillo-de-capturas: 1;
+  --brillo-del-cursor: 0.26;
+
+  /* Un tono por sección. */
+  --hielo: #1f86b4;
+  --ambar: #d98c0a;
+  --bosque: #1f8260;
+  --coral: #d4512f;
+  --violeta: #6552c9;
+
+  --margen: max(clamp(0.75rem, 2.2vw, 2.25rem), calc((100vw - 100rem) / 2));
+  --separacion: clamp(1.1rem, 2.2vw, 2rem);
+  --radio: 10px;
+  --radio-de-tarjeta: 18px;
+  --radio-de-recuadro: 28px;
+
   --suavidad: cubic-bezier(0.22, 0.8, 0.24, 1);
+  /* Resortes calculados: el primero llega, se pasa un poco y se acomoda; el segundo rebota más y es para piezas chicas. */
+  --resorte: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --resorte-vivo: cubic-bezier(0.3, 1.6, 0.5, 1);
 
-  --letra-portada: clamp(2.1rem, 3.5vw, 3.4rem);
-  --letra-titulo: clamp(1.9rem, 3.4vw, 3rem);
-  --letra-subtitulo: clamp(1.35rem, 2vw, 1.7rem);
-  --letra-grande: clamp(1.15rem, 1.5vw, 1.35rem);
+  --letra-portada: clamp(2.3rem, 4.6vw, 4.4rem);
+  --letra-titulo: clamp(1.9rem, 3.1vw, 2.9rem);
+  --letra-subtitulo: clamp(1.3rem, 1.9vw, 1.6rem);
+  --letra-grande: clamp(1.1rem, 1.4vw, 1.3rem);
+}
+
+/*
+ * De noche. La página se vuelve mar oscuro y el faro alumbra más: los tonos de cada sección se aclaran para leerse
+ * y las tarjetas quedan un poco más claras que el fondo. tema.ts pone el atributo.
+ */
+html[data-tema='oscuro'] {
+  color-scheme: dark;
+  --papel: #081722;
+  --panel: #12303f;
+  --tinta: #e8f1f5;
+  --tinta-suave: #abc2cd;
+  --linea: #2c4a59;
+  --luz-tenue: rgb(255 200 69 / 0.17);
+  --alto-del-subrayado: 0.13em;
+
+  --superficie: #173747;
+  --resalte: #2a5266;
+  --filo: rgb(160 215 240 / 0.07);
+  --oscuridad: #01070c;
+  --contraste: #08202d;
+  --tinta-viva: #ffffff;
+  --borde-de-campo: #6d8d9c;
+  --error: #ffa898;
+  --fondo-de-error: #4c211d;
+  --anillo: #081722;
+  --brillo-de-capturas: 0.9;
+  --brillo-del-cursor: 0.13;
+
+  --hielo: #62bce4;
+  --ambar: #efb346;
+  --bosque: #58c798;
+  --coral: #f48f72;
+  --violeta: #ab9ef6;
+
+  --halo-uno: #0e3c53;
+  --halo-dos: #17305e;
+  --halo-tres: #0d3e42;
+}
+html[data-tema='oscuro'][data-seccion='experiencia'] { --halo-uno: #43320d; --halo-dos: #3f2818; --halo-tres: #30340f; }
+html[data-tema='oscuro'][data-seccion='habilidades'] { --halo-uno: #104233; --halo-dos: #113a50; --halo-tres: #29421b; }
+html[data-tema='oscuro'][data-seccion='contacto'] { --halo-uno: #113b52; --halo-dos: #4b271b; --halo-tres: #1d3159; }
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --resorte: linear(0, 0.009 1.4%, 0.0465 3.4%, 0.1158 5.6%, 0.2123 8.1%, 0.3277 10.6%, 0.4525 13.4%, 0.5777 16.2%, 0.6952 19.2%, 0.7993 22.2%, 0.8864 25.3%, 0.9547 28.5%, 1.0045 31.8%, 1.0374 35.2%, 1.0559 38.6%, 1.0629 42%, 1.0617 45.6%, 1.055 49.2%, 1.0453 52.8%, 1.0347 56.5%, 1.0244 60.2%, 1.0154 64%, 1.0081 67.9%, 1.0028 71.7%, 0.9992 75.7%, 0.9971 79.6%, 0.9961 83.6%, 0.996 87.7%, 0.9964 91.7%, 0.9971 95.9%, 1);
+    --resorte-vivo: linear(0, 0.0156 1.4%, 0.0805 3.4%, 0.1983 5.6%, 0.3571 8.1%, 0.5375 10.6%, 0.7182 13.4%, 0.8804 16.2%, 1.0101 19.2%, 1.1 22.2%, 1.1494 25.3%, 1.163 28.5%, 1.1493 31.8%, 1.1184 35.2%, 1.0801 38.6%, 1.0426 42%, 1.0114 45.6%, 0.9895 49.2%, 0.9772 52.8%, 0.9734 56.5%, 0.9758 60.2%, 0.9816 64%, 0.9887 67.9%, 0.9952 71.7%, 1.0001 75.7%, 1.0031 79.6%, 1.0043 83.6%, 1.0041 87.7%, 1.0032 91.7%, 1.002 95.9%, 1);
+  }
 }
 
 *,
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Se reserva el lugar de la barra de desplazamiento: así la página no salta al abrir una ventana. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  background: var(--papel);
+  transition: --halo-uno 1.4s ease, --halo-dos 1.4s ease, --halo-tres 1.4s ease;
+}
+html[data-seccion='experiencia'] { --halo-uno: #ffe5ad; --halo-dos: #ffe9d6; --halo-tres: #fbf0c8; }
+html[data-seccion='habilidades'] { --halo-uno: #c9eedb; --halo-dos: #d5eef7; --halo-tres: #e4f3c8; }
+html[data-seccion='contacto'] { --halo-uno: #c9e2ee; --halo-dos: #ffd8cc; --halo-tres: #d3e2f8; }
 
 body {
   margin: 0;
   overflow-x: clip;
   font: 400 1.0625rem/1.6 'Archivo Variable', system-ui, sans-serif;
   color: var(--tinta);
-  background: var(--papel);
+}
+/* Detrás de los recuadros translúcidos hay luz de color, distinta en cada sección. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 40rem at 6% 4%, var(--halo-uno), transparent 72%),
+    radial-gradient(56rem 46rem at 100% 42%, var(--halo-dos), transparent 72%),
+    radial-gradient(52rem 40rem at 22% 104%, var(--halo-tres), transparent 72%),
+    var(--papel);
 }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
@@ -44,29 +153,64 @@ h1, h2, h3 { font-stretch: 116%; font-weight: 780; line-height: 1; letter-spacin
 h2 { font-size: var(--letra-titulo); }
 p { text-wrap: pretty; }
 
-:focus-visible { outline: 3px solid var(--lampara); outline-offset: 3px; border-radius: 2px; box-shadow: 0 0 0 3px var(--tinta); }
+:focus-visible { outline: 3px solid var(--lampara); outline-offset: 3px; border-radius: 4px; box-shadow: 0 0 0 3px var(--anillo); }
 
 .contenedor { padding-inline: var(--margen); }
 
+.icono { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* El recuadro de cada sección: fondo translúcido, borde del tono de la sección y una sombra corta. */
+.recuadro {
+  --tono: var(--hielo);
+  --relleno: clamp(1rem, 2.3vw, 2.1rem);
+  padding: var(--relleno);
+  background: color-mix(in srgb, var(--tono) 6%, color-mix(in srgb, var(--superficie) 62%, transparent));
+  border: 1.5px solid color-mix(in srgb, var(--tono) 30%, transparent);
+  border-radius: var(--radio-de-recuadro);
+  box-shadow: inset 0 0 0 1px var(--filo), 0 1px 2px color-mix(in srgb, var(--oscuridad) 5%, transparent), 0 22px 44px -30px color-mix(in srgb, var(--tono) 55%, color-mix(in srgb, var(--oscuridad) 60%, transparent));
+}
+.encabezado { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.6rem 2rem; margin-bottom: clamp(1rem, 2vw, 1.6rem); }
+.encabezado > p { max-width: 40rem; line-height: 1.45; color: var(--tinta-suave); }
+/* La explicación cambia según se use cursor o dedo. */
+.con-dedo { display: none; }
+@media (hover: none), (max-width: 46rem) { .con-cursor { display: none; } .con-dedo { display: inline; } }
+/* La luz barre el título cuando la sección entra en pantalla. */
+.encabezado h2 {
+  width: fit-content;
+  padding-right: 0.5em;
+  padding-bottom: 0.12em;
+  background: linear-gradient(to right, var(--lampara), rgb(255 200 69 / 0)) 0 100% / 100% var(--alto-del-subrayado) no-repeat;
+}
+.con-movimiento .encabezado[data-aparece] h2 { background-size: 0% var(--alto-del-subrayado); }
+.con-movimiento .encabezado h2 { transition: background-size 1.5s 250ms var(--suavidad); }
+
 .boton {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.55rem;
   min-height: 3rem;
-  padding: 0.6rem 1.35rem;
+  padding: 0.6rem 1.25rem;
+  overflow: hidden;
   font-weight: 640;
   line-height: 1.2;
   text-decoration: none;
-  color: #fff;
+  color: var(--contraste);
   background: var(--tinta);
   border: 0;
   border-radius: var(--radio);
+  transition: translate 600ms var(--resorte-vivo), scale 300ms var(--suavidad), background-color 250ms, box-shadow 300ms;
 }
-.boton:hover { background: #28475a; }
-.boton-claro { color: var(--tinta); background: #fff; }
-.boton-claro:hover { background: var(--panel); }
+.boton:hover { translate: 0 -3px; background: var(--tinta-viva); box-shadow: 0 12px 20px -12px color-mix(in srgb, var(--oscuridad) 65%, transparent); }
+.boton:active { translate: 0 0; scale: 0.96; }
+/* Un reflejo cruza el botón al pasar por encima. */
+.boton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.34) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat; pointer-events: none; }
+.boton:hover::after { background-position: -60% 0; transition: background-position 750ms var(--suavidad); }
+.boton .mueve { transition: translate 500ms var(--resorte-vivo); }
+.boton:hover .mueve { translate: 0 2px; }
 .boton-de-linea { color: inherit; background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
-.boton-de-linea:hover { color: inherit; background: rgb(14 37 48 / 0.08); }
+.boton-de-linea:hover { color: inherit; background: color-mix(in srgb, var(--tinta) 7%, transparent); box-shadow: inset 0 0 0 1.5px currentColor, 0 12px 20px -14px color-mix(in srgb, var(--oscuridad) 60%, transparent); }
 
 .solo-lectores {
   position: absolute;
@@ -77,10 +221,38 @@ p { text-wrap: pretty; }
   white-space: nowrap;
 }
 
-.saltar { position: absolute; left: 1rem; top: -5rem; z-index: 10; }
+/* El color propio de un proyecto. De noche, los que son claros usan su versión oscura. */
+.color-propio { --fondo: var(--fondo-de-dia); --tinta-propia: var(--tinta-de-dia); }
+html[data-tema='oscuro'] .color-propio { --fondo: var(--fondo-de-noche); --tinta-propia: var(--tinta-de-noche); }
+
+/* Al cambiar entre el día y la noche, el nuevo tema crece como un círculo desde el botón. Mientras tanto nada más se anima. */
+.cambiando-de-tema::view-transition-old(root), .cambiando-de-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.cambiando-de-tema :not([data-presentacion], [data-presentacion] *, [data-cambiar-tema], [data-cambiar-tema] *) { transition: none !important; }
+
+.saltar { position: absolute; left: 1rem; top: -5rem; z-index: 60; }
 .saltar:focus { top: 1rem; }
+
+/*
+ * Entrada de las piezas al aparecer en pantalla. Quedan en pausa hasta que aparecer.ts las ve; al terminar se les
+ * quita el atributo para que no estorben a las demás animaciones. Sin JavaScript no se esconde nada.
+ */
+.con-movimiento [data-aparece] { animation: subir 1300ms var(--resorte) both paused; animation-delay: calc(var(--turno, 0) * 85ms); }
+.con-movimiento [data-aparece='brotar'] { animation-name: brotar; }
+.con-movimiento [data-aparece='lateral'] { animation-name: lateral; }
+.con-movimiento [data-aparece][data-visible] { animation-play-state: running; }
+@keyframes subir { from { opacity: 0; translate: 0 2.4rem; } }
+@keyframes brotar { from { opacity: 0; scale: 0.86; } }
+@keyframes lateral { from { opacity: 0; translate: 5rem 0; } }
+
+@media (max-width: 46rem) {
+  :root { --radio-de-recuadro: 22px; }
+  html { scroll-padding-top: 1rem; }
+  /* La barra de secciones va abajo, al alcance del pulgar: se deja aire para que no tape el final. */
+  body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
+@media print { .con-movimiento [data-aparece] { animation: none; } }

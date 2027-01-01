@@ -1,4 +1,4 @@
-orden: 5
+orden: 7
 titulo:
   es: AutoBuscador de empleos
   en: Job Search Assistant
@@ -123,11 +123,18 @@ tecnologias:
 - Python
 - Tkinter
 - SQLite
+areas:
+- desarrollo
+tipos:
+- escritorio
 lenguajes:
 - Python
 - SQL
 fondo: '#c5e2d9'
 tinta: '#0a3a35'
+noche:
+  fondo: '#14463f'
+  tinta: '#dcf3ec'
 disposicion: pantalla
 capturas:
 - archivo: ../../imagenes/autobuscador/busqueda.webp

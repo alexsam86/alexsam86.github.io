@@ -119,12 +119,47 @@ estado:
 nota:
   es: "Las capturas son de la versión de Unity. La muestra para jugar es un trozo pequeño de la isla, hecho aparte para el navegador, con los alcances, el gas y los precios del juego."
   en: "The screenshots are from the Unity version. The playable sample is a small piece of the island, made separately for the browser, using the game’s ranges, gas and prices."
+antes:
+  es: 'Antes hice dos juegos chicos en Construct 2. Después vino Unity y al final Roblox.'
+  en: 'Before this I made two small games in Construct 2. Then came Unity, and finally Roblox.'
+historia:
+- cuando:
+    es: '2023'
+    en: '2023'
+  nombre:
+    es: 'Dos juegos en Construct 2'
+    en: 'Two games in Construct 2'
+  relato:
+    es: 'Uno de saltar con un koala y otro con una tortuga. Se arman con reglas visuales, casi sin código.'
+    en: 'One about jumping with a koala and another with a turtle. You build them with visual rules and almost no code.'
+- cuando:
+    es: '2026'
+    en: '2026'
+  nombre:
+    es: 'La isla en Unity'
+    en: 'The island in Unity'
+  relato:
+    es: 'La versión original, en C#, con hielo que se derrite, economía y multijugador.'
+    en: 'The original version, in C#, with melting ice, an economy and multiplayer.'
+- cuando:
+    es: '2026, hoy'
+    en: '2026, today'
+  nombre:
+    es: 'La isla en Roblox'
+    en: 'The island in Roblox'
+  relato:
+    es: 'Rehecha desde cero para que corra bien también en el celular.'
+    en: 'Rebuilt from scratch so it also runs well on a phone.'
 tecnologias:
 - C#
 - Unity 6
 - Luau
 - Roblox Studio
 - Python
+areas:
+- desarrollo
+tipos:
+- juegos
 lenguajes:
 - C#
 - Luau

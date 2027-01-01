@@ -2,6 +2,7 @@
 import { contacto } from '../datos/perfil';
 import type { Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
+import Icono from './Icono.astro';
 
 interface Propiedades { idioma: Idioma }
 const textos = obtenerTextos((Astro.props as Propiedades).idioma);
@@ -22,7 +23,7 @@ const textos = obtenerTextos((Astro.props as Propiedades).idioma);
   >
     <div class="cabeza">
       <h2 id="titulo-del-formulario">{textos.enviarMensaje}</h2>
-      <button type="button" class="cerrar" data-cerrar-contacto>{textos.cerrar}</button>
+      <button type="button" class="cerrar" data-cerrar-contacto><Icono nombre="cerrar" />{textos.cerrar}</button>
     </div>
     <div class="campo">
       <label for="contacto-nombre">{textos.tuNombre}</label>
@@ -64,24 +65,36 @@ const textos = obtenerTextos((Astro.props as Propiedades).idioma);
 </script>
 
 <style>
-  dialog { width: min(34rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; color: var(--tinta); background: var(--papel); border: 0; border-radius: 14px; overscroll-behavior: contain; }
-  dialog::backdrop { background: rgb(9 26 34 / 0.72); }
-  dialog[open] { animation: abrir 260ms var(--suavidad); }
-  @keyframes abrir { from { opacity: 0; transform: translateY(1.5rem); } }
+  dialog { width: min(34rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; color: var(--tinta); background: var(--papel); border: 1.5px solid rgb(31 134 180 / 0.35); border-radius: 24px; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(9 26 34 / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: aparecer-fondo 450ms ease-out; }
+  @keyframes aparecer-fondo { from { opacity: 0; } }
+  :global(.con-movimiento) dialog[open] { animation: abrir 1100ms var(--resorte); }
+  @keyframes abrir { from { opacity: 0; scale: 0.88; translate: 0 2.5rem; } }
+  /* Los campos entran uno detrás de otro. */
+  :global(.con-movimiento) dialog[open] :is(.campo, .aviso, form > .boton) { animation: subir 900ms var(--resorte) backwards; }
+  :global(.con-movimiento) dialog[open] .campo:nth-of-type(2) { animation-delay: 140ms; }
+  :global(.con-movimiento) dialog[open] .campo:nth-of-type(3) { animation-delay: 210ms; }
+  :global(.con-movimiento) dialog[open] .campo:nth-of-type(4) { animation-delay: 280ms; }
+  :global(.con-movimiento) dialog[open] .campo:nth-of-type(5) { animation-delay: 350ms; }
+  :global(.con-movimiento) dialog[open] :is(form > .boton, .aviso) { animation-delay: 430ms; }
   form, .listo { display: grid; gap: 1rem; padding: clamp(1.1rem, 4vw, 1.75rem); }
   .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   h2 { font-size: var(--letra-subtitulo); outline: none; }
-  .cerrar { min-height: 2.75rem; padding: 0 1rem; font-weight: 640; background: var(--panel); border: 0; border-radius: var(--radio); }
-  .cerrar:hover { background: var(--linea); }
+  .cerrar { display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 1rem 0 0.8rem; font-weight: 640; background: var(--panel); border: 0; border-radius: 12px; transition: background-color 250ms; }
+  .cerrar:hover { color: var(--sobre-lampara); background: var(--lampara); }
+  .cerrar :global(.icono) { transition: rotate 700ms var(--resorte-vivo); }
+  .cerrar:hover :global(.icono) { rotate: 90deg; }
   .campo { display: grid; gap: 0.35rem; }
   label { font-weight: 640; }
-  input, textarea { width: 100%; min-height: 2.9rem; padding: 0.6rem 0.8rem; font: inherit; color: inherit; background: #fff; border: 1px solid #7b929d; border-radius: 6px; }
+  input, textarea { width: 100%; min-height: 2.9rem; padding: 0.6rem 0.8rem; font: inherit; color: inherit; background: var(--superficie); border: 1.5px solid var(--borde-de-campo); border-radius: 12px; transition: border-color 250ms, box-shadow 350ms; }
+  :is(input, textarea):hover { border-color: var(--hielo); }
+  :is(input, textarea):focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 4px rgb(255 200 69 / 0.75); }
   textarea { resize: vertical; line-height: 1.45; }
-  [aria-invalid='true'] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
-  .error { font-size: 0.9375rem; color: #a3211a; }
+  [aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .error { font-size: 0.9375rem; color: var(--error); }
   .error:empty { display: none; }
   .trampa { position: absolute; left: -100vw; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
-  .fallo { padding: 0.9rem 1rem; background: #fbe9e7; border-radius: 8px; }
+  .fallo { padding: 0.9rem 1rem; background: var(--fondo-de-error); border-radius: 8px; }
   .salidas { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.4rem; font-weight: 640; }
   .aviso { font-size: 0.875rem; line-height: 1.4; color: var(--tinta-suave); }
   .boton { justify-self: start; }

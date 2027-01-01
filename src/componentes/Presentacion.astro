@@ -1,0 +1,155 @@
+---
+import { contacto, presentacion } from '../datos/perfil';
+import { rutaInterna, type Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import BanderaDeChile from './BanderaDeChile.astro';
+import Icono from './Icono.astro';
+import Paisaje from './Paisaje.astro';
+
+interface Propiedades { idioma: Idioma }
+const { idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const palabras = contacto.nombre.split(' ');
+/** Cuántas letras van antes de cada palabra, para que entren en orden. */
+const letrasAntes = palabras.map((_, posicion) => palabras.slice(0, posicion).join('').length);
+---
+<section class="presentacion" id="inicio" aria-labelledby="nombre" data-presentacion data-momento="dia" data-nombres-de-momentos={JSON.stringify(textos.momentos)}>
+  <div class="escena"><Paisaje idioma={idioma} /></div>
+
+  <div class="persona">
+    <p class="origen"><BanderaDeChile /><span class="solo-lectores">{textos.deDondeSoy}: </span>{contacto.region[idioma]}</p>
+    <h1 id="nombre" aria-label={contacto.nombre} data-nombre>
+      {palabras.map((palabra, posicion) => (
+        <Fragment>{posicion > 0 && ' '}<span class="palabra" aria-hidden="true">{[...palabra].map((letra, orden) => <span class="letra" style={`--orden:${letrasAntes[posicion] + orden}`}>{letra}</span>)}</span></Fragment>
+      ))}
+    </h1>
+    <p class="cargo">{presentacion.cargo[idioma]}</p>
+    <p class="perfil">{presentacion.portada[idioma]}</p>
+    <p class="acciones">
+      <a class="boton principal" href={`mailto:${contacto.correo}`} data-abrir-contacto><Icono nombre="contacto" />{textos.escribeme}</a>
+      <a class="boton boton-de-linea" href={rutaInterna(contacto.curriculum[idioma])}><Icono nombre="descargar" />{textos.descargarCurriculum}</a>
+    </p>
+  </div>
+
+  <div class="reloj" hidden data-reloj>
+    <p><span class="solo-lectores">{textos.horaEnSantiago}: </span><time data-hora></time><span class="pie-del-reloj" aria-hidden="true">{textos.horaEnSantiago}</span></p>
+    <button type="button" title={textos.cambiarHora} data-cambiar-hora><span class="solo-lectores">{textos.cambiarHora}: </span><span class="astro-chico"></span><span aria-live="polite" data-nombre-del-momento></span></button>
+  </div>
+</section>
+
+<script>
+  import '../guiones/presentacion';
+</script>
+
+<style>
+  @property --cielo-alto { syntax: '<color>'; inherits: true; initial-value: #86c6e8; }
+  @property --cielo-bajo { syntax: '<color>'; inherits: true; initial-value: #e4f4fb; }
+  @property --cristal { syntax: '<color>'; inherits: true; initial-value: #ffffffc7; }
+
+  .presentacion {
+    --cielo-alto: #7cc1e6; --cielo-bajo: #e2f3fb;
+    --cordillera-lejana: #8fb3cc; --cordillera-cercana: #6d97b5; --nieve: #ffffff; --sombra: #2f5a7c;
+    --cerro: #6fa184; --edificio-claro: #c3d7e4; --edificio-medio: #9ab9ce; --edificio-oscuro: #7299b3; --torre: #4f89ae;
+    --palacio: #f4efe4; --mastil: #5b7484; --suelo: #3f7a5d; --arbol: #2f6b4f;
+    --ventanas-apagadas: 0.5; --ventana: rgb(255 255 255 / 0.5);
+    --astro: #fff3c4; --astro-horizontal: 905px; --astro-vertical: 188px; --luna: 0; --estrellas: 0; --nubes: 0.85; --condor: #35566b;
+    --cristal: rgb(255 255 255 / 0.78); --borde-de-cristal: rgb(255 255 255 / 0.9); --letra-de-escena: #0e2530; --letra-suave: #35505c;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: clamp(23rem, 29vw, 28rem);
+    padding: clamp(0.9rem, 1.5vw, 1.4rem);
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(var(--cielo-alto), var(--cielo-bajo) 74%);
+    border: 1.5px solid rgb(31 134 180 / 0.32);
+    border-radius: var(--radio-de-recuadro);
+    box-shadow: 0 1px 2px rgb(14 37 48 / 0.06), 0 26px 50px -32px rgb(14 60 84 / 0.8);
+    transition: --cielo-alto 1.4s ease, --cielo-bajo 1.4s ease, --cristal 1.4s ease;
+  }
+  .presentacion[data-momento='amanecer'] {
+    --cielo-alto: #8ea9dc; --cielo-bajo: #ffdcb8;
+    --cordillera-lejana: #a596c4; --cordillera-cercana: #807aab; --nieve: #ffe9d8; --sombra: #46407a;
+    --cerro: #6b8586; --edificio-claro: #c9bdd3; --edificio-medio: #a498bb; --edificio-oscuro: #7f769c; --torre: #7a78a8;
+    --palacio: #ffeedd; --mastil: #5f5a78; --suelo: #47695f; --arbol: #365850;
+    --ventanas-apagadas: 0.3; --ventana: #ffe09a; --astro: #ffd98a; --astro-horizontal: 812px; --astro-vertical: 246px; --nubes: 0.7; --condor: #4a4370;
+  }
+  .presentacion[data-momento='atardecer'] {
+    --cielo-alto: #5c6bb0; --cielo-bajo: #ffb48c;
+    --cordillera-lejana: #e3909c; --cordillera-cercana: #b86f92; --nieve: #ffd6c8; --sombra: #5a2f63;
+    --cerro: #665f80; --edificio-claro: #9c86ad; --edificio-medio: #7b6a9a; --edificio-oscuro: #5b5080; --torre: #665a92;
+    --palacio: #ffd9b8; --mastil: #4a4068; --suelo: #3c4b58; --arbol: #2c3c4a;
+    --ventanas-apagadas: 0.16; --ventana: #ffd37a; --astro: #ffc27a; --astro-horizontal: 668px; --astro-vertical: 262px; --nubes: 0.45; --condor: #3f3560;
+  }
+  .presentacion[data-momento='noche'] {
+    --cielo-alto: #081a2e; --cielo-bajo: #1d4663;
+    --cordillera-lejana: #2f5674; --cordillera-cercana: #21435e; --nieve: #a9c5d8; --sombra: #04121f;
+    --cerro: #15343f; --edificio-claro: #2a4d65; --edificio-medio: #1f3e54; --edificio-oscuro: #152f42; --torre: #24506d;
+    --palacio: #d9c79a; --mastil: #7e97a5; --suelo: #0a2226; --arbol: #0e2c2d;
+    --ventanas-apagadas: 0.07; --ventana: #ffd670; --astro: #f4f1dc; --astro-horizontal: 905px; --astro-vertical: 188px; --luna: 1; --estrellas: 1; --nubes: 0.1; --condor: transparent;
+    --cristal: rgb(8 27 42 / 0.72); --borde-de-cristal: rgb(255 255 255 / 0.2); --letra-de-escena: #ffffff; --letra-suave: #c6d8e2;
+  }
+
+  .escena { position: absolute; inset: 0; z-index: -1; }
+  .con-movimiento .escena { animation: asomar 1.8s var(--resorte) both; }
+  @keyframes asomar { from { translate: 0 14%; opacity: 0; } }
+
+  .persona {
+    width: min(47rem, 56%);
+    padding: clamp(1.15rem, 1.9vw, 1.8rem);
+    color: var(--letra-de-escena);
+    background: var(--cristal);
+    border: 1.5px solid var(--borde-de-cristal);
+    border-radius: 22px;
+    box-shadow: 0 18px 40px -26px rgb(6 30 46 / 0.75);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
+    transition: color 1.2s;
+  }
+  .con-movimiento .persona { animation: entrar-persona 1.4s 150ms var(--resorte) both; }
+  @keyframes entrar-persona { from { opacity: 0; translate: -3rem 0; } }
+  .origen { display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 640; }
+  h1 { margin-top: 0.85rem; font-size: var(--letra-portada); letter-spacing: -0.03em; }
+  .palabra { display: inline-block; white-space: nowrap; }
+  /* Las letras se ensanchan cerca del cursor: la fuente es variable y permite mover el ancho y el grosor. */
+  .letra {
+    display: inline-block;
+    font-variation-settings: 'wdth' calc(110 + 15 * var(--cerca, 0)), 'wght' calc(760 + 140 * var(--cerca, 0));
+    translate: 0 calc(var(--cerca, 0) * -0.07em);
+    transition: font-variation-settings 380ms ease-out, translate 900ms var(--resorte-vivo);
+  }
+  .con-movimiento .letra { animation: entrar-letra 1.2s var(--resorte) backwards; animation-delay: calc(420ms + var(--orden) * 38ms); }
+  @keyframes entrar-letra { from { opacity: 0; translate: 0 0.45em; font-variation-settings: 'wdth' 70, 'wght' 400; } }
+  .cargo { margin-top: 0.5rem; font-size: clamp(1.2rem, 1.9vw, 1.6rem); font-weight: 680; font-stretch: 108%; line-height: 1.2; }
+  .perfil { max-width: 40rem; margin-top: 0.75rem; font-size: 1.0938rem; line-height: 1.5; color: var(--letra-suave); transition: color 1.2s; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  .principal, .principal:hover { color: var(--sobre-lampara); background: var(--lampara); }
+
+  .reloj { position: absolute; right: clamp(0.75rem, 1.6vw, 1.4rem); top: clamp(0.75rem, 1.6vw, 1.4rem); display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.35rem 0.3rem 0.95rem; color: var(--letra-de-escena); background: var(--cristal); border: 1.5px solid var(--borde-de-cristal); border-radius: 16px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .reloj[hidden] { display: none; }
+  .reloj p { display: grid; line-height: 1.15; }
+  time { font-size: 1.15rem; font-weight: 740; font-stretch: 110%; font-variant-numeric: tabular-nums; }
+  .pie-del-reloj { font-size: 0.8125rem; color: var(--letra-suave); }
+  .reloj button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.85rem 0 0.7rem; font-size: 0.9375rem; font-weight: 640; background: none; border: 0; border-radius: 12px; }
+  .reloj button:hover { background: rgb(127 160 180 / 0.24); }
+  .astro-chico { width: 1.15rem; height: 1.15rem; background: var(--lampara); border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 200 69 / 0.28); transition: box-shadow 500ms, rotate 800ms var(--resorte), background-color 600ms; }
+  .reloj button:hover .astro-chico { box-shadow: 0 0 0 7px rgb(255 200 69 / 0.28); }
+  .presentacion[data-momento='noche'] .astro-chico { background: transparent; box-shadow: inset -0.36rem -0.2rem 0 0 #f4f1dc; rotate: -20deg; }
+
+  /* Cuando el panel taparía el paisaje, pasa a ir debajo. */
+  @media (max-width: 58rem) {
+    .presentacion { padding: 0.6rem; padding-top: 12.5rem; background: linear-gradient(var(--cielo-alto), var(--cielo-bajo) 15rem); }
+    .escena { inset: 0 0 auto; height: 15.5rem; }
+    .presentacion::before { content: ''; position: absolute; z-index: -1; inset: 15.4rem 0 0; background: var(--suelo); transition: background-color 1.4s; }
+    .persona { --cristal: rgb(255 255 255 / 0.9); width: 100%; }
+    .presentacion[data-momento='noche'] .persona { --cristal: rgb(8 27 42 / 0.88); }
+    .reloj { right: 0.6rem; top: 0.6rem; }
+  }
+  @media (max-width: 46rem) {
+    h1 { font-size: clamp(2.1rem, 11.2vw, 3.2rem); }
+    .acciones .boton { flex: 1 1 9rem; gap: 0.45rem; padding-inline: 0.6rem; font-size: 1rem; white-space: nowrap; }
+    .reloj { left: 0.6rem; justify-content: space-between; }
+  }
+</style>

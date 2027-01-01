@@ -90,10 +90,18 @@ tecnologias:
 - JavaScript
 - Leaflet
 - API REST
+areas:
+- desarrollo
+- datos
+tipos:
+- web
 lenguajes:
 - JavaScript
 fondo: '#f3c9bd'
 tinta: '#3d150b'
+noche:
+  fondo: '#5e2718'
+  tinta: '#ffe4db'
 disposicion: pantalla
 capturas:
 - archivo: ../../imagenes/mapa-de-sismos/mapa.webp

@@ -1,0 +1,183 @@
+---
+import { pasosDelSprint, type NombreDeEscena, type Trabajo } from '../datos/perfil';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import Escena from './Escena.astro';
+import Icono from './Icono.astro';
+import Palabras from './Palabras.astro';
+
+interface Propiedades { trabajo: Trabajo; idioma: Idioma }
+const { trabajo, idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+
+/** Todo lo que se puede tocar en la tarjeta y lo que cuenta cada cosa. */
+interface Opcion { identificador: string; rotulo: string; titulo: string; relato: string; escena: NombreDeEscena; paso?: number }
+const tareas = trabajo.tareas.map((tarea, orden): Opcion => ({
+  identificador: `tarea-${orden + 1}`, rotulo: tarea.texto[idioma], titulo: tarea.titulo[idioma], relato: tarea.relato[idioma], escena: tarea.escena,
+}));
+const tecnologias = trabajo.tecnologias.map((tecnologia, orden): Opcion => ({
+  identificador: `tecnologia-${orden + 1}`, rotulo: tecnologia.nombre, titulo: tecnologia.nombre, relato: tecnologia.relato[idioma], escena: tecnologia.escena,
+}));
+const usaScrum = trabajo.tecnologias.some((tecnologia) => tecnologia.nombre === 'Scrum');
+const pasos = (usaScrum ? pasosDelSprint : []).map((paso, orden): Opcion => ({
+  identificador: `paso-${orden + 1}`, rotulo: paso.nombre[idioma], titulo: paso.nombre[idioma], relato: paso.relato[idioma], escena: 'sprint', paso: orden + 1,
+}));
+const opciones = [...tareas, ...pasos, ...tecnologias];
+const escenas = [...new Set([trabajo.escena, ...opciones.map((opcion) => opcion.escena)])];
+const atributosDe = (opcion: Opcion) => ({ type: 'button' as const, 'aria-pressed': 'false' as const, 'data-opcion': opcion.identificador, 'data-dibuja': opcion.escena, 'data-numero-de-paso': opcion.paso });
+---
+<article class:list={['tarjeta', { actual: trabajo.esActual }]} data-explicador>
+  <header>
+    <p class="clase">
+      <span class="emblema"><Icono nombre={trabajo.identificador === 'confidencial' ? 'candado' : 'empresa'} /></span>
+      <span>{trabajo.esActual ? textos.trabajoActual : textos.trabajo}</span>
+      {trabajo.esActual && <span class="pulso" aria-hidden="true"></span>}
+    </p>
+    <h3>{trabajo.cargo[idioma]}</h3>
+    <p class="lugar"><strong>{trabajo.empresa[idioma]}</strong><span>{trabajo.periodo[idioma]}</span></p>
+  </header>
+
+  <div class="visor" data-visor>
+    <div class="pantalla">
+      {escenas.map((escena) => <div class="cuadro" data-escena={escena} data-activa={escena === trabajo.escena ? '' : undefined}><Escena nombre={escena} idioma={idioma} /></div>)}
+    </div>
+    <div class="relatos">
+      <div class="detalle" data-detalle="inicio" data-activo>
+        <p class="nombre">{trabajo.empresa[idioma]}</p>
+        <p>{trabajo.presentacion[idioma]}</p>
+        <p class="invitacion"><Icono nombre="cursor" /><span><span class="con-cursor">{textos.porDondeEmpezar.conCursor}</span><span class="con-dedo">{textos.porDondeEmpezar.conDedo}</span></span></p>
+      </div>
+      {opciones.map((opcion) => (
+        <div class="detalle" data-detalle={opcion.identificador}>
+          <p class="nombre">{opcion.titulo}</p>
+          <p class="palabras"><Palabras texto={opcion.relato} /></p>
+        </div>
+      ))}
+    </div>
+    <p class="solo-lectores" aria-live="polite" data-anuncio></p>
+  </div>
+
+  <div class="temas">
+    <ul class="tareas">{tareas.map((tarea) => <li data-lugar="dentro"><button {...atributosDe(tarea)}><span>{tarea.rotulo}</span></button></li>)}</ul>
+    <ul class="tecnologias" data-lugar="despues" aria-label={textos.tecnologias}>{tecnologias.map((tecnologia) => <li><button {...atributosDe(tecnologia)}>{tecnologia.rotulo}</button></li>)}</ul>
+  </div>
+
+  {pasos.length > 0 && (
+    <div class="sprint" data-lugar="dentro">
+      <p>{textos.asiEsUnSprint}</p>
+      <ol>{pasos.map((paso) => <li><button {...atributosDe(paso)}>{paso.rotulo}</button></li>)}</ol>
+    </div>
+  )}
+</article>
+
+<style>
+  .tarjeta {
+    --letra-suave: var(--tinta-suave);
+    --tono: var(--hielo);
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-areas: 'cabeza visor' 'temas visor' 'sprint sprint';
+    column-gap: clamp(1.2rem, 2.4vw, 2rem);
+    padding: clamp(1.1rem, 1.8vw, 1.5rem) clamp(1.1rem, 2vw, 1.7rem);
+    background: color-mix(in srgb, var(--superficie) 84%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--tono) 42%, transparent);
+    border-radius: 22px;
+    box-shadow: 0 16px 28px -24px color-mix(in srgb, var(--tono) 70%, #000);
+  }
+  .actual { --letra-suave: #c2d5de; color: #fff; background: linear-gradient(150deg, #0c5069, #082f40 72%); border-color: rgb(255 200 69 / 0.6); }
+  header { grid-area: cabeza; }
+  .visor { grid-area: visor; }
+  .temas { grid-area: temas; display: flex; flex-direction: column; }
+
+  .clase { display: flex; align-items: center; gap: 0.65rem; font-size: 0.9688rem; font-weight: 640; }
+  .emblema { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font-size: 1.05rem; color: var(--tono); background: color-mix(in srgb, var(--tono) 14%, var(--superficie)); border-radius: 11px; }
+  .actual .emblema { color: var(--sobre-lampara); background: var(--lampara); }
+  .pulso { width: 0.6rem; height: 0.6rem; background: #59d98a; border-radius: 50%; animation: pulso-de-trabajo 2.2s ease-out infinite; }
+  @keyframes pulso-de-trabajo { 0% { box-shadow: 0 0 0 0 rgb(89 217 138 / 0.7); } 70%, 100% { box-shadow: 0 0 0 0.65rem rgb(89 217 138 / 0); } }
+  h3 { margin-top: 0.95rem; font-size: clamp(1.35rem, 2vw, 1.75rem); font-stretch: 112%; line-height: 1.12; }
+  .lugar { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.4rem; }
+  .lugar span { color: var(--letra-suave); }
+
+  /* Lo que se puede tocar. La luz marca lo que el visor está explicando. */
+  .tareas { flex: 1; display: grid; align-content: space-evenly; gap: 0.25rem; margin: 0.6rem -0.55rem 0; }
+  .tareas button { position: relative; display: block; width: 100%; padding: 0.5rem 0.8rem 0.5rem 1.9rem; line-height: 1.4; text-align: left; background: none; border: 0; border-radius: 11px; transition: background-color 300ms, color 300ms; }
+  .tareas button::before { content: ''; position: absolute; left: 0.7rem; top: 1.1rem; width: 0.6rem; height: 0.22rem; background: var(--lampara); border-radius: 2px; box-shadow: 0 0 0 1px rgb(217 140 10 / 0.35); transition: width 600ms var(--resorte-vivo), background-color 300ms; }
+  .tareas button > span { display: block; transition: translate 700ms var(--resorte-vivo); }
+  .tareas button:hover { background: color-mix(in srgb, var(--lampara) 24%, transparent); }
+  .tareas button:is(:hover, [aria-pressed='true'])::before { width: 0.85rem; }
+  .tareas button:is(:hover, [aria-pressed='true']) > span { translate: 0.25rem 0; }
+  .tareas button[aria-pressed='true'] { color: var(--sobre-lampara); background: var(--lampara); }
+  .tareas button[aria-pressed='true']::before { background: var(--sobre-lampara); box-shadow: none; }
+
+  /* La vuelta de un sprint: la luz pasa por cada paso y al terminar vuelve a empezar, hasta que se elige uno. */
+  .sprint { grid-area: sprint; display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: 0.55rem 0.8rem 0.55rem 1.1rem; background: rgb(255 255 255 / 0.07); border: 1.5px solid rgb(255 255 255 / 0.16); border-radius: 16px; }
+  .sprint > p { flex: 0 1 11.5rem; font-size: 0.9688rem; font-weight: 620; line-height: 1.35; text-wrap: balance; color: var(--letra-suave); }
+  .sprint > ol { flex: 1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sprint ol::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 1rem; height: 2px; background: color-mix(in srgb, currentColor 30%, transparent); }
+  .sprint ol::after { content: ''; position: absolute; z-index: 2; left: 12.5%; top: calc(1rem - 4px); width: 10px; height: 10px; margin-left: -5px; background: var(--lampara); border-radius: 50%; box-shadow: 0 0 0 5px rgb(255 200 69 / 0.3), 0 0 16px 4px rgb(255 200 69 / 0.6); animation: dar-la-vuelta 9s ease-in-out infinite; pointer-events: none; }
+  .tarjeta[data-explicando] .sprint ol::after { display: none; }
+  .sprint button { position: relative; display: grid; justify-items: center; gap: 0.4rem; width: 100%; padding: 0.5rem 0.1rem 0.45rem; font-size: 0.9375rem; font-weight: 620; background: none; border: 0; border-radius: 11px; transition: background-color 300ms; }
+  .sprint button::before { content: ''; z-index: 1; width: 1.05rem; height: 1.05rem; background: #0a3b4f; border: 2px solid color-mix(in srgb, currentColor 70%, transparent); border-radius: 50%; transition: scale 800ms var(--resorte-vivo), background-color 300ms, border-color 300ms, box-shadow 300ms; }
+  .sprint button:hover { background: color-mix(in srgb, var(--lampara) 20%, transparent); }
+  .sprint button:hover::before { scale: 1.2; }
+  .sprint button[aria-pressed='true']::before { scale: 1.3; background: var(--lampara); border-color: var(--lampara); box-shadow: 0 0 0 5px rgb(255 200 69 / 0.28), 0 0 16px 4px rgb(255 200 69 / 0.5); }
+  @keyframes dar-la-vuelta { 0%, 14% { left: 12.5%; opacity: 1; } 25%, 39% { left: 37.5%; } 50%, 64% { left: 62.5%; } 75%, 92% { left: 87.5%; opacity: 1; } 97% { left: 87.5%; opacity: 0; } 98% { left: 12.5%; opacity: 0; } 100% { left: 12.5%; opacity: 1; } }
+
+  .tecnologias { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.6rem; }
+  .tecnologias button { min-height: 2rem; padding: 0.2rem 0.8rem; font-size: 0.9375rem; font-weight: 620; background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 9px; transition: background-color 250ms, color 250ms, translate 500ms var(--resorte-vivo); }
+  .tecnologias button:hover { background: color-mix(in srgb, var(--lampara) 30%, transparent); translate: 0 -2px; }
+  .tecnologias button[aria-pressed='true'] { color: var(--sobre-lampara); background: var(--lampara); border-color: var(--borde-de-lampara); }
+
+  /* El visor: arriba una pantalla con el dibujo y abajo la explicación. */
+  .visor { display: flex; flex-direction: column; min-width: 0; overflow: clip; background: color-mix(in srgb, var(--tono) 9%, var(--superficie)); border: 1.5px solid color-mix(in srgb, var(--tono) 30%, transparent); border-radius: 18px; }
+  .actual .visor { background: rgb(255 255 255 / 0.07); border-color: rgb(255 255 255 / 0.22); }
+  .pantalla { container-type: inline-size; position: relative; flex: 1 0 auto; display: grid; aspect-ratio: 16 / 10; overflow: hidden; background: #07293a; }
+  .cuadro { grid-area: 1 / 1; display: none; min-width: 0; }
+  .cuadro[data-activa] { display: block; }
+  .con-movimiento .tarjeta[data-explicando] .cuadro[data-activa] { animation: brotar 900ms var(--resorte); }
+  .relatos { display: grid; padding: 1rem 1.15rem 1.15rem; }
+  .detalle { grid-area: 1 / 1; visibility: hidden; opacity: 0; line-height: 1.48; }
+  .detalle[data-activo] { visibility: visible; opacity: 1; }
+  .nombre { margin-bottom: 0.3rem; font-size: 1.15rem; font-weight: 740; font-stretch: 108%; line-height: 1.2; }
+  .con-movimiento .tarjeta[data-explicando] .detalle[data-activo] .nombre { animation: subir-un-poco 700ms var(--resorte) backwards; }
+  .con-movimiento .detalle[data-activo] .palabras :global(span) { display: inline-block; animation: entrar-palabra 640ms calc(140ms + var(--orden) * 20ms) var(--suavidad) backwards; }
+  @keyframes subir-un-poco { from { opacity: 0; translate: 0 0.8rem; } }
+  @keyframes entrar-palabra { from { opacity: 0; translate: 0 0.5em; filter: blur(4px); } }
+  .invitacion { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.9688rem; font-weight: 620; }
+  .invitacion :global(.icono) { flex: none; color: var(--tono); }
+  .actual .invitacion :global(.icono) { color: var(--lampara); }
+
+  /* Angosta: primero el visor y debajo lo que se toca, como una tele con su control. */
+  @container tarjeta (max-width: 44rem) {
+    .tarjeta { grid-template: auto auto auto auto / minmax(0, 1fr); grid-template-areas: 'cabeza' 'visor' 'temas' 'sprint'; row-gap: 1rem; }
+    .visor { flex-direction: row; }
+    .pantalla { flex: 0 0 46%; aspect-ratio: auto; min-height: 13rem; }
+    .relatos { flex: 1; align-content: center; }
+    .sprint { margin-top: 0; }
+    .tareas { margin-top: 0; }
+    .tecnologias button { min-height: 2.5rem; padding-inline: 0.9rem; }
+  }
+  /* En el teléfono el visor acompaña: se abre debajo de lo que se tocó. */
+  @container tarjeta (max-width: 32rem) {
+    .tarjeta { --visor-acompana: si; }
+    .tarjeta[data-explicando] [data-detalle='inicio'] { display: none; }
+    .visor { flex-direction: column; }
+    .pantalla { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
+    :is(li, .sprint) > .visor { margin-top: 0.5rem; }
+    li > .visor { margin-inline: 0.55rem; }
+    .tecnologias + .visor { margin-top: 0.8rem; }
+    .sprint { display: block; padding: 0.8rem 0.6rem 0.6rem; }
+    .sprint > p { padding-inline: 0.4rem; }
+    .sprint > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0.4rem; }
+    .sprint ol::before, .sprint ol::after { display: none; }
+    .sprint button { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.35rem; }
+    .sprint > .visor { margin-inline: 0; }
+  }
+  /* Sin JavaScript no hay qué elegir: se leen todas las explicaciones seguidas. */
+  @media (scripting: none) {
+    .pantalla { flex: none; }
+    .detalle { grid-area: auto; visibility: visible; opacity: 1; }
+    .detalle + .detalle { margin-top: 0.8rem; }
+    .invitacion { display: none; }
+  }
+</style>

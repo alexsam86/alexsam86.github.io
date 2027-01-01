@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor de Bebés Smart, versión de prueba | Sammy Alayoubi</title>
+  <meta name="description" content="Una pieza simulada con tres sensores, la placa Arduino y el programa que avisa al celular.">
+  <link rel="icon" href="../../icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra-de-prueba">
+    <a href="../../proyectos/monitor-de-bebes/">Volver al portafolio</a>
+    <p>Simulación con los mismos pines, límites y pausas de la placa. No se envía ningún mensaje de verdad.</p>
+  </header>
+
+  <main>
+    <h1 class="solo-lectores">Monitor de Bebés Smart</h1>
+
+    <section class="bloque pieza" aria-labelledby="titulo-pieza">
+      <h2 id="titulo-pieza">La pieza <small>Haz que pase algo</small></h2>
+      <svg id="pieza" viewBox="0 0 720 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="luz-de-lampara"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.95"/><stop offset="0.4" stop-color="#ffdb82" stop-opacity="0.5"/><stop offset="1" stop-color="#ffdb82" stop-opacity="0"/></radialGradient>
+          <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101c4d"/><stop offset="1" stop-color="#33468f"/></linearGradient>
+        </defs>
+        <path class="pared" d="M-400-400h1520v710H-400z"/>
+        <path class="franja" d="M-400 250h1520v60H-400z"/>
+        <path class="piso" d="M-400 306h1520v160H-400z"/>
+        <path class="zocalo" d="M-400 300h1520v9H-400z"/>
+
+        <g transform="translate(58 46)">
+          <rect x="-9" y="-9" width="146" height="164" rx="8" fill="#eef1ff"/>
+          <path fill="url(#cielo)" d="M0 0h128v146H0z"/>
+          <path fill="#f4f1dc" d="M88 26a20 20 0 1 0 17 30 16 16 0 0 1-17-30z"/>
+          <g class="estrellas" fill="#fff"><circle cx="22" cy="30" r="2"/><circle cx="46" cy="62" r="1.6"/><circle cx="30" cy="98" r="2.2"/><circle cx="104" cy="98" r="1.8"/><circle cx="66" cy="22" r="1.5"/><circle cx="76" cy="122" r="1.8"/></g>
+          <path fill="#eef1ff" d="M61 0h6v146h-6zM0 70h128v6H0z"/>
+          <path class="cortina" d="M-16-16h54c0 64-10 120-42 178h-12z"/><path class="cortina" d="M144-16H90c0 64 10 120 42 178h12z"/>
+          <path fill="#c9d0f7" d="M-22-22h172v9H-22z"/>
+        </g>
+
+        <g transform="translate(222 66)">
+          <rect x="-4" y="-6" width="38" height="124" rx="19" fill="#fff"/>
+          <rect x="11" y="8" width="8" height="78" rx="4" fill="#dfe4f5"/>
+          <rect id="mercurio" x="11" y="40" width="8" height="52" rx="4" fill="#f0476b"/>
+          <circle cx="15" cy="96" r="11" fill="#f0476b"/>
+          <path stroke="#8a93b8" stroke-width="2" d="M24 12h5M24 45h5M24 61h5M24 78h5"/>
+          <path stroke="#f0476b" stroke-width="3" d="M22 32h10"/>
+        </g>
+
+        <g class="movil">
+          <path fill="none" stroke="#dfe4ff" stroke-width="5" stroke-linecap="round" d="M500 214V74a26 26 0 0 0-26-26h-82"/>
+          <g class="cuelga">
+            <path fill="none" stroke="#dfe4ff" stroke-width="2.5" d="M392 48v18M352 66h80M352 66v26M392 66v38M432 66v22"/>
+            <path fill="#ffd76a" d="m352 90 4.6 9.3 10.3 1.5-7.5 7.2 1.8 10.2-9.2-4.8-9.2 4.8 1.8-10.2-7.5-7.2 10.3-1.5z"/>
+            <path fill="#b8c6ff" d="M397 103a15 15 0 1 0 8 25 13 13 0 0 1-8-25z"/>
+            <g transform="translate(432 102)"><circle r="12" fill="#f7a3cf"/><ellipse rx="20" ry="5.5" fill="none" stroke="#ffe0f0" stroke-width="3" transform="rotate(-18)"/></g>
+          </g>
+        </g>
+
+        <g class="repisa">
+          <path fill="#8d78d8" d="M540 112h132v9H540z"/>
+          <path fill="#f7a3cf" d="M552 82h30v30h-30z"/><path fill="#ffd76a" d="M584 82h30v30h-30z"/><path fill="#7fd6c2" d="M568 51h30v30h-30z"/>
+          <path fill="#fff" d="M562 91h10v3h-3.5v10h-3v-10H562zM594 91h10v3h-7v3h6v3h-6v4h-3zM578 60h10v3h-7v2h6v3h-6v2h7v3h-10z"/>
+          <g transform="translate(646 96)"><circle cy="-14" r="13" fill="#c99668"/><circle cx="-11" cy="-25" r="5" fill="#c99668"/><circle cx="11" cy="-25" r="5" fill="#c99668"/><ellipse cy="5" rx="14" ry="12" fill="#b98355"/><circle cx="-4" cy="-16" r="1.8" fill="#3b2415"/><circle cx="4" cy="-16" r="1.8" fill="#3b2415"/><ellipse cy="-10" rx="4" ry="3" fill="#f0d3b5"/></g>
+        </g>
+
+        <g id="lampara" class="lampara">
+          <circle class="halo" cx="612" cy="206" r="190" fill="url(#luz-de-lampara)"/>
+          <path fill="#6d5bc0" d="M548 268h128v8H548zM560 276h7v62h-7zM657 276h7v62h-7z"/>
+          <path fill="#dfe4ff" d="M608 222h8v40h-8zM592 260h40v8h-40z"/>
+          <path class="pantalla-de-lampara" d="M588 176h48l16 48h-80z"/>
+        </g>
+
+        <g class="cuna">
+          <ellipse cx="404" cy="350" rx="150" ry="13" fill="#000" opacity="0.16"/>
+          <path fill="#fff" opacity="0.92" d="M282 198h244v8H282z"/>
+          <g fill="#eef1ff" opacity="0.5"><path d="M300 204h5v84h-5zM330 204h5v84h-5zM360 204h5v84h-5zM390 204h5v84h-5zM420 204h5v84h-5zM450 204h5v84h-5zM480 204h5v84h-5z"/></g>
+          <path fill="#dfe6ff" d="M290 268h228v22H290z"/>
+          <ellipse cx="336" cy="262" rx="38" ry="15" fill="#fff"/>
+          <g class="bebe" id="bebe">
+            <path class="manta" d="M352 274c6-30 40-36 76-34 42 2 74 12 82 34z"/>
+            <path fill="#ffffff" opacity="0.35" d="M392 244h8v30h-8zM420 241h8v33h-8zM448 244h8v30h-8zM476 250h8v24h-8z"/>
+            <circle cx="338" cy="244" r="27" fill="#f9cda9"/>
+            <path fill="#8a5a38" d="M322 222c8-10 24-12 34-2-10-2-16 2-20 8-4-4-9-6-14-6z"/>
+            <circle class="mejilla" cx="324" cy="251" r="5"/><circle class="mejilla" cx="352" cy="251" r="5"/>
+            <g class="dormido" fill="none" stroke="#5a3520" stroke-width="2.6" stroke-linecap="round"><path d="M322 243c3 3 7 3 10 0M344 243c3 3 7 3 10 0M334 256c2 2 6 2 8 0"/></g>
+            <g class="despierto"><path fill="none" stroke="#5a3520" stroke-width="2.8" stroke-linecap="round" d="M321 240l10 4M355 240l-10 4"/><ellipse cx="338" cy="256" rx="7.5" ry="6.5" fill="#8d2f3b"/><path fill="#ff9db0" d="M333 259a6 4 0 0 1 10 0 7 7 0 0 1-10 0z"/><path class="lagrima" fill="#8fd3ff" d="M322 248c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/><path class="lagrima dos" fill="#8fd3ff" d="M355 248c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z"/></g>
+          </g>
+          <g class="suenos" fill="#fff" font-size="20" font-weight="800"><text x="300" y="212">z</text><text x="284" y="194" font-size="26">z</text></g>
+          <g class="ondas" fill="none" stroke="#ffd76a" stroke-width="6" stroke-linecap="round"><path d="M302 222c-10 14-10 32 0 46"/><path d="M286 210c-17 21-17 49 0 70"/><path d="M269 198c-24 29-24 65 0 94"/></g>
+          <g fill="#fff"><path d="M284 212h7v124h-7zM314 212h7v84h-7zM344 272h7v24h-7zM374 276h7v20h-7zM404 276h7v20h-7zM434 276h7v20h-7zM464 276h7v20h-7zM494 212h7v84h-7zM519 212h7v124h-7z"/><path d="M276 290h256v12H276z"/></g>
+        </g>
+        <rect class="calor" x="-400" y="-400" width="1520" height="900"/>
+      </svg>
+      <div class="controles">
+        <button type="button" id="ruido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Despertar al bebé</span></button>
+        <button type="button" id="luz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-.6c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/></svg><span id="texto-de-luz">Prender la luz</span></button>
+        <label class="termostato"><span>Temperatura <output id="grados">24 °C</output></span><input type="range" id="temperatura" min="18" max="38" value="24" step="1" aria-label="Temperatura de la pieza" aria-describedby="limite"><small id="limite">Avisa desde 32 °C</small></label>
+      </div>
+    </section>
+
+    <section class="bloque placa" aria-labelledby="titulo-placa">
+      <h2 id="titulo-placa">El Arduino <small id="estado-de-la-placa" role="status">Revisando los sensores</small></h2>
+      <svg id="placa" viewBox="0 0 720 286" aria-hidden="true">
+        <g class="cables" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <g data-cable="sonido"><path stroke="#f2b632" d="M158 58h34q14 0 14-9t14-9h110q14 0 14 14v6"/><path class="corriente" pathLength="100" d="M158 58h34q14 0 14-9t14-9h110q14 0 14 14v6"/></g>
+          <g data-cable="temperatura"><path stroke="#3f6fe0" d="M158 147h44q18 0 18-18V43q0-17 17-17h124q17 0 17 17v17"/><path class="corriente" pathLength="100" d="M158 147h44q18 0 18-18V43q0-17 17-17h124q17 0 17 17v17"/></g>
+          <g data-cable="luz"><path stroke="#e0507e" d="M158 236h66q18 0 18-18V30q0-18 18-18h151q18 0 18 18v30"/><path class="corriente" pathLength="100" d="M158 236h66q18 0 18-18V30q0-18 18-18h151q18 0 18 18v30"/></g>
+          <path stroke="#333a5c" d="M446 60V28q0-16 16-16h82q16 0 16 16v44q0 14 14 14h8"/><path stroke="#98a1c9" d="M463 60V38q0-10 10-10h60q10 0 10 10v46q0 10 10 10h20"/>
+        </g>
+
+        <g data-sensor="sonido"><rect x="14" y="30" width="144" height="56" rx="8" fill="#b3263c"/><circle cx="50" cy="58" r="19" fill="#d9dee8"/><circle cx="50" cy="58" r="12" fill="#20242f"/><rect x="84" y="42" width="22" height="20" rx="3" fill="#3f6fe0"/><circle cx="95" cy="52" r="6" fill="#dfe4f5"/><circle class="testigo" cx="128" cy="50" r="5.5"/><path fill="#f2d98a" d="M148 42h10v5h-10zM148 55h10v5h-10zM148 68h10v5h-10z"/></g>
+        <g data-sensor="temperatura"><rect x="14" y="119" width="144" height="56" rx="8" fill="#2b66c4"/><rect x="26" y="125" width="74" height="44" rx="5" fill="#69a7ee"/><path fill="#2b66c4" d="M34 132h13v7H34zM52 132h13v7H52zM70 132h13v7H70zM34 143h13v7H34zM52 143h13v7H52zM70 143h13v7H70zM34 154h13v7H34zM52 154h13v7H52zM70 154h13v7H70z"/><circle class="testigo" cx="128" cy="139" r="5.5"/><path fill="#f2d98a" d="M148 131h10v5h-10zM148 144h10v5h-10zM148 157h10v5h-10z"/></g>
+        <g data-sensor="luz"><rect x="14" y="208" width="144" height="56" rx="8" fill="#1d3f86"/><circle cx="50" cy="236" r="17" fill="#f2c9a5"/><path fill="none" stroke="#a5432c" stroke-width="3" d="M40 228h20v5H40v5h20v5H42"/><rect x="84" y="220" width="22" height="20" rx="3" fill="#3f6fe0"/><circle cx="95" cy="230" r="6" fill="#dfe4f5"/><circle class="testigo" cx="128" cy="228" r="5.5"/><path fill="#f2d98a" d="M148 220h10v5h-10zM148 233h10v5h-10zM148 246h10v5h-10z"/></g>
+        <g class="rotulos"><text x="14" y="21">Sonido, pin 2</text><text x="14" y="110">Temperatura, pin 4</text><text x="14" y="199">Luz, pin 7</text></g>
+
+        <rect x="284" y="52" width="252" height="178" rx="13" fill="#0b7c86"/><rect x="284" y="52" width="252" height="178" rx="13" fill="none" stroke="#08626b" stroke-width="3"/>
+        <rect x="334" y="58" width="190" height="16" rx="2" fill="#16191f"/><rect x="368" y="208" width="156" height="16" rx="2" fill="#16191f"/>
+        <path fill="#454b58" d="M340.5 63h7v6h-7zM357.5 63h7v6h-7zM374.5 63h7v6h-7zM391.5 63h7v6h-7zM408.5 63h7v6h-7zM425.5 63h7v6h-7zM442.5 63h7v6h-7zM459.5 63h7v6h-7zM476.5 63h7v6h-7zM493.5 63h7v6h-7zM510.5 63h7v6h-7zM374.5 213h7v6h-7zM391.5 213h7v6h-7zM408.5 213h7v6h-7zM425.5 213h7v6h-7zM442.5 213h7v6h-7zM459.5 213h7v6h-7zM476.5 213h7v6h-7zM493.5 213h7v6h-7zM510.5 213h7v6h-7z"/>
+        <g class="numeros"><text x="344" y="90">2</text><text x="378" y="90">4</text><text x="429" y="90">7</text><text x="446" y="90">8</text><text x="463" y="90">9</text></g>
+        <rect x="354" y="150" width="134" height="38" rx="3" fill="#1b1e26"/><path fill="#c8ced9" d="M360 145h6v5h-6zM360 188h6v5h-6zM373 145h6v5h-6zM373 188h6v5h-6zM386 145h6v5h-6zM386 188h6v5h-6zM399 145h6v5h-6zM399 188h6v5h-6zM412 145h6v5h-6zM412 188h6v5h-6zM425 145h6v5h-6zM425 188h6v5h-6zM438 145h6v5h-6zM438 188h6v5h-6zM451 145h6v5h-6zM451 188h6v5h-6zM464 145h6v5h-6zM464 188h6v5h-6zM477 145h6v5h-6zM477 188h6v5h-6z"/><circle cx="366" cy="169" r="5" fill="#3a3f4b"/>
+        <rect x="298" y="150" width="44" height="58" rx="4" fill="#16191f"/><circle cx="312" cy="112" r="11" fill="#c8ced9"/><circle cx="312" cy="112" r="6" fill="#d0483e"/>
+        <rect x="502" y="140" width="52" height="44" rx="4" fill="#c8ced9"/><path fill="#98a1b3" d="M502 150h52v4h-52zM502 170h52v4h-52z"/>
+
+        <rect x="570" y="76" width="142" height="26" rx="5" fill="#f4f5fb" stroke="#c9cde2" stroke-width="2"/><path fill="#b6bbd4" d="M578 84h4v4h-4zM578 92h4v4h-4zM590 84h4v4h-4zM590 92h4v4h-4zM602 84h4v4h-4zM602 92h4v4h-4zM614 84h4v4h-4zM614 92h4v4h-4zM626 84h4v4h-4zM626 92h4v4h-4zM638 84h4v4h-4zM638 92h4v4h-4zM650 84h4v4h-4zM650 92h4v4h-4zM662 84h4v4h-4zM662 92h4v4h-4zM674 84h4v4h-4zM674 92h4v4h-4zM686 84h4v4h-4zM686 92h4v4h-4zM698 84h4v4h-4zM698 92h4v4h-4z"/>
+        <g class="leds">
+          <g data-led="encendido"><circle class="brillo" cx="604" cy="48" r="32" fill="#ff5a4a"/><path fill="none" stroke="#98a1b3" stroke-width="3" d="M600 64v24M608 64v24"/><path fill="#ff5a4a" d="M592 62V46a12 12 0 0 1 24 0v16z"/><path fill="#c23a2e" d="M589 61h30v6h-30z"/></g>
+          <g data-led="enviando"><circle class="brillo" cx="674" cy="48" r="32" fill="#45e07f"/><path fill="none" stroke="#98a1b3" stroke-width="3" d="M670 64v24M678 64v24"/><path fill="#45e07f" d="M662 62V46a12 12 0 0 1 24 0v16z"/><path fill="#219c50" d="M659 61h30v6h-30z"/></g>
+        </g>
+        <g class="rotulos centrados"><text x="601" y="122">Encendido</text><text x="680" y="122">Enviando</text></g>
+
+        <g class="usb"><rect x="550" y="144" width="30" height="36" rx="5" fill="#2b2f45"/><path fill="none" stroke="#2b2f45" stroke-width="9" d="M578 162c26 0 20 20 48 20h124"/><g id="palabra-viajera" class="viajera"><rect x="-52" y="-16" width="104" height="32" rx="9"/><text y="6"></text></g></g>
+        <g class="pausa" id="pausa"><circle cx="592" cy="240" r="27" fill="none" stroke="#d5d9ee" stroke-width="7"/><circle id="anillo" cx="592" cy="240" r="27" fill="none" stroke="#2b00ff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 592 240)"/><text x="592" y="248" id="segundos">5</text><text class="leyenda" x="630" y="236">segundos</text><text class="leyenda" x="630" y="255">de pausa</text></g>
+      </svg>
+      <ul class="pines"><li style="--color:#b3263c">Sonido, pin 2</li><li style="--color:#2b66c4">Temperatura, pin 4</li><li style="--color:#1d3f86">Luz, pin 7</li><li style="--color:#ff5a4a">Encendido, pin 8</li><li style="--color:#45e07f">Enviando, pin 9</li></ul>
+    </section>
+
+    <section class="bloque programa" aria-labelledby="titulo-programa">
+      <h2 id="titulo-programa">El programa <small>Python con Tkinter</small></h2>
+      <div class="ventana">
+        <div class="marco-de-ventana" aria-hidden="true"><span>Monitor de Bebés Smart</span><i></i><i></i><i></i></div>
+        <div class="pagina inicio" data-pagina="inicio">
+          <p class="marca"><strong>Monitor de Bebés Smart</strong><span>El ojo que todo lo <b>be</b><b>bé</b></span></p>
+          <p class="estado" id="estado-del-sistema" role="status"></p>
+          <div class="botones"><button type="button" class="azul" id="activar"></button><button type="button" class="azul claro" data-ir="sensores">Sensores</button><button type="button" class="rosa" data-ir="perfil">Perfil</button></div>
+        </div>
+        <div class="pagina sensores" data-pagina="sensores" hidden>
+          <h3 tabindex="-1">Desactivar sensores</h3>
+          <ul id="sensores"></ul>
+          <button type="button" class="rosa" data-ir="inicio">Volver</button>
+        </div>
+        <form class="pagina perfil" data-pagina="perfil" hidden>
+          <h3 tabindex="-1">Perfil</h3>
+          <label for="numero">Número que recibe los avisos</label>
+          <input id="numero" name="numero" inputmode="tel" autocomplete="off" maxlength="18" value="+56 9 0000 0000">
+          <div class="botones"><button type="submit" class="azul">Registrar número</button><button type="button" class="rosa" data-ir="inicio">Volver</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="bloque datos" aria-label="Lo que queda guardado">
+      <div><h2>Puerto serial <small>9600 baudios</small></h2><ol id="puerto" class="consola"><li class="vacio">Aquí aparece cada palabra que manda la placa.</li></ol></div>
+      <div><h2>MongoDB <small>Colección de alertas</small></h2><ol id="coleccion" class="consola"><li class="vacio">Aquí queda guardada cada alerta.</li></ol></div>
+    </section>
+
+    <section class="bloque celular" aria-labelledby="titulo-celular">
+      <h2 id="titulo-celular">El celular <small>Aviso por WhatsApp</small></h2>
+      <div class="telefono"><div class="vidrio">
+        <p class="hora-del-telefono" id="hora"></p>
+        <ol id="avisos" role="log" aria-label="Avisos recibidos"><li class="tranquilo">Todo tranquilo por aquí.</li></ol>
+      </div></div>
+    </section>
+  </main>
+  <script type="module" src="monitor.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+---
+/** Un texto separado en palabras, para que puedan entrar de a una. El orden de cada palabra queda en --orden. */
+interface Propiedades { texto: string }
+const { texto } = Astro.props as Propiedades;
+---
+{texto.split(' ').map((palabra, orden) => <Fragment>{orden > 0 && ' '}<span style={`--orden:${orden}`}>{palabra}</span></Fragment>)}

@@ -26,7 +26,7 @@ const datosEstructurados = {
   jobTitle: presentacion.cargo[idioma],
   url: direccionCompleta(rutaInterna('')),
   email: `mailto:${contacto.correo}`,
-  address: { '@type': 'PostalAddress', addressLocality: 'Santiago', addressCountry: 'CL' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Santiago', addressRegion: 'Región Metropolitana', addressCountry: 'CL' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Duoc UC' },
   sameAs: [contacto.github, contacto.linkedin],
 };
@@ -38,7 +38,7 @@ const datosEstructurados = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f5f9fb" data-color-del-navegador />
     {ocultarDeBuscadores && <meta name="robots" content="noindex" />}
     <link rel="icon" href={rutaInterna('icono.svg')} type="image/svg+xml" />
     <link rel="canonical" href={direccionCompleta(Astro.url.pathname)} />
@@ -51,10 +51,23 @@ const datosEstructurados = {
     <meta property="og:image" content={imagen} />
     <meta property="og:locale" content={idioma === 'es' ? 'es_CL' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Va aquí arriba para que la página aparezca con su tema desde el primer momento, sin un destello del otro.
+      {
+        const raiz = document.documentElement;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) raiz.classList.add('con-movimiento');
+        let elegido = null;
+        try { elegido = localStorage.getItem('tema'); } catch { /* Sin permiso para guardar, se sigue al navegador. */ }
+        raiz.dataset.tema = elegido ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+      }
+    </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(datosEstructurados)} />
   </head>
   <body>
     <a class="saltar boton" href="#contenido">{textos.saltarAlContenido}</a>
     <slot />
+    <script>
+      import '../guiones/aparecer';
+    </script>
   </body>
 </html>

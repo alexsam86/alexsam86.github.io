@@ -1,0 +1,220 @@
+---
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+/**
+ * Santiago con la cordillera detrás, dibujado con polígonos. Los colores salen de variables que cambian según la
+ * hora de allá (paisaje.ts): la forma se calcula una sola vez, al compilar.
+ */
+interface Propiedades { idioma: Idioma }
+const textos = obtenerTextos((Astro.props as Propiedades).idioma);
+
+type Punto = [horizontal: number, vertical: number];
+const SUELO = 448;
+
+/** Azar con semilla, para que el dibujo sea siempre el mismo. */
+let semilla = 7919;
+const azar = (): number => {
+  semilla = (semilla * 48271) % 2147483647;
+  return semilla / 2147483647;
+};
+const redondear = (valor: number): number => Math.round(valor * 10) / 10;
+const enTexto = (puntos: Punto[]): string => puntos.map(([horizontal, vertical]) => `${redondear(horizontal)},${redondear(vertical)}`).join(' ');
+const entre = (inicio: Punto, final: Punto, avance: number): Punto => [inicio[0] + (final[0] - inicio[0]) * avance, inicio[1] + (final[1] - inicio[1]) * avance];
+
+/** Un perfil va alternando valle y cumbre. De cada cumbre salen su nieve y la cara que queda en sombra. */
+function tallarCordillera(perfil: Punto[], cuantaNieve: number) {
+  const cumbres = perfil.slice(1, -1).filter((_, posicion) => posicion % 2 === 0);
+  return {
+    cuerpo: enTexto([[-60, SUELO], ...perfil, [1260, SUELO]]),
+    cumbres: cumbres.map((cumbre) => {
+      const posicion = perfil.indexOf(cumbre);
+      const valleIzquierdo = perfil[posicion - 1];
+      const valleDerecho = perfil[posicion + 1];
+      const bordeIzquierdo = entre(cumbre, valleIzquierdo, cuantaNieve);
+      const bordeDerecho = entre(cumbre, valleDerecho, cuantaNieve * 0.86);
+      const caida = Math.max(6, (Math.min(valleIzquierdo[1], valleDerecho[1]) - cumbre[1]) * 0.16);
+      const dientes = [0.14, 0.28, 0.44, 0.58, 0.72, 0.86].map((avance, diente): Punto => {
+        const punto = entre(bordeDerecho, bordeIzquierdo, avance);
+        return [punto[0], punto[1] + (diente % 2 === 0 ? caida : -caida * 0.7)];
+      });
+      return {
+        nieve: enTexto([cumbre, bordeDerecho, ...dientes, bordeIzquierdo]),
+        sombra: enTexto([cumbre, valleDerecho, [cumbre[0] + (valleDerecho[0] - cumbre[0]) * 0.22, valleDerecho[1] + 26], [cumbre[0] + 5, cumbre[1] + (valleDerecho[1] - cumbre[1]) * 0.5]]),
+      };
+    }),
+  };
+}
+
+const cordilleraLejana = tallarCordillera(
+  [[-60, 330], [20, 268], [92, 312], [176, 244], [250, 296], [334, 236], [404, 288], [476, 240], [548, 284], [622, 214], [676, 262], [742, 186], [812, 256], [858, 226], [908, 270], [986, 190], [1052, 252], [1118, 216], [1180, 262], [1230, 232], [1260, 250]],
+  0.52,
+);
+const cordilleraCercana = tallarCordillera(
+  [[-60, 384], [44, 330], [140, 372], [232, 316], [330, 366], [430, 322], [524, 372], [610, 312], [694, 362], [774, 304], [866, 352], [948, 298], [1034, 358], [1110, 318], [1190, 362], [1240, 338], [1260, 346]],
+  0.34,
+);
+
+interface Edificio { izquierda: number; ancho: number; cima: number; tono: 'claro' | 'medio' | 'oscuro' }
+const edificios: Edificio[] = [
+  // Fila de atrás
+  ...[[-20, 46, 384], [30, 38, 366], [74, 52, 392], [132, 34, 356], [172, 48, 380], [226, 40, 368], [272, 56, 390], [334, 36, 352], [376, 46, 376], [428, 40, 360], [474, 54, 386], [534, 38, 364], [578, 44, 380], [628, 36, 370], [868, 34, 356], [1132, 36, 318], [1172, 44, 344]].map(([izquierda, ancho, cima]): Edificio => ({ izquierda, ancho, cima, tono: 'claro' })),
+  ...[[4, 40, 402], [58, 36, 388], [104, 46, 408], [156, 38, 394], [204, 44, 410], [252, 36, 392], [300, 42, 406], [350, 40, 390], [402, 44, 410], [452, 36, 396], [500, 46, 408], [556, 40, 394], [604, 42, 412], [922, 30, 372], [1046, 24, 340], [1150, 40, 366]].map(([izquierda, ancho, cima]): Edificio => ({ izquierda, ancho, cima, tono: 'medio' })),
+  ...[[-14, 50, 422], [40, 58, 414], [104, 44, 426], [152, 62, 418], [220, 48, 428], [274, 56, 416], [336, 46, 426], [388, 60, 420], [454, 44, 428], [504, 58, 416], [568, 46, 426], [620, 52, 420], [896, 36, 404], [984, 30, 396], [1132, 30, 398], [1176, 44, 410]].map(([izquierda, ancho, cima]): Edificio => ({ izquierda, ancho, cima, tono: 'oscuro' })),
+];
+
+/** Todas las ventanas van en dos trazos, encendidas y apagadas, para no llenar la página de rectángulos. */
+const ventanas = { encendidas: '', apagadas: '' };
+const abrirVentanas = (izquierda: number, ancho: number, cima: number, base: number, probabilidad: number): void => {
+  const columnas = Math.floor((ancho - 6) / 8);
+  const sobra = (ancho - columnas * 8 + 4) / 2;
+  for (let vertical = cima + 7; vertical < base - 8; vertical += 10) {
+    for (let columna = 0; columna < columnas; columna += 1) {
+      const trazo = `M${redondear(izquierda + sobra + columna * 8)} ${vertical}h4v5h-4z`;
+      if (azar() < probabilidad) ventanas.encendidas += trazo;
+      else if (azar() < 0.72) ventanas.apagadas += trazo;
+    }
+  }
+};
+for (const edificio of edificios) abrirVentanas(edificio.izquierda, edificio.ancho, edificio.cima, SUELO, 0.3);
+abrirVentanas(958, 26, 330, SUELO, 0.35);
+
+/** La bandera flamea: cada cuadro de la animación mueve el paño con la misma onda, que crece al alejarse del mástil. */
+const TELA = { ancho: 60, alto: 40, cuadros: 10, tramos: 10 };
+const ondular = (horizontal: number, fase: number): number => 5.2 * (horizontal / TELA.ancho) * Math.sin(Math.PI * 2 * (horizontal / 46 - fase));
+const franja = (izquierda: number, derecha: number, arriba: number, abajo: number, fase: number): string => {
+  const horizontales = Array.from({ length: TELA.tramos + 1 }, (_, tramo) => izquierda + ((derecha - izquierda) * tramo) / TELA.tramos);
+  const borde = [...horizontales.map((horizontal): Punto => [horizontal, arriba + ondular(horizontal, fase)]), ...horizontales.reverse().map((horizontal): Punto => [horizontal, abajo + ondular(horizontal, fase)])];
+  return `M${enTexto(borde)}z`;
+};
+const estrellaDeLaTela = (fase: number): string => {
+  const puntas = Array.from({ length: 10 }, (_, punta): Punto => {
+    const angulo = (punta * Math.PI) / 5 - Math.PI / 2;
+    const radio = punta % 2 === 0 ? 5 : 1.91;
+    const horizontal = 10 + Math.cos(angulo) * radio;
+    return [horizontal, 10 + Math.sin(angulo) * radio + ondular(horizontal, fase)];
+  });
+  return `M${enTexto(puntas)}z`;
+};
+const fases = Array.from({ length: TELA.cuadros + 1 }, (_, cuadro) => cuadro / TELA.cuadros);
+const partesDeLaBandera = [
+  { color: '#ffffff', cuadros: fases.map((fase) => franja(0, 60, 0, 20, fase)) },
+  { color: '#d52b1e', cuadros: fases.map((fase) => franja(0, 60, 20, 40, fase)) },
+  { color: '#0039a6', cuadros: fases.map((fase) => franja(0, 20, 0, 20, fase)) },
+  { color: '#ffffff', cuadros: fases.map(estrellaDeLaTela) },
+];
+
+const estrellas = Array.from({ length: 46 }, () => ({ horizontal: redondear(azar() * 1200), vertical: redondear(40 + azar() * 190), radio: redondear(0.7 + azar() * 1.1), pausa: redondear(azar() * 5) }));
+const arboles = Array.from({ length: 30 }, (_, posicion) => ({ horizontal: 640 + posicion * 19.5 + azar() * 8, alto: 13 + azar() * 13, esRedondo: azar() > 0.45 }));
+---
+<svg class="paisaje" viewBox="0 0 1200 460" preserveAspectRatio="xMaxYMax slice" role="img" aria-label={textos.paisaje} data-dibujo>
+  <defs>
+    <radialGradient id="resplandor"><stop offset="0" stop-color="var(--astro)" stop-opacity="0.85" /><stop offset="0.35" stop-color="var(--astro)" stop-opacity="0.32" /><stop offset="1" stop-color="var(--astro)" stop-opacity="0" /></radialGradient>
+  </defs>
+
+  <g class="estrellas">{estrellas.map((estrella) => <circle cx={estrella.horizontal} cy={estrella.vertical} r={estrella.radio} style={`animation-delay:-${estrella.pausa}s`} />)}</g>
+  <g class="astro"><circle r="96" fill="url(#resplandor)" /><circle class="disco" r="23" /><path class="luna" d="M3-22.8A23 23 0 1 0 22.6 4.3 19.5 19.5 0 0 1 3-22.8z" /></g>
+  <g class="nubes">
+    <path class="nube" d="M90 196h96a15 15 0 0 0 2-30 25 25 0 0 0-46-9 18 18 0 0 0-32 9 15 15 0 0 0-20 30z" />
+    <path class="nube segunda" d="M560 186h78a12 12 0 0 0 1-24 20 20 0 0 0-37-7 15 15 0 0 0-26 8 12 12 0 0 0-16 23z" />
+    <path class="nube tercera" d="M1010 176h70a11 11 0 0 0 1-22 18 18 0 0 0-33-6 13 13 0 0 0-23 7 11 11 0 0 0-15 21z" />
+  </g>
+  <path class="condor" d="M0 0c7-6 15-6 20-1 2-2 5-2 7 0 5-5 13-5 20 1-8-2-14 0-18 4-3 2-8 2-11 0C14 0 8-2 0 0z" />
+
+  <g class="capa" style="--profundidad:3">
+    <polygon class="lejos" points={cordilleraLejana.cuerpo} />
+    {cordilleraLejana.cumbres.map((cumbre) => <Fragment><polygon class="nieve" points={cumbre.nieve} /><polygon class="sombra" points={cumbre.sombra} /></Fragment>)}
+  </g>
+  <g class="capa" style="--profundidad:6">
+    <polygon class="cerca" points={cordilleraCercana.cuerpo} />
+    {cordilleraCercana.cumbres.map((cumbre) => <Fragment><polygon class="nieve tenue" points={cumbre.nieve} /><polygon class="sombra" points={cumbre.sombra} /></Fragment>)}
+  </g>
+
+  <!-- Cerro San Cristóbal, con la Virgen en la cima -->
+  <g class="capa" style="--profundidad:9">
+    <path class="cerro" d="M470 448 566 404l58-20 52-28 40-8 46 12 62 34 60 22 60 32z" />
+    <path class="sombra" d="M716 348l46 12 62 34 60 22 60 32H760l-30-52z" />
+    <path class="nieve" d="M713.5 348v-9l1.5-5a2.2 2.2 0 1 1 2.6 0l1.5 5v9z" />
+  </g>
+
+  <g class="capa" style="--profundidad:13">
+    {(['claro', 'medio', 'oscuro'] as const).map((tono) => (
+      <path class={tono} d={edificios.filter((edificio) => edificio.tono === tono).map((edificio) => `M${edificio.izquierda} ${SUELO}V${edificio.cima}h${edificio.ancho}V${SUELO}z`).join('')} />
+    ))}
+
+    <!-- Torre Entel -->
+    <path class="medio" d="M903 448V342h12v106z" /><path class="claro" d="M898 342v-34h22v34z" /><path class="oscuro" d="M897 314h24v4h-24zM897 324h24v4h-24zM897 334h24v4h-24zM908 308v-26h2v26z" />
+    <!-- Torre Telefónica -->
+    <path class="torre" d="M955 448V322h32v126z" /><path class="oscuro" d="M959 322v-22h5v22z" />
+    <!-- Titanium La Portada -->
+    <path class="claro" d="M1004 448V288c3-22 14-34 34-40v200z" /><path class="medio" d="M1038 448V248l8 6v194z" />
+    <!-- Gran Torre Santiago -->
+    <path class="torre" d="M1066 448l4-226h48l4 226z" />
+    <path class="reflejo" d="M1070 222h14l-3 226h-15z" />
+    <path class="lineas" d="M1076.5 224v222M1084.5 224v222M1092.5 224v222M1100.5 224v222M1108.5 224v222M1067 260h54M1067 300h54M1066 340h55M1066 380h56M1066 420h56" />
+    <path class="corona" d="M1070.5 222l1.5-26h44l1.5 26M1078 222v-25M1086 222v-26M1094 222v-26M1102 222v-26M1110 222v-25M1071 212h46" />
+    <circle class="baliza" cx="1094" cy="194" r="2.6" />
+
+    <path class="apagadas" d={ventanas.apagadas} />
+    <path class="encendidas" d={ventanas.encendidas} />
+  </g>
+
+  <g class="capa" style="--profundidad:17">
+    <!-- La Moneda y la bandera del Bicentenario -->
+    <path class="palacio" d="M728 448v-26h42v-5h36v5h42v26z" />
+    <path class="oscuro" d="M738 430h4v10h-4zM748 430h4v10h-4zM758 430h4v10h-4zM814 430h4v10h-4zM824 430h4v10h-4zM834 430h4v10h-4zM784 432a4 4 0 0 1 8 0v16h-8zM774 428h3v14h-3zM799 428h3v14h-3z" />
+    <path class="mastil" d="M786.5 417V250h3v167z" /><circle class="mastil" cx="788" cy="248" r="3" />
+    <g transform="translate(789.5 253)">
+      {partesDeLaBandera.map((parte) => (
+        <path fill={parte.color} d={parte.cuadros[0]}><animate attributeName="d" dur="1.7s" repeatCount="indefinite" values={parte.cuadros.join(';')} /></path>
+      ))}
+    </g>
+    <path class="suelo" d="M-60 448h1320v30H-60z" />
+    {arboles.map((arbol) => arbol.esRedondo
+      ? <circle class="arbol" cx={redondear(arbol.horizontal)} cy={redondear(SUELO - arbol.alto * 0.45)} r={redondear(arbol.alto * 0.55)} />
+      : <polygon class="arbol" points={enTexto([[arbol.horizontal - arbol.alto * 0.34, SUELO + 2], [arbol.horizontal, SUELO - arbol.alto * 1.25], [arbol.horizontal + arbol.alto * 0.34, SUELO + 2]])} />)}
+  </g>
+</svg>
+
+<style>
+  .paisaje { display: block; width: 100%; height: 100%; }
+  .paisaje :is(path, polygon, circle) { transition: fill 1.4s ease, stroke 1.4s ease, opacity 1.4s ease; }
+  .capa { translate: calc(var(--mirada-horizontal, 0) * var(--profundidad) * -1px) calc(var(--mirada-vertical, 0) * var(--profundidad) * -0.4px); transition: translate 900ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+
+  .lejos { fill: var(--cordillera-lejana); }
+  .cerca { fill: var(--cordillera-cercana); }
+  .nieve { fill: var(--nieve); }
+  .tenue { opacity: 0.72; }
+  .sombra { fill: var(--sombra); opacity: 0.24; }
+  .cerro { fill: var(--cerro); }
+  .claro { fill: var(--edificio-claro); }
+  .medio { fill: var(--edificio-medio); }
+  .oscuro { fill: var(--edificio-oscuro); }
+  .torre { fill: var(--torre); }
+  .reflejo { fill: #fff; opacity: 0.16; }
+  .lineas { fill: none; stroke: #fff; stroke-width: 0.8; opacity: 0.26; }
+  .corona { fill: none; stroke: var(--torre); stroke-width: 1.6; }
+  .palacio { fill: var(--palacio); }
+  .mastil { fill: var(--mastil); }
+  .suelo { fill: var(--suelo); }
+  .arbol { fill: var(--arbol); }
+  .apagadas { fill: #fff; opacity: var(--ventanas-apagadas); }
+  .encendidas { fill: var(--ventana); }
+
+  .astro { translate: var(--astro-horizontal) var(--astro-vertical); transition: translate 1.8s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  .disco { fill: var(--astro); opacity: calc(1 - var(--luna)); }
+  .luna { fill: var(--astro); opacity: var(--luna); }
+  .estrellas { opacity: var(--estrellas); transition: opacity 1.4s; }
+  .estrellas circle { fill: #fff; animation: titilar 4.5s ease-in-out infinite; }
+  @keyframes titilar { 50% { opacity: 0.25; } }
+  .nubes { opacity: var(--nubes); transition: opacity 1.4s; }
+  .nube { fill: #fff; animation: derivar 70s ease-in-out infinite alternate; }
+  .segunda { animation-duration: 95s; animation-direction: alternate-reverse; }
+  .tercera { animation-duration: 82s; }
+  @keyframes derivar { from { translate: -40px 0; } to { translate: 90px 0; } }
+  .condor { fill: var(--condor); offset-path: path('M1240 210C1080 150 940 260 780 196S470 150 300 214 40 170 -80 190'); offset-rotate: 0deg; animation: planear 46s linear infinite; }
+  @keyframes planear { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .baliza { fill: #ff5a4a; opacity: 0; }
+  :global([data-momento='noche']) .baliza, :global([data-momento='atardecer']) .baliza { animation: baliza 2.4s ease-in-out infinite; }
+  @keyframes baliza { 50% { opacity: 1; } }
+</style>

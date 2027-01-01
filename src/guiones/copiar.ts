@@ -1,9 +1,16 @@
+export {};
+
 document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((boton) => {
-  const textoOriginal = boton.textContent;
+  const texto = boton.querySelector<HTMLElement>('[data-texto]')!;
+  const textoOriginal = texto.textContent;
   boton.hidden = !navigator.clipboard;
   boton.addEventListener('click', async () => {
     await navigator.clipboard.writeText(boton.dataset.copiar!);
-    boton.textContent = boton.dataset.textoCopiado!;
-    setTimeout(() => { boton.textContent = textoOriginal; }, 2000);
+    texto.textContent = texto.dataset.textoCopiado!;
+    boton.setAttribute('data-copiado', '');
+    setTimeout(() => {
+      texto.textContent = textoOriginal;
+      boton.removeAttribute('data-copiado');
+    }, 2000);
   });
 });

@@ -1,4 +1,4 @@
-orden: 6
+orden: 5
 titulo:
   es: Tienda de computadores
   en: Computer Shop
@@ -9,8 +9,8 @@ bajada:
   es: Catálogo, comparador y carrito
   en: Catalogue, comparison and cart
 resumen:
-  es: Una tienda de computadores armados que dibuja cada equipo con las piezas que trae.
-  en: A shop for assembled computers that draws each one from the parts inside it.
+  es: Una aplicación móvil para comprar computadores armados. Dibuja cada equipo con las piezas que trae.
+  en: A mobile app to buy assembled computers. It draws each one from the parts inside it.
 queResuelve:
   es: Comparar computadores por una lista de piezas es difícil si no sabes para qué sirve cada una. La tienda explica cada pieza, la señala en el dibujo del equipo y permite comparar hasta tres lado a lado.
   en: Comparing computers by a parts list is hard if you do not know what each part does. The shop explains every part, points it out in the drawing and lets you compare up to three side by side.
@@ -108,27 +108,71 @@ decisiones:
   - Before confirming, every product is read again, in case the price or stock changed while it was in the cart.
   - The demo asks for no passwords. A real shop has to check the session and permissions on the server.
 estado:
-  es: La primera versión es de 2022, de la carrera, y es la que está en GitHub. El diseño, el comparador y los pedidos son de 2026.
-  en: The first version is from 2022, during my degree, and is the one on GitHub. The design, the comparison and the orders are from 2026.
+  es: La primera versión es de 2022, del ramo de aplicaciones móviles, y es la que está en GitHub. El diseño, el comparador y los pedidos son de 2026.
+  en: The first version is from 2022, for my mobile apps course, and is the one on GitHub. The design, the comparison and the orders are from 2026.
 nota:
   es: La marca, los precios y el stock son inventados.
   en: The brand, prices and stock are made up.
+antes:
+  es: 'Antes hice Mundo Verde, una tienda de jardinería en la web.'
+  en: 'Before this I made Mundo Verde, a gardening shop on the web.'
+historia:
+- cuando:
+    es: 'Junio de 2022'
+    en: 'June 2022'
+  nombre:
+    es: 'Mundo Verde'
+    en: 'Mundo Verde'
+  relato:
+    es: 'Una tienda de jardinería en la web, con carrito, ofertas y donaciones. Django y MySQL, entre tres.'
+    en: 'A gardening shop on the web, with a cart, offers and donations. Django and MySQL, built by three of us.'
+- cuando:
+    es: 'Fines de 2022'
+    en: 'Late 2022'
+  nombre:
+    es: 'La tienda en el celular'
+    en: 'The shop on the phone'
+  relato:
+    es: 'Otra tienda, ahora como aplicación móvil con Angular e Ionic.'
+    en: 'Another shop, this time as a mobile app with Angular and Ionic.'
+- cuando:
+    es: '2026, hoy'
+    en: '2026, today'
+  nombre:
+    es: 'El rediseño'
+    en: 'The redesign'
+  relato:
+    es: 'Diseño nuevo, comparador y pedidos.'
+    en: 'New design, product comparison and orders.'
 tecnologias:
 - TypeScript
 - Angular
 - Ionic
 - RxJS
 - SVG
+areas:
+- desarrollo
+tipos:
+- movil
+- web
 lenguajes:
 - TypeScript
 fondo: '#ff7a1a'
 tinta: '#20242b'
+noche:
+  fondo: '#853707'
+  tinta: '#ffeadb'
 disposicion: pantalla
 capturas:
 - archivo: ../../imagenes/tienda/catalogo.webp
   descripcion:
     es: Catálogo con filtros por uso, presupuesto y memoria
     en: Catalogue with filters by use, budget and memory
+- archivo: ../../imagenes/tienda/celular.webp
+  vertical: true
+  descripcion:
+    es: La tienda en el teléfono
+    en: The shop on a phone
 - archivo: ../../imagenes/tienda/producto.webp
   descripcion:
     es: Cada pieza se señala en el dibujo del equipo

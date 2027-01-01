@@ -1,17 +1,18 @@
 ---
 import { Image } from 'astro:assets';
-import type { Proyecto } from '../datos/proyectos';
+import { coloresDe, type Proyecto } from '../datos/proyectos';
 import type { Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
+import Icono from './Icono.astro';
 
 interface Propiedades { proyecto: Proyecto; idioma: Idioma }
 const { proyecto, idioma } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
-const { capturas, titulo, fondo } = proyecto.data;
+const { capturas, titulo } = proyecto.data;
 const todasVerticales = capturas.length > 0 && capturas.every((captura) => captura.vertical);
 ---
 {capturas.length > 0 && (
-  <section class:list={['galeria', { vertical: todasVerticales }]} style={`--fondo:${fondo}`} aria-label={`${textos.capturas}: ${titulo[idioma]}`} data-galeria>
+  <section class:list={['galeria', 'color-propio', { vertical: todasVerticales }]} style={coloresDe(proyecto)} aria-label={`${textos.capturas}: ${titulo[idioma]}`} data-galeria>
     <ul class="tira" tabindex="0" data-tira>
       {capturas.map((captura) => (
         <li class:list={{ alta: captura.vertical }}>
@@ -24,9 +25,9 @@ const todasVerticales = capturas.length > 0 && capturas.every((captura) => captu
     </ul>
     {capturas.length > 1 && (
       <div class="controles" hidden data-controles>
-        <button type="button" data-anterior>{textos.anterior}</button>
+        <button type="button" aria-label={textos.anterior} data-anterior><Icono nombre="izquierda" /></button>
         <span aria-live="polite" data-posicion data-de={textos.de}></span>
-        <button type="button" data-siguiente>{textos.siguiente}</button>
+        <button type="button" aria-label={textos.siguiente} data-siguiente><Icono nombre="derecha" /></button>
       </div>
     )}
   </section>
@@ -37,16 +38,18 @@ const todasVerticales = capturas.length > 0 && capturas.every((captura) => captu
   .tira { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .tira::-webkit-scrollbar { display: none; }
   .tira:focus-visible { outline-offset: -4px; box-shadow: none; }
-  li { flex: 0 0 100%; scroll-snap-align: center; display: grid; align-items: end; padding: clamp(0.75rem, 2.5vw, 2rem); }
+  li { flex: 0 0 100%; scroll-snap-align: center; display: grid; align-items: center; padding: clamp(0.75rem, 2.5vw, 2rem); }
   figure { display: grid; gap: 0.75rem; justify-items: center; }
-  img { width: 100%; max-height: 54vh; object-fit: contain; border-radius: 4px; }
+  :global(.con-movimiento) figure { animation: brotar 1200ms 420ms var(--resorte) backwards; }
+  img { width: 100%; max-height: 54vh; object-fit: contain; border-radius: 10px; }
   .alta img { width: auto; height: 50vh; max-height: 34rem; border-radius: 1.4rem; }
   .vertical li { flex-basis: auto; min-width: min(100%, 20rem); }
-  figcaption { max-width: 38rem; padding: 0.35rem 0.75rem; font-size: 0.9375rem; line-height: 1.4; text-align: center; color: var(--tinta); background: #fff; border-radius: 4px; }
-  .controles { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 0 1rem 1rem; }
+  figcaption { max-width: 38rem; padding: 0.4rem 0.9rem; font-size: 0.9375rem; line-height: 1.4; text-align: center; color: var(--tinta); background: color-mix(in srgb, var(--superficie) 92%, transparent); border-radius: 10px; }
+  .controles { display: flex; justify-content: center; align-items: center; gap: 0.7rem; padding: 0 1rem 1.3rem; }
   .controles[hidden] { display: none; }
-  .controles span { min-width: 4rem; padding: 0.35rem 0.5rem; text-align: center; font-size: 0.9375rem; font-variant-numeric: tabular-nums; background: #fff; color: var(--tinta); border-radius: 4px; }
-  .controles button { min-width: 7rem; min-height: 2.75rem; font-weight: 640; color: var(--tinta); background: #fff; border: 0; border-radius: var(--radio); }
-  .controles button:hover { background: var(--panel); }
+  .controles span { min-width: 5rem; padding: 0.45rem 0.8rem; text-align: center; font-size: 0.9375rem; font-weight: 640; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--superficie) 92%, transparent); color: var(--tinta); border-radius: 10px; }
+  .controles button { display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--tinta); background: color-mix(in srgb, var(--superficie) 92%, transparent); border: 0; border-radius: 50%; transition: background-color 250ms, color 250ms, opacity 300ms, scale 600ms var(--resorte-vivo); }
+  .controles button:hover:not(:disabled) { color: var(--sobre-lampara); background: var(--lampara); scale: 1.1; }
+  .controles button:active:not(:disabled) { scale: 0.92; }
   .controles button:disabled { opacity: 0.45; cursor: default; }
 </style>

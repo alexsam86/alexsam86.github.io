@@ -1,4 +1,4 @@
-orden: 4
+orden: 10
 titulo:
   es: KentFoods
   en: KentFoods
@@ -106,22 +106,60 @@ decisiones:
   - Dimensions load before the orders table, so every sale finds its data.
   - Time is its own dimension, with day, month and year, so grouping needs no date maths in each query.
 estado:
-  es: La carga y el cubo son de 2023, de la carrera. El explorador lo agregué en 2026.
-  en: The loading package and the cube are from 2023, during my degree. I added the explorer in 2026.
+  es: La carga y el cubo son de 2023, del ramo de inteligencia de negocios. El explorador lo agregué en 2026.
+  en: The loading package and the cube are from 2023, for my business intelligence course. I added the explorer in 2026.
 nota:
   es: El explorador usa los nombres de tablas y columnas del modelo real, con datos inventados.
   en: The explorer uses the table and column names of the real model, with made-up data.
+antes:
+  es: 'Antes modelé en Oracle los viajes y boletos de una empresa de buses.'
+  en: 'Before this I modelled the trips and tickets of a bus company in Oracle.'
+historia:
+- cuando:
+    es: '2021'
+    en: '2021'
+  nombre:
+    es: 'Empresa de buses'
+    en: 'Bus company'
+  relato:
+    es: 'Viajes, boletos y conductores en 16 tablas de Oracle. Lo hicimos entre tres.'
+    en: 'Trips, tickets and drivers in 16 Oracle tables. Three of us built it.'
+- cuando:
+    es: '2023'
+    en: '2023'
+  nombre:
+    es: 'La carga y el cubo'
+    en: 'The load and the cube'
+  relato:
+    es: 'SQL Server, SSIS y SSAS para el ramo de inteligencia de negocios, donde también usé Power BI.'
+    en: 'SQL Server, SSIS and SSAS for the business intelligence course, where I also used Power BI.'
+- cuando:
+    es: '2026, hoy'
+    en: '2026, today'
+  nombre:
+    es: 'El explorador'
+    en: 'The explorer'
+  relato:
+    es: 'Una página para hacerle preguntas a esos datos sin instalar nada.'
+    en: 'A page to ask those data questions without installing anything.'
 tecnologias:
 - SQL Server
 - SSIS
 - SSAS
 - T-SQL
 - JavaScript
+areas:
+- datos
+tipos:
+- web
 lenguajes:
 - SQL
 - JavaScript
 fondo: '#f7e3ab'
 tinta: '#12382a'
+noche:
+  fondo: '#4a3c12'
+  tinta: '#fdf0c9'
 disposicion: pantalla
 diagrama: estrella
 capturas:

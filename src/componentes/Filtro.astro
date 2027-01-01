@@ -1,0 +1,113 @@
+---
+import { areas, lenguajes, tipos, type Lenguaje, type Mencion } from '../datos/clasificacion';
+import type { Proyecto } from '../datos/proyectos';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+import Icono, { iconosDeAreas, type NombreDeIcono } from './Icono.astro';
+
+/** Tres preguntas que se combinan. Cuentan los proyectos y también las menciones de más abajo. */
+interface Propiedades { idioma: Idioma; proyectos: Proyecto[]; menciones: Mencion[] }
+const { idioma, proyectos, menciones } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma);
+const piezas = [...proyectos.map((proyecto) => proyecto.data), ...menciones];
+const coloresDeLenguajes: Partial<Record<Lenguaje, string>> = { 'C#': '#178600', Python: '#3572a5', SQL: '#e38c00', JavaScript: '#e8cf2e', TypeScript: '#3178c6', Java: '#b07219', 'C++': '#f34b7d' };
+
+interface Opcion { valor: string; texto: string; cuantas: number; icono?: NombreDeIcono; color?: string }
+interface Grupo { nombre: string; pregunta: string; todas: string; opciones: Opcion[] }
+const grupos: Grupo[] = [
+  {
+    nombre: 'area',
+    pregunta: textos.queAreaTeInteresa,
+    todas: textos.todas,
+    opciones: areas.map((area) => ({ valor: area, texto: textos.areas[area], icono: iconosDeAreas[area], cuantas: piezas.filter((pieza) => pieza.areas.includes(area)).length })),
+  },
+  {
+    nombre: 'tipo',
+    pregunta: textos.queQuieresVer,
+    todas: textos.todo,
+    opciones: tipos.map((tipo) => ({ valor: tipo, texto: textos.tipos[tipo], icono: tipo, cuantas: piezas.filter((pieza) => pieza.tipos.includes(tipo)).length })),
+  },
+  {
+    nombre: 'lenguaje',
+    pregunta: textos.conQueLenguaje,
+    todas: textos.cualquiera,
+    opciones: lenguajes.flatMap((lenguaje) => {
+      const color = coloresDeLenguajes[lenguaje];
+      return color ? [{ valor: lenguaje, texto: lenguaje, color, cuantas: piezas.filter((pieza) => pieza.lenguajes.includes(lenguaje)).length }] : [];
+    }),
+  },
+];
+---
+<div class="filtro" data-filtro hidden>
+  <div class="preguntas">
+    {grupos.map((grupo) => (
+      <div class="fila">
+        <p id={`filtro-${grupo.nombre}`}>{grupo.pregunta}</p>
+        <div class={`opciones ${grupo.nombre}`} role="group" aria-labelledby={`filtro-${grupo.nombre}`} data-grupo={grupo.nombre}>
+          {grupo.nombre === 'area' && <span class="luz" aria-hidden="true" data-luz></span>}
+          <button type="button" aria-pressed="true" data-valor="">{grupo.nombre === 'area' && <Icono nombre="todo" />}{grupo.todas}</button>
+          {grupo.opciones.map((opcion) => (
+            <button type="button" aria-pressed="false" data-valor={opcion.valor} style={opcion.color && `--color:${opcion.color}`}>
+              {opcion.icono && <Icono nombre={opcion.icono} />}{opcion.color && <span class="punto"></span>}{opcion.texto}<small data-cuantas>{opcion.cuantas}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="resultado">
+    <p aria-live="polite" data-resultado data-palabras={JSON.stringify(textos.resultado)}><strong></strong> <span></span></p>
+    <button type="button" hidden data-ver-todos><Icono nombre="cerrar" />{textos.verTodos}</button>
+  </div>
+</div>
+
+<style>
+  .filtro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; margin-bottom: clamp(1rem, 1.8vw, 1.5rem); padding: 0.6rem 0.8rem; background: color-mix(in srgb, var(--superficie) 62%, transparent); border: 1.5px solid color-mix(in srgb, var(--tono) 22%, transparent); border-radius: 20px; }
+  .filtro[hidden] { display: none; }
+  .preguntas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; min-width: 0; }
+  .fila { display: flex; align-items: center; gap: 0.3rem 0.9rem; min-width: 0; }
+  .fila > p { flex: none; width: 10.6rem; font-size: 0.9688rem; font-weight: 640; line-height: 1.2; }
+  .opciones { position: relative; display: flex; gap: 0.25rem; min-width: 0; }
+  .filtro button { position: relative; display: flex; align-items: center; gap: 0.45rem; min-height: 2.45rem; padding: 0 0.75rem; font-size: 0.9688rem; font-weight: 620; white-space: nowrap; background: none; border: 0; border-radius: 12px; transition: background-color 250ms, color 350ms, opacity 400ms, scale 300ms var(--suavidad), box-shadow 300ms; }
+  .filtro button:active { scale: 0.95; }
+  .filtro button:hover { background: color-mix(in srgb, var(--tono) 13%, transparent); }
+  .filtro button :global(.icono) { width: 1.2em; height: 1.2em; transition: rotate 700ms var(--resorte-vivo), scale 700ms var(--resorte-vivo); }
+  .filtro button:hover :global(.icono) { rotate: -9deg; scale: 1.12; }
+  small { min-width: 1.35rem; padding: 0.06rem 0.3rem; font-size: 0.8125rem; font-weight: 660; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.35; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 7px; }
+  /* La misma luz de la barra: se desliza hasta el área que elegiste. */
+  .luz { position: absolute; left: 0; top: 0; width: var(--luz-ancho, 0); height: 100%; background: var(--lampara); border-radius: 12px; box-shadow: 0 6px 14px -8px rgb(217 140 10 / 0.9); translate: var(--luz-inicio, 0) 0; transition: translate 950ms var(--resorte), width 950ms var(--resorte); }
+  .area button[aria-pressed='true'] { color: var(--sobre-lampara); }
+  .area button[aria-pressed='true']:hover { background: none; }
+  :is(.tipo, .lenguaje) button[aria-pressed='true'] { background: var(--resalte); box-shadow: inset 0 0 0 2px var(--color, color-mix(in srgb, var(--tinta) 78%, transparent)), 0 5px 12px -8px color-mix(in srgb, var(--oscuridad) 60%, transparent); }
+  .punto { width: 0.7rem; height: 0.7rem; background: var(--color); border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(14 37 48 / 0.2); transition: scale 700ms var(--resorte-vivo); }
+  .lenguaje button:hover .punto { scale: 1.35; }
+  /* No calza con lo ya elegido. Se puede tocar igual: entonces manda esta opción y se suelta la otra. */
+  .filtro button[data-sin-calce] { opacity: 0.46; }
+
+  .resultado { display: grid; justify-items: end; gap: 0.45rem; min-width: 8.6rem; padding-right: 0.3rem; line-height: 1.25; text-align: right; }
+  .resultado p :global(*) { display: block; }
+  .resultado strong { font-size: 1.125rem; font-weight: 740; font-stretch: 108%; }
+  .resultado span { font-size: 0.9688rem; color: var(--tinta-suave); }
+  .resultado button { min-height: 2.3rem; padding: 0 0.8rem 0 0.55rem; color: var(--contraste); background: var(--tinta); }
+  .resultado button:hover { background: var(--tinta-viva); }
+  .resultado [hidden] { display: none; }
+
+  @media (max-width: 84rem) {
+    .filtro { grid-template-columns: minmax(0, 1fr); }
+    .resultado { grid-auto-flow: column; justify-content: space-between; align-items: center; min-height: 2.3rem; padding: 0 0 0 0.1rem; text-align: left; }
+    .resultado p :global(*) { display: inline; }
+  }
+  @media (max-width: 74rem) {
+    .preguntas { gap: 0.55rem; }
+    .fila { flex-wrap: wrap; }
+    .fila > p { width: 100%; }
+    .opciones { flex-wrap: wrap; }
+  }
+  @media (max-width: 46rem) {
+    .filtro { gap: 0.65rem; padding: 0.8rem 0 0.7rem 0.8rem; }
+    /* En el teléfono las opciones se deslizan de lado; la última se asoma cortada para que se note. */
+    .opciones { flex-wrap: nowrap; width: 100%; padding-right: 0.8rem; overflow-x: auto; scrollbar-width: none; }
+    .filtro button { min-height: 2.75rem; }
+    .resultado { padding-right: 0.8rem; min-height: 2.75rem; }
+  }
+</style>

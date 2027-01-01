@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import faro from '../imagenes/iced-island/faro.webp';
+import BanderaDeChile from './BanderaDeChile.astro';
 import FormularioDeContacto from './FormularioDeContacto.astro';
+import Icono from './Icono.astro';
 import { contacto } from '../datos/perfil';
 import { rutaInterna, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
@@ -11,29 +13,37 @@ const { idioma } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
 ---
 <section class="contacto" id="contacto" aria-labelledby="titulo-contacto">
-  <div class="texto">
+  <div class="costa">
+    <div class="recorte">
+      <div class="foto">
+        <Image src={faro} alt={textos.faroDescripcion} widths={[640, 1280]} sizes="(max-width: 64rem) 100vw, 50vw" />
+        <span class="noche"></span>
+      </div>
+    </div>
+    <div class="foto" aria-hidden="true">
+      <span class="giro"><span class="rayo"></span></span>
+      <span class="destello"></span>
+    </div>
+  </div>
+  <div class="texto" data-aparece>
     <h2 id="titulo-contacto">{textos.hablemos}</h2>
     <p class="bajada">{textos.hablemosDetalle}</p>
-    <p class="correo"><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></p>
-    <p class="acciones">
-      <button type="button" class="boton boton-claro" hidden data-abrir-contacto>{textos.enviarMensaje}</button>
-      <a class="boton boton-claro" href={contacto.whatsapp}>WhatsApp</a>
-      <a class="boton boton-claro" href={`tel:${contacto.telefonoParaMarcar}`} aria-label={`${textos.llamar}: ${contacto.telefono}`}>{textos.llamar}</a>
-      <a class="boton boton-claro" href={contacto.linkedin}>LinkedIn</a>
-    </p>
-    <ul>
-      <li>{contacto.telefono}</li>
-      <li><button type="button" hidden data-copiar={contacto.correo} data-texto-copiado={textos.correoCopiado}>{textos.copiarCorreo}</button></li>
-      <li><a href={rutaInterna(contacto.curriculum[idioma])}>{textos.descargarCurriculum}</a></li>
-      <li><a href={contacto.github}>GitHub</a></li>
+    <ul class="vias">
+      <li hidden data-con-guiones><button class="via" type="button" data-abrir-contacto><Icono nombre="contacto" /><span><strong>{textos.escribirAqui}</strong><small>{textos.escribirAquiDetalle}</small></span></button></li>
+      <li><a class="via" href={contacto.whatsapp}><Icono nombre="chat" /><span><strong>WhatsApp</strong><small>{textos.whatsappDetalle}</small></span></a></li>
+      <li class="con-copia"><a class="via" href={`mailto:${contacto.correo}`}><Icono nombre="correo" /><span><strong>{textos.correo}</strong><small>{contacto.correo}</small></span></a><button class="copiar" type="button" hidden aria-label={`${textos.copiarCorreo}: ${contacto.correo}`} data-copiar={contacto.correo}><Icono nombre="copiar" /><span aria-live="polite" data-texto data-texto-copiado={textos.correoCopiado}>{textos.copiarCorreo}</span></button></li>
+      <li><a class="via" href={`tel:${contacto.telefonoParaMarcar}`}><Icono nombre="telefono" /><span><strong>{textos.llamar}</strong><small>{contacto.telefono}</small></span></a></li>
+      <li><a class="via" href={contacto.linkedin}><Icono nombre="personas" /><span><strong>LinkedIn</strong><small>{textos.linkedinDetalle}</small></span></a></li>
+      <li><a class="via" href={contacto.github}><Icono nombre="codigo" /><span><strong>GitHub</strong><small>{textos.githubDetalle}</small></span></a></li>
+      <li><a class="via" href={rutaInterna(contacto.curriculum[idioma])}><Icono nombre="descargar" /><span><strong>{textos.descargarCurriculum}</strong><small>{textos.curriculumDetalle}</small></span></a></li>
     </ul>
   </div>
-  <Image class="faro" src={faro} alt={textos.faroDescripcion} widths={[640, 1280]} sizes="(max-width: 60rem) 100vw, 50vw" />
 </section>
 
 <footer class="contenedor">
-  <p>{contacto.nombreCompleto}, {contacto.ciudad[idioma]}</p>
+  <p class="origen"><BanderaDeChile />{contacto.nombreCompleto}, {contacto.region[idioma]}</p>
   <p>{textos.pie}</p>
+  <a class="subir" href="#"><Icono nombre="arriba" />{textos.subir}</a>
 </footer>
 <FormularioDeContacto idioma={idioma} />
 
@@ -42,20 +52,68 @@ const textos = obtenerTextos(idioma);
 </script>
 
 <style>
-  .contacto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-inline: var(--margen); overflow: hidden; color: #fff; background: #0a4458; border-radius: 14px; }
-  .texto { display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding: clamp(2.25rem, 5.5vw, 5.5rem) clamp(1.25rem, 4vw, 4rem); }
-  h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); }
-  .bajada { max-width: 30rem; font-size: var(--letra-grande); line-height: 1.45; }
-  .correo { font-size: clamp(1.15rem, 2.1vw, 1.75rem); font-weight: 680; overflow-wrap: anywhere; }
-  .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  [hidden] { display: none; }
-  ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
-  li { padding-block: 0.35rem; }
-  li button { padding: 0; font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; }
-  .faro { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: 50% 0; }
-  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.75rem; font-size: 0.9375rem; color: var(--tinta-suave); }
-  @media (max-width: 60rem) {
-    .contacto { grid-template-columns: 1fr; }
-    .faro { max-height: 26rem; }
+  .contacto {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    margin: var(--separacion) var(--margen) 0;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(120deg, #0b4a61, #07293a 78%);
+    border: 1.5px solid rgb(255 200 69 / 0.5);
+    border-radius: var(--radio-de-recuadro);
+    box-shadow: 0 34px 60px -38px rgb(6 30 46 / 0.95);
+  }
+  .texto { grid-column: 1; grid-row: 1; display: grid; align-content: center; justify-items: start; padding: clamp(1.5rem, 4vw, 3.6rem) clamp(1.1rem, 3.6vw, 3.4rem); }
+  h2 { font-size: clamp(2.4rem, 4.8vw, 4.2rem); }
+  .bajada { max-width: 32rem; margin-top: 0.9rem; font-size: var(--letra-grande); line-height: 1.45; color: #eef5f8; }
+  .vias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); gap: 0.6rem; width: 100%; margin-top: 1.7rem; }
+  .vias [hidden] { display: none; }
+  .via { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.95rem; width: 100%; min-height: 4.1rem; padding: 0.55rem 1.05rem; line-height: 1.3; text-align: left; text-decoration: none; background: rgb(255 255 255 / 0.09); border: 1.5px solid rgb(255 255 255 / 0.2); border-radius: 16px; transition: background-color 300ms, color 300ms, border-color 300ms, translate 700ms var(--resorte-vivo); }
+  .via :global(.icono) { font-size: 1.25rem; transition: rotate 800ms var(--resorte-vivo), scale 800ms var(--resorte-vivo); }
+  .via span { display: grid; min-width: 0; }
+  .via small { overflow: hidden; font-size: 0.9375rem; text-overflow: ellipsis; opacity: 0.84; }
+  .via:hover, .con-copia:hover .via { color: var(--sobre-lampara); background: var(--lampara); border-color: var(--lampara); translate: 0 -3px; }
+  .via:hover :global(.icono) { rotate: -10deg; scale: 1.18; }
+  .con-copia { position: relative; grid-column: 1 / -1; }
+  .con-copia .via { padding-right: 6.6rem; }
+  .con-copia small { overflow-wrap: anywhere; }
+  .copiar { position: absolute; right: 0.6rem; top: 50%; display: flex; align-items: center; gap: 0.4rem; min-height: 2.4rem; padding: 0 0.8rem 0 0.6rem; font-size: 0.9063rem; font-weight: 640; color: var(--sobre-lampara); background: #fff; border: 0; border-radius: 10px; translate: 0 -50%; transition: translate 700ms var(--resorte-vivo); }
+  .con-copia:hover .copiar { translate: 0 calc(-50% - 3px); }
+
+  /*
+   * La foto conserva su proporción aunque se recorte: así la luz queda siempre en la linterna del faro.
+   * El rayo va en una capa aparte, sin recortar, para que alcance a pasar por encima del texto.
+   */
+  .recorte { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+  .costa { position: relative; z-index: -1; grid-column: 2; grid-row: 1; container-type: size; min-height: 20rem; }
+  .foto { position: absolute; left: 50%; top: 0; width: max(100cqw, 177.8cqh); aspect-ratio: 16 / 9; translate: -50% 0; }
+  .foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .noche { position: absolute; inset: 0; background: linear-gradient(#0b2c49, #154a63); mix-blend-mode: multiply; opacity: 0.78; }
+  .destello { position: absolute; left: 50.4%; top: 13.6%; width: 13%; aspect-ratio: 1; background: radial-gradient(#fff6d8, rgb(255 200 69 / 0.75) 22%, rgb(255 200 69 / 0) 68%); border-radius: 50%; translate: -50% -50%; animation: destello 8s ease-in-out infinite; }
+  .giro { position: absolute; left: 50.4%; top: 13.6%; width: 75%; height: 40%; translate: 0 -50%; perspective: 60rem; }
+  .rayo { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(to right, rgb(255 226 150 / 0.88), rgb(255 200 69 / 0.26) 52%, rgb(255 200 69 / 0)); clip-path: polygon(0 48.5%, 100% 0, 100% 100%, 0 51.5%); animation: girar 8s linear infinite; }
+  @keyframes girar { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
+  @keyframes destello { 0%, 50%, 100% { scale: 0.8; opacity: 0.85; } 25% { scale: 0.7; opacity: 0.6; } 75% { scale: 1.4; opacity: 1; } }
+
+  footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 2rem; padding-block: 1.6rem; font-size: 0.9688rem; color: var(--tinta-suave); }
+  .origen { display: flex; align-items: center; gap: 0.6rem; }
+  .subir { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 1rem 0 0.8rem; font-weight: 640; color: var(--tinta); text-decoration: none; background: color-mix(in srgb, var(--superficie) 70%, transparent); border: 1.5px solid var(--linea); border-radius: 12px; transition: translate 700ms var(--resorte-vivo), background-color 300ms, color 300ms; }
+  .subir:hover { translate: 0 -4px; color: var(--sobre-lampara); background: var(--lampara); }
+
+  @media (max-width: 64rem) {
+    .contacto { grid-template-columns: minmax(0, 1fr); }
+    .costa { grid-column: 1; grid-row: 1; height: 17rem; min-height: 0; }
+    .texto { grid-row: 2; }
+    .recorte { -webkit-mask-image: linear-gradient(to top, transparent, #000 45%); mask-image: linear-gradient(to top, transparent, #000 45%); }
+  }
+  @media (max-width: 46rem) {
+    .costa { height: 13rem; }
+    .via { min-height: 3.6rem; }
+    .con-copia .via { padding-right: 3.6rem; }
+    .copiar { right: 0.5rem; width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0; }
+    .copiar span { display: none; }
+    .copiar[data-copiado] { background: #8fe3b0; }
   }
 </style>

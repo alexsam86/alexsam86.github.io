@@ -1,0 +1,380 @@
+---
+import { pasosDelSprint, type NombreDeEscena } from '../datos/perfil';
+import type { Idioma } from '../datos/idiomas';
+import { obtenerTextos } from '../datos/textos';
+
+/**
+ * Dibujos animados que acompañan una explicación. Son decorativos: el texto de al lado dice lo mismo.
+ * No usan identificadores, porque el panel de habilidades los copia.
+ */
+interface Propiedades { nombre: NombreDeEscena; idioma: Idioma }
+const { nombre, idioma } = Astro.props as Propiedades;
+const textos = obtenerTextos(idioma).escenas;
+
+/** Código de ejemplo. *Así* se marca una palabra del lenguaje y _así_ un tipo de dato. */
+const funcion = idioma === 'es' ? 'Promedio' : 'Mean';
+const valores = idioma === 'es' ? 'valores' : 'values';
+const [alumno, promedio, tabla, curso] = idioma === 'es' ? ['Alumno', 'Promedio', 'Notas', 'Curso'] : ['Student', 'Average', 'Grades', 'Course'];
+const ejemplos: Partial<Record<NombreDeEscena, { lenguaje: string; lineas: string[] }>> = {
+  'codigo-vb': {
+    lenguaje: 'VB.NET',
+    lineas: [
+      `*Function* ${funcion}(`,
+      `    ${valores} *As* _List_(*Of* _Double_)) *As* _Double_`,
+      '',
+      `    *If* ${valores}.Count = 0 *Then* *Return* 0`,
+      `    *Return* ${valores}.Average()`,
+      '',
+      '*End* *Function*',
+    ],
+  },
+  'codigo-csharp': {
+    lenguaje: 'C#',
+    lineas: [
+      `_double_ ${funcion}(`,
+      `    _List_<_double_> ${valores})`,
+      '{',
+      `    *if* (${valores}.Count == 0) *return* 0;`,
+      `    *return* ${valores}.Average();`,
+      '}',
+    ],
+  },
+  consulta: {
+    lenguaje: 'T-SQL',
+    lineas: [
+      `*CREATE PROCEDURE* ${promedio}`,
+      `  @${curso} _INT_ *AS*`,
+      `*SELECT* ${alumno}, *AVG*(${idioma === 'es' ? 'Nota' : 'Grade'})`,
+      `*FROM* ${tabla} *WHERE* ${curso} = @${curso}`,
+      `*GROUP BY* ${alumno};`,
+    ],
+  },
+};
+const MILISEGUNDOS_POR_LETRA = 17;
+const ejemplo = ejemplos[nombre];
+let recorrido = 0;
+const renglones = (ejemplo?.lineas ?? []).map((linea) => {
+  const partes = linea.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean).map((parte) => ({
+    clase: parte.startsWith('*') ? 'palabra' : parte.startsWith('_') ? 'tipo' : undefined,
+    texto: parte.replace(/^[*_]|[*_]$/g, ''),
+  }));
+  const letras = partes.reduce((suma, parte) => suma + parte.texto.length, 0);
+  const renglon = { partes, letras, desde: recorrido };
+  recorrido += letras * MILISEGUNDOS_POR_LETRA;
+  return renglon;
+});
+const filasDeEjemplo = [['Ana', '6,2'], ['Diego', '5,8'], ['Valentina', '6,5']].map(([persona, nota]) => [persona, idioma === 'es' ? nota : nota.replace(',', '.')]);
+const lugaresDelSprint = [
+  { horizontal: 160, vertical: 21, ancla: 'middle' },
+  { horizontal: 234, vertical: 105, ancla: 'start' },
+  { horizontal: 160, vertical: 190, ancla: 'middle' },
+  { horizontal: 86, vertical: 105, ancla: 'end' },
+];
+---
+{nombre === 'persianas' && (
+  <svg class="escena persianas" viewBox="0 -22 320 244" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <path fill="#12566f" d="M0-60h320v320H0z" />
+    <path fill="#0b3d51" d="M0 178h320v90H0z" />
+    <rect x="50" y="20" width="204" height="138" rx="9" fill="#eef4f6" />
+    <svg x="58" y="28" width="188" height="122" viewBox="0 0 188 122">
+      <path fill="#ffd36b" d="M0 0h188v122H0z" />
+      <path fill="#f3b544" d="M0 84h188v38H0z" />
+      <rect x="14" y="16" width="44" height="30" rx="3" fill="#ffe7ab" />
+      <path fill="#f3b544" d="M20 25h20v3H20zM20 32h30v3H20z" />
+      <g class="camina" fill="#a8671d"><circle cy="46" r="10" /><path d="M-15 122V76a15 15 0 0 1 30 0v46z" /></g>
+      <g fill="#6d3f12"><circle cx="70" cy="58" r="12" /><path d="M49 122V92a21 21 0 0 1 42 0v30z" /></g>
+      <path fill="#4b2a0b" d="M96 62h54a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4h-20v9h12v5h-38v-5h12v-9H96a4 4 0 0 1-4-4V66a4 4 0 0 1 4-4z" />
+      <path fill="#4b2a0b" d="M36 116h132v6H36z" />
+      {Array.from({ length: 10 }, (_, orden) => (
+        <g class="lamina" style={`--orden:${orden}`}><rect y={orden * 12.2} width="188" height="12.6" fill="#dbe7ec" /><rect y={orden * 12.2 + 10} width="188" height="2.6" fill="#a9c0ca" /></g>
+      ))}
+    </svg>
+    <path fill="#f7fafb" d="M44 156h216v9a3 3 0 0 1-3 3H47a3 3 0 0 1-3-3z" />
+    <g class="cuelga">
+      <path stroke="#eef4f6" stroke-width="2" d="M238 24v102" />
+      <path fill="none" stroke="#b67404" stroke-width="4.5" d="M230 134v-5a8 8 0 0 1 16 0v5" />
+      <rect x="224" y="132" width="28" height="22" rx="5" fill="#ffc845" />
+      <path stroke="#7a4d00" stroke-width="3.5" stroke-linecap="round" d="M238 140v6" />
+    </g>
+    <g class="planta">
+      <path fill="#2f9269" d="M284 158c-14-8-19-24-15-40 12 6 18 22 15 40zM284 158c-2-20 4-36 17-45 5 18-2 35-17 45z" />
+      <path fill="#3fae7e" d="M284 160c-7-18-6-34 2-48 9 14 8 32-2 48z" />
+    </g>
+    <path fill="#d4512f" d="M270 156h30l-4 28h-22z" />
+  </svg>
+)}
+
+{nombre === 'colegio' && (
+  <svg class="escena colegio" viewBox="0 -22 320 244" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <path fill="#a9dcf3" d="M0-60h320v260H0z" />
+    <circle cx="38" cy="36" r="15" fill="#ffc845" />
+    <g class="nube" fill="#fff"><path d="M208 44a11 11 0 0 1 21-5 9 9 0 0 1 15 5 7 7 0 0 1 0 14h-37a7 7 0 0 1 1-14z" /></g>
+    <g class="nube lenta" fill="#fff"><path d="M64 60a8 8 0 0 1 15-4 7 7 0 0 1 11 4 5.5 5.5 0 0 1 0 11H63a5.5 5.5 0 0 1 1-11z" /></g>
+    <path fill="#7fcfa0" d="M0 150c44-26 92-26 140-10s112 14 180-8v68H0z" />
+    <path fill="#54b483" d="M0 162h320v100H0z" />
+    <path fill="#f3e2b0" d="M112 162h28l58 100H42z" />
+    <path fill="#fff" d="M22 98h208v64H22z" />
+    <path fill="#d4512f" d="M16 90h220v10H16z" />
+    <path fill="#fff" d="M92 74h68v88H92z" />
+    <path fill="#d4512f" d="M84 76l42-34 42 34z" />
+    <circle cx="126" cy="64" r="8.5" fill="#fff" />
+    <path class="minutero" stroke="#0b3140" stroke-width="2" stroke-linecap="round" d="M126 64v-6" />
+    <path stroke="#0b3140" stroke-width="2" stroke-linecap="round" d="M126 64h4" />
+    <path stroke="#0b3140" stroke-width="2.2" d="M126 43V14" />
+    <g class="flamea"><path fill="#fff" d="M127 14h24v8h-24z" /><path fill="#d52b1e" d="M127 22h24v8h-24z" /><path fill="#0039a6" d="M127 14h8v8h-8z" /><circle cx="131" cy="18" r="1.7" fill="#fff" /></g>
+    {[32, 52, 72, 168, 188, 208].map((horizontal, orden) => <rect class="ventana" style={`--orden:${orden}`} x={horizontal} y="112" width="13" height="20" rx="2" />)}
+    {[100, 119, 138].map((horizontal, orden) => <rect class="ventana" style={`--orden:${orden + 3}`} x={horizontal} y="88" width="13" height="17" rx="2" />)}
+    <path fill="#0c5069" d="M113 162v-26a13 13 0 0 1 26 0v26z" />
+    <g class="sistema">
+      <rect x="196" y="96" width="112" height="88" rx="10" fill="#0b3b4f" stroke="#fff" stroke-width="3.5" />
+      <path fill="#ffc845" d="M208 108h42v6h-42z" />
+      {[0, 1, 2].map((fila) => (
+        <g>
+          <circle cx="213" cy={130 + fila * 19} r="5.5" fill={['#ff9a7d', '#8fd8f5', '#c3b8ff'][fila]} />
+          <path fill="#cfe2ea" d={`M224 ${127.5 + fila * 19}h${[44, 36, 40][fila]}v5h-${[44, 36, 40][fila]}z`} />
+          <circle cx="290" cy={130 + fila * 19} r="6.5" fill="#2a5f75" />
+          <g class="lista" style={`--orden:${fila}`}><circle cx="290" cy={130 + fila * 19} r="6.5" fill="#59d98a" /><path fill="none" stroke="#06293a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d={`M287 ${130 + fila * 19}l2.2 2.4 4-4.8`} /></g>
+        </g>
+      ))}
+    </g>
+  </svg>
+)}
+
+{ejemplo && (
+  <div class:list={['escena', 'codigo', { 'con-tabla': nombre === 'consulta' }]} aria-hidden="true">
+    <p class="cinta"><strong>{ejemplo.lenguaje}</strong><span>{textos.ejemplo}</span></p>
+    <pre>{renglones.map((renglon) => <span class="renglon" style={`--letras:${Math.max(1, renglon.letras)};--desde:${renglon.desde}ms;--dura:${renglon.letras * MILISEGUNDOS_POR_LETRA}ms`}>{renglon.partes.map((parte) => <span class={parte.clase}>{parte.texto}</span>)}{'\n'}</span>)}</pre>
+    {nombre === 'consulta' && (
+      <table style={`--desde:${recorrido}ms`}>
+        <tbody>{filasDeEjemplo.map(([persona, nota], orden) => <tr style={`--orden:${orden}`}><td>{persona}</td><td>{nota}</td></tr>)}</tbody>
+      </table>
+    )}
+  </div>
+)}
+
+{nombre === 'incidente' && (
+  <svg class="escena incidente" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    <path class="cable" d="M96 82h30M194 82h30" />
+    <circle class="arreglo" cx="258" cy="82" r="6" />
+    <g class="caja"><rect x="22" y="44" width="76" height="76" rx="14" /><rect class="dentro" x="37" y="60" width="46" height="32" rx="4" /><path class="trazo" d="M52 104h16M60 92v12" /></g>
+    <g class="caja"><rect x="122" y="44" width="76" height="76" rx="14" /><path class="trazo" d="m149 68-14 14 14 14M171 68l14 14-14 14M164 62l-8 40" /></g>
+    <g class="caja">
+      <rect x="222" y="44" width="76" height="76" rx="14" />
+      {[0, 1, 2].flatMap((fila) => [0, 1, 2].map((columna) => <rect class={fila === 1 && columna === 1 ? 'celda' : 'dentro'} x={233 + columna * 19} y={56 + fila * 18} width="16" height="14" rx="3" />))}
+    </g>
+    <g class="falla"><circle cx="60" cy="76" r="11" /><path d="M60 70v7M60 81v.5" /></g>
+    <g class="bien"><circle cx="60" cy="76" r="11" /><path d="m55 76 4 4.5 7-8.5" /></g>
+    <g class="lupa"><path d="m76 98 15 15" /><circle cx="60" cy="82" r="23" /></g>
+    {[textos.pantalla, textos.codigo, textos.datos].map((texto, orden) => <text x={60 + orden * 100} y="143" text-anchor="middle">{texto}</text>)}
+    <text class="nota" x="60" y="163" text-anchor="middle">{textos.seNotaAqui}</text>
+    <text class="nota origen" x="260" y="163" text-anchor="middle">{textos.naceAqui}</text>
+  </svg>
+)}
+
+{nombre === 'tablero' && (
+  <svg class="escena tablero" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    {[textos.porHacer, textos.enCurso, textos.listo].map((texto, orden) => (
+      <g><text x={60 + orden * 100} y="26" text-anchor="middle">{texto}</text><rect class="columna" x={14 + orden * 100} y="36" width="92" height="150" rx="10" /></g>
+    ))}
+    <g class="sube">{[82, 118].map((vertical, orden) => <g><rect class="tarea" x="22" y={vertical} width="76" height="30" rx="6" /><path class="renglones" d={`M31 ${vertical + 11}h${orden ? 30 : 38}M31 ${vertical + 19}h22`} /><circle cx="86" cy={vertical + 15} r="6" fill={orden ? '#8fd8f5' : '#ff9a7d'} /></g>)}</g>
+    <g><rect class="tarea" x="122" y="82" width="76" height="30" rx="6" /><path class="renglones" d="M131 93h34M131 101h20" /><circle cx="186" cy="97" r="6" fill="#c3b8ff" /></g>
+    {[82, 118].map((vertical) => <g><rect class="tarea" x="222" y={vertical} width="76" height="30" rx="6" /><path class="renglones" d={`M231 ${vertical + 11}h30M231 ${vertical + 19}h20`} /><circle cx="286" cy={vertical + 15} r="6.5" fill="#59d98a" /><path class="visto" d={`M283 ${vertical + 15}l2.2 2.4 4-4.8`} /></g>)}
+    <g class="viaja">
+      <rect x="22" y="46" width="76" height="30" rx="6" fill="#ffc845" /><path stroke="#7a4d00" stroke-width="4" stroke-linecap="round" d="M32 57h36M32 65h24" />
+      <circle cx="86" cy="61" r="6.5" fill="#fff" /><g class="cumple"><circle cx="86" cy="61" r="6.5" fill="#59d98a" /><path class="visto" d="m83 61 2.2 2.4 4-4.8" /></g>
+    </g>
+  </svg>
+)}
+
+{nombre === 'sprint' && (
+  <svg class="escena sprint" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    <circle class="pista" cx="160" cy="100" r="58" />
+    <circle class="avance" cx="160" cy="100" r="58" pathLength="100" transform="rotate(-90 160 100)" />
+    {[[160, 42], [218, 100], [160, 158], [102, 100]].map(([horizontal, vertical]) => <circle class="parada" cx={horizontal} cy={vertical} r="8" />)}
+    {[45, 135, 225, 315].map((angulo) => <path class="flecha" d="m156 37 6 5-6 5" transform={`rotate(${angulo} 160 100)`} />)}
+    <g class="luz"><circle cx="160" cy="42" r="17" fill="#ffc845" opacity="0.3" /><circle cx="160" cy="42" r="10.5" fill="#ffc845" /></g>
+    <g class="dibujo" style="--turno:0"><path d="M150 84h30M150 100h30M150 116h30" /><path d="m134 84 3 3.5 5-6.5M134 100l3 3.5 5-6.5M134 116l3 3.5 5-6.5" /></g>
+    <g class="dibujo" style="--turno:1"><path d="m147 82-18 18 18 18M173 82l18 18-18 18M166 76l-12 48" /></g>
+    <g class="dibujo" style="--turno:2"><rect x="132" y="78" width="56" height="37" rx="5" /><path d="M148 126h24M160 115v11m-9-30 6.5 6.5L170 89" /></g>
+    <g class="dibujo" style="--turno:3"><path d="M130 120c10 0 13-12 21-12s9 5 16 5 12-30 24-31m-9-4 9 4-3 10" /></g>
+    {pasosDelSprint.map((paso, orden) => <text x={lugaresDelSprint[orden].horizontal} y={lugaresDelSprint[orden].vertical} text-anchor={lugaresDelSprint[orden].ancla}>{paso.nombre[idioma]}</text>)}
+  </svg>
+)}
+
+{nombre === 'documento' && (
+  <svg class="escena documento" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    {[46, 100, 154].map((vertical) => <path class="cable" d={`M146 100 220 ${vertical}`} />)}
+    {[46, 100, 154].map((vertical, orden) => <g class="copia" style={`--baja:${vertical - 100}px;--orden:${orden}`}><rect x="138" y="90" width="16" height="20" rx="2.5" fill="#fff" /><path stroke="#7fa3b3" stroke-width="1.8" d="M141.5 96h9M141.5 100h9M141.5 104h6" /></g>)}
+    <rect x="28" y="18" width="116" height="164" rx="10" fill="#f2f7f9" />
+    <path fill="#ffc845" d="M42 34h58a4 4 0 0 1 0 8H42a4 4 0 0 1 0-8z" />
+    {[88, 74, 86, 60, 88, 78, 46].map((largo, orden) => <rect class="linea" style={`--orden:${orden}`} x="42" y={58 + orden * 16} width={largo} height="5" rx="2.5" />)}
+    {[46, 100, 154].map((vertical, orden) => (
+      <g><circle cx="256" cy={vertical} r="25" fill="#0f4a62" /><g class="persona" style={`--orden:${orden}`}><circle cx="256" cy={vertical - 7} r="7.5" /><path d={`M241 ${vertical + 15}a15 13 0 0 1 30 0z`} /></g></g>
+    ))}
+  </svg>
+)}
+
+{nombre === 'servidor' && (
+  <svg class="escena servidor" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    <path class="cable" d="M84 56h40M84 142h40M196 56h40M196 142h40" />
+    {[[124, 56, -40], [124, 142, -40], [196, 56, 40], [196, 142, 40]].map(([horizontal, vertical, corre], orden) => <circle class="pulso" style={`--corre:${corre}px;--orden:${orden}`} cx={horizontal} cy={vertical} r="4.5" />)}
+    <rect x="118" y="20" width="84" height="160" rx="10" fill="#1b6480" />
+    {[0, 1, 2, 3].map((unidad) => (
+      <g><rect x="126" y={29 + unidad * 37} width="68" height="31" rx="5" fill="#0a3447" /><path stroke="#3f7f98" stroke-width="4" stroke-linecap="round" d={`M153 ${40 + unidad * 37}h30M153 ${49 + unidad * 37}h22`} /><circle class="testigo" style={`--orden:${unidad}`} cx="139" cy={44.5 + unidad * 37} r="4.5" /></g>
+    ))}
+    {[[22, 32], [22, 118], [236, 32], [236, 118]].map(([horizontal, vertical], orden) => (
+      <g><rect x={horizontal} y={vertical} width="62" height="42" rx="6" fill="#dcebf2" /><path fill="#dcebf2" d={`M${horizontal + 24} ${vertical + 42}h14l4 8h-22z`} /><rect class="monitor" style={`--orden:${orden}`} x={horizontal + 5} y={vertical + 5} width="52" height="32" rx="3" /><path stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85" d={`M${horizontal + 12} ${vertical + 15}h24M${horizontal + 12} ${vertical + 24}h34`} /></g>
+    ))}
+  </svg>
+)}
+
+{nombre === 'capas' && (
+  <svg class="escena capas" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    {textos.capas.map((capa, orden) => (
+      <g class="capa" style={`--orden:${textos.capas.length - 1 - orden}`}><rect x="34" y={20 + orden * 42} width="252" height="36" rx="9" fill={['#ffc845', '#4fa9ca', '#2b7f9f', '#1b5c77'][orden]} /><text class={orden < 1 ? 'sobre-claro' : undefined} x="160" y={43 + orden * 42} text-anchor="middle">{capa}</text></g>
+    ))}
+  </svg>
+)}
+
+{nombre === 'base' && (
+  <svg class="escena base" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+    <path class="cable" d="M118 100h40" />
+    {[2, 1, 0].map((disco) => (
+      <g class="disco" style={`--orden:${disco}`}><path fill={['#4fa9ca', '#35879f', '#256a82'][disco]} d={`M22 ${48 + disco * 38}v30c0 8.8 21.5 16 48 16s48-7.2 48-16v-30z`} /><ellipse cx="70" cy={48 + disco * 38} rx="48" ry="16" fill={['#8fd8f5', '#5fb4cf', '#4391ab'][disco]} /></g>
+    ))}
+    <circle class="consulta-que-viaja" cx="122" cy="100" r="5" fill="#ffc845" />
+    <rect x="160" y="26" width="142" height="148" rx="10" fill="#0f4a62" />
+    <path fill="#2b7f9f" d="M170 26h122a10 10 0 0 1 10 10v16H160V36a10 10 0 0 1 10-10z" />
+    <path stroke="#dcebf2" stroke-width="4.5" stroke-linecap="round" d="M174 39h26M224 39h22M266 39h22" />
+    <rect class="busca" x="160" y="53" width="142" height="30" fill="#ffc845" />
+    {[0, 1, 2, 3].map((fila) => <path stroke="#9cc3d3" stroke-width="4.5" stroke-linecap="round" d={`M174 ${68 + fila * 30}h${[30, 22, 32, 26][fila]}M224 ${68 + fila * 30}h${[18, 24, 16, 22][fila]}M266 ${68 + fila * 30}h${[22, 18, 22, 14][fila]}`} />)}
+  </svg>
+)}
+
+<style>
+  .escena { display: block; width: 100%; height: 100%; }
+  text { font-size: 13px; font-weight: 640; fill: #dcebf2; }
+  .cable { fill: none; stroke: #3f7f98; stroke-width: 3; }
+  g, rect, circle, path { transform-box: view-box; }
+
+  /* Oficina confidencial: las persianas se abren un poco, nunca lo suficiente. */
+  .lamina { transform-box: fill-box; transform-origin: 50% 0; animation: escena-lamina 9s calc(var(--orden) * 55ms) ease-in-out infinite; }
+  @keyframes escena-lamina { 0%, 30% { transform: none; } 40%, 66% { transform: scaleY(0.34); } 76%, 100% { transform: none; } }
+  .camina { transform: translateX(150px); animation: escena-camina 9s linear infinite; }
+  @keyframes escena-camina { 0%, 34% { transform: translateX(210px); } 74%, 100% { transform: translateX(96px); } }
+  .cuelga { transform-origin: 238px 24px; animation: escena-cuelga 4.5s ease-in-out infinite alternate; }
+  @keyframes escena-cuelga { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  .planta { transform-origin: 284px 158px; animation: escena-cuelga 6s ease-in-out infinite alternate; }
+
+  /* Colegio: se encienden las ventanas y el sistema va marcando cada fila. */
+  .ventana { fill: #ffc845; animation: escena-ventana 8s calc(var(--orden) * 420ms) infinite both; }
+  @keyframes escena-ventana { 0%, 3% { fill: #12566f; } 9%, 82% { fill: #ffc845; } 92%, 100% { fill: #12566f; } }
+  .nube { animation: escena-nube 16s ease-in-out infinite alternate; }
+  .lenta { animation-duration: 23s; animation-direction: alternate-reverse; }
+  @keyframes escena-nube { to { transform: translateX(34px); } }
+  .minutero { transform-origin: 126px 64px; animation: escena-gira 12s linear infinite; }
+  @keyframes escena-gira { to { transform: rotate(360deg); } }
+  .flamea { transform-origin: 127px 22px; animation: escena-flamea 1.9s ease-in-out infinite alternate; }
+  @keyframes escena-flamea { from { transform: skewY(-5deg); } to { transform: skewY(6deg) scaleX(0.93); } }
+  .sistema { animation: escena-flota 5s ease-in-out infinite alternate; }
+  @keyframes escena-flota { to { transform: translateY(-5px); } }
+  .lista { transform-box: fill-box; transform-origin: center; animation: escena-lista 6s calc(var(--orden) * 750ms) var(--resorte-vivo) infinite both; }
+  @keyframes escena-lista { 0%, 8% { transform: scale(0); } 20%, 82% { transform: scale(1); } 90%, 100% { transform: scale(0); } }
+
+  /* Código que se va escribiendo. */
+  .codigo { display: flex; flex-direction: column; min-height: 100%; font-size: clamp(0.75rem, 3.55cqi, 0.9063rem); color: #dcebf2; }
+  .cinta { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.95rem; font-size: 0.875rem; line-height: 1.3; background: rgb(255 255 255 / 0.08); }
+  .cinta strong { color: var(--lampara); }
+  .cinta span { color: #a9c6d3; }
+  pre { margin: 0; padding: 0.8rem 0.95rem; font: 500 1em/1.62 ui-monospace, 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace; tab-size: 4; }
+  .renglon { display: block; width: fit-content; min-height: 1.62em; animation: escena-escribe var(--dura) calc(250ms + var(--desde)) steps(var(--letras)) backwards; }
+  @keyframes escena-escribe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .palabra { color: #ffcf5c; }
+  .tipo { color: #8fd8f5; }
+  table { width: calc(100% - 1.9rem); margin: auto 0.95rem 0.9rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.3; }
+  td { padding: 0.32rem 0.7rem; background: rgb(255 255 255 / 0.08); border-top: 2px solid #07293a; }
+  td:first-child { border-radius: 6px 0 0 6px; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; border-radius: 0 6px 6px 0; }
+  tr { animation: escena-fila 700ms calc(500ms + var(--desde) + var(--orden) * 170ms) var(--resorte) backwards; }
+  @keyframes escena-fila { from { opacity: 0; transform: translateX(-1.5rem); } }
+
+  /* Incidente: el error se nota en la pantalla, la lupa sigue la pista y se corrige donde nace. */
+  .caja > rect:first-child { fill: #0f4a62; }
+  .dentro { fill: #2f7089; }
+  .trazo { fill: none; stroke: #9cc3d3; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .celda { fill: #59d98a; animation: escena-celda 8s infinite; }
+  @keyframes escena-celda { 0%, 56% { fill: #ff7a5c; } 62%, 100% { fill: #59d98a; } }
+  .falla circle { fill: #ff7a5c; }
+  .bien circle { fill: #59d98a; }
+  .falla path, .bien path { fill: none; stroke: #06293a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .falla { opacity: 0; animation: escena-falla 8s infinite; }
+  .bien { animation: escena-bien 8s infinite; }
+  .falla, .bien { transform-origin: 60px 76px; }
+  @keyframes escena-falla { 0%, 74% { opacity: 1; transform: none; } 4% { transform: scale(1.25); } 8% { transform: none; } 77%, 100% { opacity: 0; transform: scale(0.4); } }
+  @keyframes escena-bien { 0%, 74% { opacity: 0; transform: scale(0.4); } 79% { opacity: 1; transform: scale(1.3); } 83%, 98% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .arreglo { fill: #59d98a; opacity: 0; animation: escena-arreglo 8s infinite; }
+  @keyframes escena-arreglo { 0%, 62% { opacity: 0; transform: none; } 64% { opacity: 1; } 74% { opacity: 1; transform: translateX(-190px); } 76%, 100% { opacity: 0; transform: translateX(-190px); } }
+  .lupa { opacity: 0; animation: escena-lupa 8s var(--suavidad) infinite; }
+  .lupa circle { fill: rgb(255 200 69 / 0.16); stroke: #ffc845; stroke-width: 4.5; }
+  .lupa path { stroke: #ffc845; stroke-width: 8; stroke-linecap: round; }
+  @keyframes escena-lupa { 0% { opacity: 0; transform: none; } 6%, 14% { opacity: 1; transform: none; } 24%, 33% { transform: translateX(100px); } 43%, 60% { opacity: 1; transform: translateX(200px); } 66%, 100% { opacity: 0; transform: translateX(200px); } }
+  .nota { font-size: 12.5px; font-weight: 520; fill: #ffb09c; }
+  .origen { fill: #ffd97f; animation: escena-origen 8s infinite; }
+  @keyframes escena-origen { 0%, 42% { opacity: 0; } 47%, 97% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* Tablero: una tarea recorre las tres columnas. */
+  .columna { fill: #0f4a62; }
+  .tarea { fill: #2f7089; }
+  .renglones { fill: none; stroke: #a9cddb; stroke-width: 4; stroke-linecap: round; }
+  .visto { fill: none; stroke: #06293a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .viaja { transform: translateX(200px); animation: escena-viaja 9s var(--suavidad) infinite; }
+  @keyframes escena-viaja { 0%, 10% { opacity: 1; transform: none; } 13% { transform: translateY(-5px) rotate(-2deg); } 24%, 44% { transform: translateX(100px); } 47% { transform: translate(100px, -5px); } 58%, 90% { opacity: 1; transform: translateX(200px); } 95% { opacity: 0; transform: translateX(200px); } 96% { opacity: 0; transform: none; } 100% { opacity: 1; transform: none; } }
+  .cumple { transform-box: fill-box; transform-origin: center; animation: escena-cumple 9s infinite; }
+  @keyframes escena-cumple { 0%, 60% { transform: scale(0); } 66% { transform: scale(1.35); } 70%, 95% { transform: none; } 96%, 100% { transform: scale(0); } }
+  .sube { transform: translateY(-36px); animation: escena-sube 9s var(--suavidad) infinite; }
+  @keyframes escena-sube { 0%, 24% { transform: none; } 32%, 88% { transform: translateY(-36px); } 96%, 100% { transform: none; } }
+
+  /* Sprint: la luz va al paso elegido. Sin elegir ninguno, da la vuelta. */
+  .sprint .pista { fill: none; stroke: #17566e; stroke-width: 9; }
+  .avance { fill: none; stroke: #ffc845; stroke-width: 9; stroke-opacity: 0.55; stroke-dasharray: calc((var(--paso, 1) - 1) * 25) 100; transition: stroke-dasharray 900ms var(--suavidad); }
+  .parada { fill: #07293a; stroke: #9cc3d3; stroke-width: 3; }
+  .flecha { fill: none; stroke: #07293a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .luz { transform-origin: 160px 100px; transform: rotate(calc((var(--paso, 1) - 1) * 90deg)); transition: transform 1100ms var(--resorte); }
+  .dibujo { fill: none; stroke: #dcebf2; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transform-origin: 160px 100px; transition: opacity 250ms, transform 800ms var(--resorte-vivo); }
+  :global([data-paso='1']) .dibujo:nth-of-type(2), :global([data-paso='2']) .dibujo:nth-of-type(3), :global([data-paso='3']) .dibujo:nth-of-type(4), :global([data-paso='4']) .dibujo:nth-of-type(5) { opacity: 1; transform: none; }
+  :global(:not([data-paso])) > .sprint .luz { animation: escena-vuelta 10s var(--suavidad) infinite; }
+  :global(:not([data-paso])) > .sprint .avance { animation: escena-avance 10s var(--suavidad) infinite; }
+  :global(:not([data-paso])) > .sprint .dibujo { animation: escena-dibujo 10s calc(var(--turno) * 2.5s) infinite both; }
+  @keyframes escena-vuelta { 0%, 18% { transform: none; } 25%, 43% { transform: rotate(90deg); } 50%, 68% { transform: rotate(180deg); } 75%, 93% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+  @keyframes escena-avance { 0%, 18% { stroke-dasharray: 0 100; } 25%, 43% { stroke-dasharray: 25 100; } 50%, 68% { stroke-dasharray: 50 100; } 75%, 93% { stroke-dasharray: 75 100; } 100% { stroke-dasharray: 100 100; } }
+  @keyframes escena-dibujo { 0% { opacity: 0; transform: scale(0.6); } 4%, 19% { opacity: 1; transform: none; } 24%, 100% { opacity: 0; transform: scale(0.6); } }
+
+  /* Documento: se escribe, se reparte y a cada persona le llega. */
+  .linea { fill: #9db9c5; transform-box: fill-box; transform-origin: 0 50%; animation: escena-linea 8s calc(var(--orden) * 260ms) var(--suavidad) infinite both; }
+  @keyframes escena-linea { 0% { transform: scaleX(0); } 8%, 88% { transform: none; } 92%, 100% { transform: scaleX(0); } }
+  .copia { opacity: 0; animation: escena-copia 8s calc(var(--orden) * 380ms) var(--suavidad) infinite; }
+  @keyframes escena-copia { 0%, 34% { opacity: 0; transform: none; } 38% { opacity: 1; } 50% { opacity: 1; transform: translate(98px, var(--baja)); } 53%, 100% { opacity: 0; transform: translate(98px, var(--baja)); } }
+  .persona { fill: #ffc845; animation: escena-persona 8s calc(var(--orden) * 380ms) infinite both; }
+  @keyframes escena-persona { 0%, 48% { fill: #4b8ba3; } 53%, 86% { fill: #ffc845; } 91%, 100% { fill: #4b8ba3; } }
+
+  /* Servidor: las señales salen del centro y encienden cada pantalla. */
+  .testigo { fill: #59d98a; animation: escena-testigo 1.7s calc(var(--orden) * 310ms) infinite; }
+  @keyframes escena-testigo { 50% { fill: #1f6b52; } }
+  .pulso { fill: #ffc845; animation: escena-pulso 3.2s calc(var(--orden) * 500ms) ease-in infinite both; }
+  @keyframes escena-pulso { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 38% { opacity: 1; transform: translateX(var(--corre)); } 42%, 100% { opacity: 0; transform: translateX(var(--corre)); } }
+  .monitor { fill: #2b7f9f; animation: escena-monitor 3.2s calc(var(--orden) * 500ms) infinite; }
+  @keyframes escena-monitor { 0%, 38% { fill: #1b5c77; } 46% { fill: #4fb7dc; } 100% { fill: #1b5c77; } }
+
+  /* Capas: se apilan desde abajo, cada una sobre la que la sostiene. */
+  .capa { animation: escena-capa 1100ms calc(120ms + var(--orden) * 240ms) var(--resorte) backwards; }
+  @keyframes escena-capa { from { opacity: 0; transform: translateY(-70px); } }
+  .sobre-claro { fill: #3a2600; }
+
+  /* Base de datos: una consulta entra y la luz recorre las filas. */
+  .disco { animation: escena-disco 3.6s calc(var(--orden) * 240ms) ease-in-out infinite; }
+  @keyframes escena-disco { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-4px); } }
+  .consulta-que-viaja { animation: escena-consulta 4.8s ease-in-out infinite; }
+  @keyframes escena-consulta { 0% { opacity: 0; transform: none; } 6% { opacity: 1; } 18% { opacity: 1; transform: translateX(34px); } 21%, 100% { opacity: 0; transform: translateX(34px); } }
+  .busca { opacity: 0.34; transform: translateY(60px); animation: escena-busca 4.8s infinite; }
+  @keyframes escena-busca { 0%, 18% { opacity: 0; transform: none; } 22%, 34% { opacity: 0.34; transform: none; } 38%, 50% { transform: translateY(30px); } 54%, 66% { transform: translateY(60px); } 70%, 88% { opacity: 0.34; transform: translateY(90px); } 96%, 100% { opacity: 0; transform: translateY(90px); } }
+</style>

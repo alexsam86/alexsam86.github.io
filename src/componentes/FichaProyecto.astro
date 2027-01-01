@@ -1,21 +1,31 @@
 ---
 import { Image } from 'astro:assets';
 import castillo from '../imagenes/iced-island/portada.webp';
-import type { Proyecto } from '../datos/proyectos';
+import { coloresDe, type Proyecto } from '../datos/proyectos';
 import { rutaDeProyecto, rutaInterna, type Idioma } from '../datos/idiomas';
 import { obtenerTextos } from '../datos/textos';
+import Icono from './Icono.astro';
 
-interface Propiedades { proyecto: Proyecto; idioma: Idioma; esLaPrimeraFila?: boolean }
-const { proyecto, idioma, esLaPrimeraFila = false } = Astro.props as Propiedades;
+interface Propiedades { proyecto: Proyecto; idioma: Idioma; posicion: number }
+const { proyecto, idioma, posicion } = Astro.props as Propiedades;
 const textos = obtenerTextos(idioma);
-const { titulo, bajada, resumen, herramientas, lenguajes, capturas, disposicion, fondo, tinta, enlaces } = proyecto.data;
+const { titulo, bajada, resumen, herramientas, antes, areas, lenguajes, tipos, capturas, disposicion, enlaces } = proyecto.data;
 const direccion = rutaDeProyecto(idioma, proyecto.id);
 const nombre = titulo[idioma];
-const carga = esLaPrimeraFila ? 'eager' : 'lazy';
+const carga = posicion < 3 ? 'eager' : 'lazy';
 const pantalla = capturas.find((captura) => !captura.vertical);
 const telefonos = capturas.filter((captura) => captura.vertical);
+const primeraFrase = (texto: string): string => texto.split(/(?<=\.)\s/)[0];
 ---
-<article class:list={['ficha', disposicion, { oscura: tinta === '#ffffff' }]} style={`--fondo:${fondo};--tinta-propia:${tinta}`} data-ficha={proyecto.id} data-lenguajes={lenguajes.join('|')}>
+<article
+  class:list={['ficha', 'color-propio', disposicion]}
+  style={`${coloresDe(proyecto)};--turno:${posicion}`}
+  data-ficha={proyecto.id}
+  data-area={areas.join('|')}
+  data-tipo={tipos.join('|')}
+  data-lenguaje={lenguajes.join('|')}
+  data-aparece="brotar"
+>
   <div class="marco">
     <div class="capturas" aria-hidden="true" data-escena-hielo={disposicion === 'escena' ? '' : undefined}>
       {disposicion === 'escena' && (
@@ -28,140 +38,206 @@ const telefonos = capturas.filter((captura) => captura.vertical);
       {disposicion === 'pantalla' && telefonos[0] && <Image class="telefono" src={telefonos[0].archivo} alt="" widths={[200, 400]} sizes="160px" loading={carga} />}
       {disposicion === 'celulares' && telefonos.slice(0, 3).map((telefono) => <Image src={telefono.archivo} alt="" widths={[240, 480]} sizes="220px" loading={carga} />)}
     </div>
+    <span class="brillo" aria-hidden="true"></span>
     <div class="texto">
-      <h3><a href={direccion} data-abrir-proyecto={proyecto.id}>{nombre}</a></h3>
-      <p class="bajada">{bajada[idioma]}</p>
+      <div class="titular">
+        <h3><a href={direccion} data-abrir-proyecto={proyecto.id}>{nombre}</a></h3>
+        <p class="bajada">{bajada[idioma]}</p>
+      </div>
       <div class="mas" id={`mas-${proyecto.id}`}>
         <div>
-          <p class="resumen">{resumen[idioma]}</p>
-          <p class="usa"><strong>{textos.usa}</strong> {herramientas.slice(0, 4).map((herramienta) => herramienta.nombre[idioma]).join(', ')}</p>
-          {disposicion === 'escena' && <p class="medidor" hidden data-medidor>{textos.hieloPie} <strong data-porcentaje>0 %</strong></p>}
+          <div class="relato">
+            <p class="resumen">{resumen[idioma].split(' ').map((palabra, orden) => <Fragment>{orden > 0 && ' '}<span style={`--orden:${orden}`}>{palabra}</span></Fragment>)}</p>
+            <p class="explicacion" aria-hidden="true" data-explicacion></p>
+          </div>
+          <ul class="herramientas" aria-label={textos.queUsa} data-herramientas>
+            {herramientas.slice(0, 4).map((herramienta, orden) => (
+              <li style={`--orden:${orden}`}><button type="button" aria-label={`${herramienta.nombre[idioma]}: ${primeraFrase(herramienta.para[idioma])}`} data-para={primeraFrase(herramienta.para[idioma])}>{herramienta.nombre[idioma]}</button></li>
+            ))}
+            {antes && <li style="--orden:4"><button class="antes" type="button" aria-label={antes[idioma]} data-para={antes[idioma]}><Icono nombre="antes" />{textos.antesDeEste}</button></li>}
+          </ul>
+          {disposicion === 'escena' && <p class="medidor" hidden data-medidor><span data-marcha>{textos.hieloPie} <strong data-porcentaje>0 %</strong></span><b hidden data-final>{textos.hieloDerretido}</b></p>}
           <p class="acciones">
             <a class="boton" href={direccion} data-abrir-proyecto={proyecto.id} aria-label={`${textos.verProyecto}: ${nombre}`}>{textos.verProyecto}</a>
-            {enlaces.demo && <a class="boton boton-de-linea" href={rutaInterna(enlaces.demo)} data-probar={nombre} aria-label={`${textos.probarDemo}: ${nombre}`}>{textos.probarDemo}</a>}
+            {enlaces.demo && <a class="boton boton-de-linea" href={rutaInterna(enlaces.demo)} data-probar={nombre} aria-label={`${textos.probarDemo}: ${nombre}`}><Icono nombre="probar" />{textos.probarDemo}</a>}
           </p>
         </div>
       </div>
     </div>
+    <ul class="lenguajes" aria-hidden="true">{lenguajes.slice(0, 3).map((lenguaje) => <li>{lenguaje}</li>)}</ul>
     <button class="ampliar" type="button" aria-expanded="false" aria-controls={`mas-${proyecto.id}`} aria-label={`${textos.verMas} ${nombre}`} data-ampliar></button>
   </div>
 </article>
 
 <style>
-  .ficha { position: relative; min-width: 0; min-height: 0; transition: opacity 200ms; }
-  .ficha[data-fuera] { opacity: 0.22; }
+  .ficha { position: relative; min-width: 0; min-height: 0; }
+  .ficha[hidden] { display: none; }
   .marco {
     isolation: isolate;
     overflow: hidden;
     overflow: clip;
     color: var(--tinta-propia);
     background: var(--fondo);
-    border-radius: 14px;
-    box-shadow: 0 0 0 1px rgb(14 37 48 / 0.16), 0 1px 2px rgb(14 37 48 / 0.1), 0 10px 22px -12px rgb(14 37 48 / 0.34);
+    border-radius: var(--radio-de-tarjeta);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fondo) 62%, rgb(255 255 255 / 0.9)), 0 0 0 2.5px color-mix(in srgb, var(--oscuridad) 10%, transparent), 0 14px 26px -16px color-mix(in srgb, var(--oscuridad) 50%, transparent);
   }
-  h3 { font-size: 1.4rem; font-stretch: 112%; line-height: 1.08; }
+  h3 { font-size: 1.45rem; font-stretch: 112%; line-height: 1.08; }
   h3 a { text-decoration: none; outline-offset: 5px; }
-  .bajada { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.35; }
+  .bajada { margin-top: 0.4rem; font-size: 0.9688rem; line-height: 1.35; }
   .resumen { font-size: 1.0625rem; line-height: 1.4; }
-  .usa { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.38; }
+  .herramientas { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+  .herramientas button { min-height: 1.8rem; padding: 0 0.65rem; font-size: 0.875rem; font-weight: 620; background: color-mix(in srgb, var(--tinta-propia) 12%, transparent); border: 1px solid color-mix(in srgb, var(--tinta-propia) 34%, transparent); border-radius: 8px; transition: background-color 250ms, color 250ms, translate 500ms var(--resorte-vivo); }
+  /* Lo que vino antes no es una herramienta: lleva el borde cortado. */
+  .herramientas .antes { display: flex; align-items: center; gap: 0.35rem; background: none; border-style: dashed; }
+  .herramientas .antes :global(.icono) { width: 1.05em; height: 1.05em; }
+  .herramientas button:is(:hover, :focus-visible, [data-elegida]) { color: var(--fondo); background: var(--tinta-propia); translate: 0 -2px; }
+  .lenguajes { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .lenguajes li { padding: 0.18rem 0.55rem; font-size: 0.8125rem; font-weight: 640; line-height: 1.3; background: color-mix(in srgb, var(--fondo) 87%, var(--tinta-propia)); border-radius: 7px; }
   .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .acciones .boton { min-height: 2.6rem; padding: 0.45rem 1rem; font-size: 0.9688rem; color: var(--fondo); background: var(--tinta-propia); }
-  .acciones .boton:hover { opacity: 0.86; }
-  .acciones .boton-de-linea { color: var(--tinta-propia); background: none; }
-  .medidor { font-size: 0.9375rem; line-height: 1.35; }
-  .medidor strong { display: inline-block; min-width: 3em; font-variant-numeric: tabular-nums; }
+  .acciones .boton { min-height: 2.6rem; padding: 0.45rem 0.85rem; font-size: 0.9688rem; color: var(--fondo); background: var(--tinta-propia); }
+  .acciones .boton-de-linea { gap: 0.35rem; color: var(--tinta-propia); background: none; }
+  .acciones .boton-de-linea :global(.icono) { width: 1.1em; height: 1.1em; margin-left: -0.15em; }
+  .medidor { font-size: 0.9063rem; line-height: 1.35; }
+  .medidor strong { display: inline-block; min-width: 2.7em; font-variant-numeric: tabular-nums; }
   [hidden] { display: none; }
   .capturas :global(img) { display: block; max-width: none; }
-  .capturas :global(.pantalla), .capturas :global(.telefono), .celulares .capturas :global(img) { box-shadow: 0 0 0 1px rgb(14 37 48 / 0.16), 0 6px 18px -8px rgb(14 37 48 / 0.4); }
+  .capturas :global(.pantalla), .capturas :global(.telefono), .celulares .capturas :global(img) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--oscuridad) 16%, transparent), 0 10px 24px -10px color-mix(in srgb, var(--oscuridad) 50%, transparent); }
+  .capturas :global(img) { filter: brightness(var(--brillo-de-capturas)); }
 
-  @media (min-width: 40.01rem) {
+  @media (min-width: 46.01rem) {
     /*
      * La ficha guarda el lugar en la grilla y el marco crece fuera de ella. Las medidas cqw y cqh son siempre
      * las de la ficha en reposo; las de la ficha abierta (--ancho-abierta y las demás) las pone mosaico.ts.
      */
-    .ficha { --crecer: 700ms; --ritmo: cubic-bezier(0.45, 0.05, 0.2, 1); container-type: size; z-index: 0; transition: opacity 200ms, z-index var(--crecer) linear; }
-    .ficha[data-activa] { z-index: 10; opacity: 1; transition: opacity 200ms, z-index 0s; }
-    .marco { position: absolute; inset: 0; transition: inset var(--crecer) var(--ritmo), box-shadow var(--crecer); }
-    .ficha:hover .marco { box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 2px 4px rgb(14 37 48 / 0.12), 0 14px 28px -12px rgb(14 37 48 / 0.45); }
-    .ficha[data-activa] .marco { inset: var(--arriba) var(--derecha) var(--abajo) var(--izquierda); box-shadow: 0 0 0 1px rgb(14 37 48 / 0.28), 0 4px 10px rgb(14 37 48 / 0.14), 0 30px 60px -18px rgb(14 37 48 / 0.6); }
+    .ficha { --crecer: 1750ms; --achicar: 620ms; --vuelta: cubic-bezier(0.32, 0.02, 0.12, 1); container-type: size; z-index: 0; transition: z-index var(--achicar) linear; }
+    .ficha[data-activa] { z-index: 10; transition: z-index 0s; }
+    .marco { position: absolute; inset: 0; transition: inset var(--achicar) var(--vuelta), box-shadow 600ms, translate 900ms var(--resorte-vivo); }
+    /* Al posar el cursor la ficha se levanta enseguida; si se queda quieto, crece. */
+    .ficha:hover .marco { translate: 0 -5px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fondo) 45%, #fff), 0 0 0 3px color-mix(in srgb, var(--oscuridad) 14%, transparent), 0 26px 34px -18px color-mix(in srgb, var(--oscuridad) 60%, transparent); }
+    .ficha[data-activa] .marco {
+      inset: var(--arriba) var(--derecha) var(--abajo) var(--izquierda);
+      translate: 0 0;
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fondo) 45%, #fff), 0 0 0 3px color-mix(in srgb, var(--oscuridad) 16%, transparent), 0 44px 70px -26px color-mix(in srgb, var(--oscuridad) 70%, transparent);
+      transition: inset var(--crecer) var(--resorte), box-shadow 1100ms, translate 700ms var(--suavidad);
+      animation: vibrar var(--crecer) ease-in-out;
+    }
+    /* Mientras crece se mece apenas, cada vez menos, hasta quedar quieta. */
+    @keyframes vibrar { 0% { rotate: 0deg; } 13% { rotate: -0.6deg; } 28% { rotate: 0.5deg; } 43% { rotate: -0.32deg; } 58% { rotate: 0.18deg; } 73% { rotate: -0.08deg; } 88%, 100% { rotate: 0deg; } }
+
+    .brillo { position: absolute; z-index: -1; inset: 0; background: radial-gradient(17rem circle at var(--cursor-horizontal, 50%) var(--cursor-vertical, 50%), rgb(255 255 255 / var(--brillo-del-cursor)), transparent 70%); opacity: 0; transition: opacity 500ms; pointer-events: none; }
+    .ficha:hover .brillo { opacity: 1; }
 
     .ampliar { display: none; }
-    /* Todo el cuadro es el enlace; los botones quedan por encima. */
-    h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+    /* Todo el cuadro es el enlace; las herramientas y los botones quedan por encima. */
+    h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio-de-tarjeta); }
     h3 a:focus-visible { outline: none; box-shadow: none; }
     h3 a:focus-visible::after { box-shadow: inset 0 0 0 3px var(--tinta), inset 0 0 0 6px var(--lampara); }
-    .acciones { position: relative; z-index: 1; }
+    .acciones, .herramientas { position: relative; z-index: 1; }
 
-    /* Sin position: el enlace del título se estira hasta cubrir todo el marco, no solo el texto. */
-    .texto { height: var(--alto-abierta, 100cqh); display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; width: calc(var(--ancho-abierta, 100cqw) * 0.54); padding: 1.15rem 0 1.15rem 1.25rem; }
-    /* El título no cambia de tamaño ni de ancho: se queda quieto mientras la ficha crece alrededor. */
-    h3, .bajada { max-width: calc(max(47cqw, 12.1rem) - 1.25rem); }
-    /* La bajada y el detalle comparten lugar: una se va mientras el otro aparece. */
-    .bajada { grid-row: 2; grid-column: 1; align-self: start; transition: opacity 260ms 200ms; }
-    .ficha[data-activa] .bajada { opacity: 0; transition: opacity 180ms; }
-    .mas { grid-row: 2; grid-column: 1; min-height: 0; opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
+    /* Tiene desde el principio las medidas de la ficha abierta: así el texto no se reacomoda mientras crece. */
+    .texto { height: var(--alto-abierta, 100cqh); display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; width: calc(var(--ancho-abierta, 100cqw) * 0.56); padding: 1.2rem 0 1.2rem 1.3rem; }
+    .titular { display: contents; }
+    h3, .bajada { max-width: calc(max(48cqw, 12.4rem) - 1.3rem); }
+    /* La bajada y el detalle comparten lugar: una se va mientras el otro entra. */
+    .bajada { grid-row: 2; grid-column: 1; align-self: start; transition: opacity 400ms 260ms, translate 600ms 260ms var(--suavidad); }
+    .ficha[data-activa] .bajada { opacity: 0; translate: 0 -0.5rem; transition: opacity 260ms, translate 400ms; }
+    .mas { grid-row: 2; grid-column: 1; min-height: 0; visibility: hidden; transition: visibility 0s 200ms; }
+    .ficha[data-activa] .mas { visibility: visible; transition: none; }
     .mas > div { height: 100%; display: flex; flex-direction: column; }
-    .resumen { margin-top: 0.4rem; }
-    .medidor, .acciones { margin-top: auto; }
-    .medidor, .acciones { padding-top: 0.8rem; }
-    .medidor + .acciones { margin-top: 0; padding-top: 0.6rem; }
 
-    .capturas { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-    .capturas :global(.pantalla) { position: absolute; left: max(51cqw, 13.3rem); top: 1.25rem; width: max(80cqw, 130cqh); height: auto; border-radius: 7px; transition: left var(--crecer) var(--ritmo), top var(--crecer) var(--ritmo), width var(--crecer) var(--ritmo); }
-    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; transform: translateY(3rem); transition: opacity 400ms, transform var(--crecer) var(--ritmo); }
-    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: max(51cqw, 13.3rem); right: 1.25rem; top: 1.25rem; transition: left var(--crecer) var(--ritmo); }
-    .celulares .capturas :global(img) { flex: none; width: max(31.3%, 30cqh); height: auto; border-radius: 0.7rem; }
+    /* El detalle entra después de que la ficha tomó vuelo: primero el relato, palabra por palabra, y luego lo demás. */
+    .relato { position: relative; min-height: 4.6rem; margin-top: 0.45rem; }
+    .resumen { transition: opacity 260ms; }
+    .resumen span { display: inline-block; opacity: 0; translate: 0 0.55em; filter: blur(5px); transition: opacity 160ms, translate 0s 200ms, filter 0s 200ms; }
+    .ficha[data-activa] .resumen span { opacity: 1; translate: 0 0; filter: blur(0); transition: opacity 620ms ease-out, translate 900ms var(--suavidad), filter 620ms ease-out; transition-delay: calc(400ms + var(--orden) * 36ms); }
+    .explicacion { position: absolute; inset: 0 0 auto; font-size: 1rem; line-height: 1.42; opacity: 0; translate: 0 0.4rem; transition: opacity 260ms, translate 500ms var(--suavidad); }
+    .mas[data-explicando] .resumen { opacity: 0; }
+    .mas[data-explicando] .explicacion { opacity: 1; translate: 0 0; }
+    .herramientas { margin-top: 0.55rem; }
+    .herramientas li { opacity: 0; scale: 0.7; transition: opacity 160ms, scale 0s 200ms; }
+    .ficha[data-activa] .herramientas li { opacity: 1; scale: 1; transition: opacity 420ms ease-out, scale 1100ms var(--resorte-vivo); transition-delay: calc(700ms + var(--orden) * 80ms); }
+    .medidor, .acciones { opacity: 0; translate: 0 0.9rem; transition: opacity 160ms, translate 0s 200ms; }
+    .ficha[data-activa] :is(.medidor, .acciones) { opacity: 1; translate: 0 0; transition: opacity 520ms 880ms ease-out, translate 1100ms 880ms var(--resorte); }
+    .acciones { margin-top: auto; padding-top: 0.7rem; }
+    .medidor { margin-top: auto; padding-top: 0.6rem; }
+    .medidor + .acciones { margin-top: 0; padding-top: 0.5rem; }
+
+    .lenguajes { position: absolute; z-index: 0; left: 1.3rem; bottom: 1.1rem; max-width: 44cqw; pointer-events: none; transition: opacity 400ms 260ms, translate 600ms 260ms var(--suavidad); }
+    .ficha[data-activa] .lenguajes { opacity: 0; translate: 0 0.6rem; transition: opacity 200ms, translate 300ms; }
+
+    .capturas { position: absolute; z-index: -2; inset: 0; pointer-events: none; }
+    .capturas :global(.pantalla) { position: absolute; left: 0; top: 0; width: max(80cqw, 130cqh); height: auto; border-radius: 9px; translate: max(51cqw, 13.6rem) 1.3rem; transition: translate var(--achicar) var(--vuelta); }
+    .ficha:hover :global(.pantalla) { translate: calc(max(51cqw, 13.6rem) - 0.35rem) 1.05rem; transition-duration: 900ms; }
+    .ficha[data-activa] :global(.pantalla) { translate: calc(var(--ancho-abierta) * 0.585) 1.9rem; transition: translate var(--crecer) 60ms var(--resorte); }
+    .capturas :global(.telefono) { position: absolute; right: 1.25rem; bottom: -3rem; width: 7.2rem; height: auto; border-radius: 0.8rem; opacity: 0; translate: 0 5rem; rotate: 5deg; transition: opacity 200ms, translate var(--achicar) var(--vuelta), rotate var(--achicar); }
+    .ficha[data-activa] :global(.telefono) { opacity: 1; translate: 0 0; rotate: 0deg; transition: opacity 500ms 480ms, translate 1700ms 420ms var(--resorte), rotate 1900ms 420ms var(--resorte-vivo); }
+    .celulares .capturas { display: flex; align-items: flex-start; gap: 3%; left: 0; right: 0; top: 1.3rem; translate: max(51cqw, 13.6rem) 0; transition: translate var(--achicar) var(--vuelta); }
+    .celulares[data-activa] .capturas { translate: calc(var(--ancho-abierta) * 0.585) 0; transition: translate var(--crecer) var(--resorte); }
+    .celulares .capturas :global(img) { flex: none; width: max(17cqw, 34cqh); height: auto; border-radius: 0.75rem; transition: translate 1100ms var(--resorte-vivo); }
     .celulares .capturas :global(img:nth-child(2)) { margin-top: 1.6rem; }
     .celulares .capturas :global(img:nth-child(3)) { margin-top: 0.6rem; }
-    @container (max-width: 20rem) { h3 { font-size: 1.25rem; } }
-
-    .ficha[data-activa] .mas { opacity: 1; visibility: visible; transition: opacity 380ms 260ms; }
-    .ficha[data-activa] :global(.pantalla) { left: calc(var(--ancho-abierta) * 0.55); top: 2rem; width: calc(var(--ancho-abierta) * 0.66); }
-    .celulares[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.55); }
-    .ficha[data-activa] :global(.telefono) { opacity: 1; transform: none; }
+    .ficha:hover .capturas :global(img:nth-child(2)) { translate: 0 -0.5rem; }
+    @container (max-width: 21rem) { h3 { font-size: 1.25rem; } }
   }
 
   .escena .capturas { position: absolute; inset: 0; background: var(--fondo); }
   .escena .capturas :global(img), canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
   canvas { filter: drop-shadow(0 1px 1px rgb(11 49 64 / 0.4)); }
-  @media (min-width: 40.01rem) {
-    .escena .resumen { max-width: 15.5rem; }
+  .escena .capturas :global(img) { transition: filter 1.4s; }
+  .escena[data-derretida] .capturas :global(img) { filter: saturate(1.25) brightness(1.06); }
+  @media (min-width: 46.01rem) {
+    .escena .resumen, .escena .explicacion { max-width: 15.8rem; }
     /* La escena ocupa la derecha y se funde con el color de la ficha: el texto siempre queda sobre un fondo liso. */
-    .escena .capturas { left: max(40cqw, 11rem); transition: left var(--crecer) var(--ritmo); }
-    .escena[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.44); }
+    .escena .capturas { left: max(40cqw, 11rem); transition: left var(--achicar) var(--vuelta); }
+    .escena[data-activa] .capturas { left: calc(var(--ancho-abierta) * 0.45); transition: left var(--crecer) var(--resorte); }
     .escena .capturas::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--fondo), color-mix(in srgb, var(--fondo) 70%, transparent) 12%, transparent 30%); }
   }
 
-  @media (max-width: 40rem) {
+  @media (max-width: 46rem) {
     .ficha { container-type: inline-size; }
-    .marco { position: relative; min-height: 7.6rem; border-radius: 12px; }
-    .texto { position: relative; padding: 1.1rem 1.1rem 1.1rem 1.15rem; }
+    .marco { position: relative; border-radius: 16px; }
+    /* Alto fijo para el título, la bajada y los lenguajes: el detalle empieza siempre debajo. */
+    .titular { min-height: 8.6rem; }
+    .texto { position: relative; padding: 1.1rem 1.1rem 0 1.15rem; }
     h3 { font-size: 1.35rem; }
     h3, .bajada { max-width: 57%; }
+    .brillo { display: none; }
+    .lenguajes { position: absolute; left: 1.15rem; top: 7.3rem; max-width: 57%; height: 1.45rem; overflow: hidden; }
     .capturas { position: absolute; z-index: -1; inset: 0; }
-    .capturas :global(.pantalla) { position: absolute; left: 62%; top: 1.1rem; width: 78%; height: auto; border-radius: 6px; }
+    .capturas :global(.pantalla) { position: absolute; left: 62%; top: 1.1rem; width: 78%; height: auto; border-radius: 7px; transition: translate 900ms var(--resorte); }
+    .ficha[data-activa] :global(.pantalla) { translate: -0.5rem 0.2rem; }
     .capturas :global(.telefono) { display: none; }
     .celulares .capturas { left: 62%; right: 0.9rem; top: 1rem; display: flex; gap: 0.4rem; }
     .celulares .capturas :global(img) { width: 47%; height: auto; border-radius: 0.55rem; }
     .celulares .capturas :global(img:nth-child(3)) { display: none; }
-    .escena .capturas { left: 50%; height: 7.6rem; }
+    .escena .capturas { left: 50%; height: 9.7rem; }
     .escena .capturas::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--fondo), transparent 40%); }
 
-    .mas { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 320ms var(--suavidad), visibility 0s 320ms; }
+    .mas { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 420ms var(--suavidad), visibility 0s 420ms; }
     .mas > div { min-height: 0; overflow: hidden; }
-    .resumen { padding-top: 3.1rem; }
-    .acciones, .medidor { margin-top: 1.1rem; }
-    .ficha[data-activa] .mas { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms var(--suavidad); }
+    .ficha[data-activa] .mas { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 1200ms var(--resorte); }
+    .relato { padding-top: 0.4rem; }
+    .explicacion { display: none; }
+    .mas[data-explicando] .explicacion { display: block; margin-top: 0.6rem; padding: 0.6rem 0.8rem; font-size: 0.9688rem; line-height: 1.4; background: color-mix(in srgb, var(--tinta-propia) 12%, transparent); border-radius: 10px; }
+    .resumen span, .herramientas li, .acciones { opacity: 0; translate: 0 0.7rem; transition: opacity 150ms, translate 0s 200ms; }
+    .ficha[data-activa] :is(.resumen span, .herramientas li, .acciones) { opacity: 1; translate: 0 0; transition: opacity 500ms, translate 900ms var(--suavidad); }
+    .resumen span { display: inline-block; }
+    .ficha[data-activa] .resumen span { transition-delay: calc(180ms + var(--orden) * 26ms); }
+    .ficha[data-activa] .herramientas li { transition-delay: calc(480ms + var(--orden) * 70ms); }
+    .ficha[data-activa] .acciones { transition-delay: 620ms; }
+    .herramientas button { min-height: 2.3rem; padding: 0 0.8rem; font-size: 0.9375rem; }
+    .acciones { margin-top: 1rem; padding-bottom: 1.2rem; }
+    .medidor { margin-top: 1rem; }
     /* La captura se retira para dejar leer: queda solo junto al título. */
-    .ficha:not(.escena) .capturas { height: 7.6rem; overflow: hidden; }
-    .ampliar { position: absolute; inset: 0 0 auto; height: 7.6rem; padding: 0; background: none; border: 0; border-radius: 12px; }
+    .ficha:not(.escena) .capturas { height: 9.7rem; overflow: hidden; }
+    .ampliar { position: absolute; inset: 0 0 auto; height: 9.7rem; padding: 0; background: none; border: 0; border-radius: 16px; }
     .ampliar:focus-visible { outline-offset: -4px; }
-    .acciones { position: relative; z-index: 1; }
+    .acciones, .herramientas { position: relative; z-index: 1; }
   }
 
   /* Sin cursor no hay con qué derretir. */
   @media (hover: none) { .medidor { display: none; } }
 
   /* Sin JavaScript los textos de cada ficha se muestran abiertos en el teléfono. */
-  @media (scripting: none) and (max-width: 40rem) { .mas { grid-template-rows: 1fr; visibility: visible; } .ampliar { display: none; } }
+  @media (scripting: none) and (max-width: 46rem) { .mas { grid-template-rows: 1fr; visibility: visible; } .resumen span, .herramientas li, .acciones { opacity: 1; translate: 0 0; } .ampliar { display: none; } }
 </style>
